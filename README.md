@@ -34,7 +34,8 @@ La partida se guarda al dormir y desde Ajustes, en el almacenamiento local del n
 |---|---|
 | `js/core.js` | Utilidades, pintor de píxeles, fuente, entrada, música y sonidos |
 | `js/data.js` | Objetos, cultivos, recetas, vecinos y estatuas |
-| `js/sprites.js` | Todo el arte, dibujado por código |
+| `js/sprites.js` | Base del arte por código: paletas, criaturas, objetos menores |
+| `js/art.js` | Arte principal: árboles, plantas, edificios, personajes, cultivos y mobiliario (sustituye a las versiones de `sprites.js`) |
 | `js/world.js` | Terreno, valle, interiores y cuevas |
 | `js/game.js` | Simulación: supervivencia, herramientas, criaturas, pesca, clima y luz |
 | `js/quest.js` | Motor de misiones: pasos, escenas, diálogos, marcadores y mapa del prólogo |

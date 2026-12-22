@@ -25,12 +25,12 @@ class GMap {
 }
 
 /* ---- terreno por píxel ---- */
-const TEETH = [0, 1, 2, 1], CAVEB = [{ f: '#8a6a5c', f2: '#7e5f54', w: '#4a3440', t: '#2a1c2a' }, { f: '#8aa8c8', f2: '#7c9abc', w: '#46608c', t: '#1e2a48' }, { f: '#7a4a48', f2: '#6e4040', w: '#4a2430', t: '#260f1c' }, { f: '#7c6aa4', f2: '#705e98', w: '#463470', t: '#1e1438' }];
+const TEETH = [0, 1, 2, 1], CAVEB = [{ f: '#8a6a5c', f2: '#7e5f54', w: '#7a5648', t: '#2a1c2a' }, { f: '#8aa8c8', f2: '#7c9abc', w: '#46608c', t: '#1e2a48' }, { f: '#7a4a48', f2: '#6e4040', w: '#4a2430', t: '#260f1c' }, { f: '#7c6aa4', f2: '#705e98', w: '#463470', t: '#1e1438' }];
 function drawChunk(m, cx, cy) {
   const p = new Pix(256, 256), P = PALS[G.sea], { GRASS, DIRT, TILL, WATER, SAND, COB, CLIFF, WOOD, TILE, WALL, CF, CW, LAVA, VOID, BRIDGE, SLAB, DIG, FALL, TOP, STAIR } = GR;
-  const c = {}; for (const k in P) c[k] = C(P[k]); const B = CAVEB[m.biome], out = OUT, dt = C('#eab97c'), dt2 = C('#dca668'), dsh = C('#c48f56'), till = C('#b9784a'), tillD = C('#9a5e3a'), wet = C('#8a5638'), wetD = C('#6e4030');
-  const cl = ['#e2b070', '#d29a5c', '#b87c4a', '#a0673e', '#c98f55', '#dba766', '#b2784a', '#8a5636'].map(C), wa = C('#4cb6f2'), wa2 = C('#3ea4e6'), wd = C('#2e8ed6'), foam = C('#dcf8ff'), foam2 = C('#8ad8ff');
-  const sd = C('#f6e0ac'), sd2 = C('#ecd098');
+  const c = {}; for (const k in P) c[k] = C(P[k]); const B = CAVEB[m.biome], out = OUT, dt = C('#e8ba82'), dt2 = C('#dcaa72'), dsh = C('#c8965e'), till = C('#bc8450'), tillD = C('#a87044'), wet = C('#92603e'), wetD = C('#7a4c34');
+  const cl = ['#e2b070', '#d29a5c', '#b87c4a', '#a0673e', '#c98f55', '#dba766', '#b2784a', '#8a5636'].map(C), wa = C('#46b4f4'), wa2 = C('#3a9eea'), wd = C('#2e8ed6'), foam = C('#dcf8ff'), foam2 = C('#8ad8ff');
+  const sd = C('#f6e0ac'), sd2 = C('#ecd098'), ck = ['#dcb078', '#cc9860', '#ac7650', '#94604a'].map(C);
   const dF = (test, tx, ty, r) => { // campo de distancia a vecinos que cumplen test
     const L = test(tx - 1, ty), Rr = test(tx + 1, ty), U = test(tx, ty - 1), D = test(tx, ty + 1), a = test(tx - 1, ty - 1), b = test(tx + 1, ty - 1), e = test(tx - 1, ty + 1), f = test(tx + 1, ty + 1);
     if (!(L || Rr || U || D || a || b || e || f)) return null;
@@ -41,6 +41,7 @@ function drawChunk(m, cx, cy) {
     const t = m.gt(tx, ty), hi = m.in(tx, ty) && m.hi[m.i(tx, ty)], ox = (tx - cx * 16) * 16, oy = (ty - cy * 16) * 16, h1 = hash(tx, ty, 11), h2 = hash(tx, ty, 12);
     const wt = (a, b) => { const q = m.gt(a, b); return q === WATER || q === FALL || q === BRIDGE; };
     let gd = null, od = null, sdst = null;
+    const ed = t === GRASS ? dF((x, y) => [DIRT, TILL, SAND, COB, DIG, SLAB].includes(m.gt(x, y)), tx, ty, 0) : null;
     if ([DIRT, TILL, SAND, COB, DIG, SLAB].includes(t)) gd = dF(isG, tx, ty, 7);
     if (t === WATER) { gd = dF((x, y) => !wt(x, y) && m.gt(x, y) !== SAND && m.gt(x, y) !== CF && m.gt(x, y) !== CLIFF, tx, ty, 8); sdst = dF((x, y) => m.gt(x, y) === SAND || m.gt(x, y) === CF, tx, ty, 8); }
     if (t === LAVA) sdst = dF((x, y) => m.gt(x, y) !== LAVA, tx, ty, 8);
@@ -53,8 +54,9 @@ function drawChunk(m, cx, cy) {
       const X = tx * 16 + x, Y = ty * 16 + y; let v;
       switch (t) {
         case GRASS: {
-          const n = noise(X / 70, Y / 70, 5); v = n > .56 ? c.g2 : hi ? c.hi : c.g;
-          if (h1 < .2) { const a = Math.floor(h2 * 8) + 1, b = Math.floor(h1 * 40) + 3, q = x - a, w = y - b; if (w >= 0 && w < 3 && (q === w || q === 4 - w && w < 2 || (q === 5 && w === 2) || (q === 6 && w === 1))) v = c.tuft; }
+          const n = noise(X / 74, Y / 60, 5); v = hi ? c.hi : n > .64 ? c.g2 : c.g;
+          if (h1 < .1) { const q = x - Math.floor(h2 * 5), w = y - 3 - Math.floor(h1 * 90), two = h2 > .4; if (w >= 0 && w < 3 && (q === w || q === 10 - w || (two && (q === w + 2 || q === 8 - w + 4 && 0) || (two && q === 12 - w - 4 && w < 1)))) v = c.tuft; }
+          if (ed) { const d = ed(x, y), k = (X + Y) % 7; if ((k > 1 && k < 5 && d < .6) || (k === 3 && d < 1.6)) v = c.e1; }
           else if (h1 > .965) { const q = x - 7, w = y - 7; if (Math.abs(q) + Math.abs(w) === 1) v = c.fl; else if (!q && !w) v = C('#ffcf5a'); }
           if (hi) { // borde lateral de meseta
             const l = m.in(tx - 1, ty) && !m.hi[m.i(tx - 1, ty)], r = m.in(tx + 1, ty) && !m.hi[m.i(tx + 1, ty)], e = Math.min(l ? x : 99, r ? 15 - x : 99); if (e < 1) v = out; else if (e < 5) v = cl[(Y >> 2) % 8]; else if (e < 6 + TEETH[Y & 3]) v = c.e1;
@@ -62,12 +64,12 @@ function drawChunk(m, cx, cy) {
         }
         case DIRT: v = noise(X / 24, Y / 24, 8) > .6 ? dt2 : dt; if (h1 > .82) { const q = Math.hypot(x - 8, (y - 8) * 1.3); if (q > 1.6 && q < 2.8) v = dsh; } break;
         case DIG: v = noise(X / 9, Y / 9, 9) > .62 ? C('#d0945a') : C('#dba468'); if (h1 > .7 && Math.hypot(x - 5, y - 9) < 1.3) v = C('#b57c48'); if (od) { const nTop = m.gt(tx, ty - 1) !== DIG, d = od(x, y); if (nTop && y < 13) v = y < 1 ? out : y < 4 ? C('#e6b87c') : y > 11 ? C('#8a5636') : cl[2 + (y + (Math.sin(X * .4) * 1.2 | 0) + 8 >> 2) % 3]; else if (d < 1) v = out; else if (d < 4) v = C('#a86e42'); } break;
-        case TILL: { const a = isW ? wet : till, b = isW ? wetD : tillD; v = a; const q = (y + (Math.sin((X) * .5) * .8 | 0)) % 5; if (q === 0) v = b; if (hash(X, Y, 2) < .035) v = b; if (hash(X, Y, 3) < .02) v = sh(a, .25); if (od) { const d = od(x, y); if (d < 1.3) v = dt; else if (d < 2.3) v = b; } break; }
+        case TILL: { const a = isW ? wet : till, b = isW ? wetD : tillD; v = a; if (hash(X >> 1, Y, 2) < .02) v = b; if (hash(X, Y, 3) < .012) v = sh(a, .2); if (y > 11 && Math.abs(x - 7.5) < 6 - (y > 14 ? 2 : 0) && (m.at(tx, ty) || {}).t === 'crop') v = b; if (od) { const d = od(x, y) - (Math.sin((X + Y) * .42) > .3 ? 1 : 0); if (d < 1) v = dt; else if (d < 2) v = b; } break; }
         case SAND: v = noise(X / 30, Y / 12, 4) > .58 ? sd2 : sd; if (hash(X, Y, 7) < .008) v = C('#d8b87c'); break;
         case COB: { const r = Math.floor(Y / 8), q = X + (r & 1) * 5 + (hash(0, r, 3) * 6 | 0), bx = Math.floor(q / 11), u = ((q % 11) + 11) % 11, w = Y % 8, hh = hash(bx, r, 21); v = C('#d9ab78'); if (u > 0 && u < 10 && w > 0 && w < 7 && !((u === 1 || u === 9) && (w === 1 || w === 6))) v = w === 1 ? C('#d6dfdc') : w === 6 ? C('#98a4a8') : hh > .6 ? C('#c3cdcc') : hh > .3 ? C('#b6c2c2') : C('#adb8bc'); break; }
         case SLAB: v = C('#d4ccd4'); if (x === 15 || y === 15) v = C('#9a92a4'); else if (x === 0 || y === 0) v = C('#ece6ee'); break;
-        case CLIFF: { const yy = cliffR * 16 + y, wv = Math.round(Math.sin(X * .22) * 1.6 + Math.sin(X * .09) * 1.4), b = Math.max(0, yy + wv); v = cl[Math.floor(b / 4) % 8]; if (b % 4 === 0) v = sh(v, .16); if (hash(X >> 1, Y, 6) < .02) v = sh(v, -.2);
-          const bt = m.gt(tx, ty + 1); if (bt !== CLIFF && y > 13 - (X % 7 < 2 ? 1 : 0)) v = y > 14 ? out : C('#7a4a32'); if (topN) { const e = 3 + TEETH[X & 3] + (hash(X >> 2, 1, 3) * 2 | 0); if (y < e - 1) v = y < 1 ? c.g : c.e1; else if (y === e - 1) v = c.e2; else if (y === e) v = C('#8a5636'); }
+        case CLIFF: { const yy = cliffR * 16 + y, w1 = 13 + Math.round(Math.abs(Math.sin(X * .11)) * 3), w2 = 24 + Math.round(Math.abs(Math.sin(X * .13 + 1)) * 3); v = yy < w1 ? ck[0] : yy < w1 + 3 ? ck[3] : yy < w2 ? (yy < w1 + 5 ? ck[0] : ck[1]) : ck[2]; if (yy < 9) v = ck[1]; if (yy === w1 - 1 || yy === w2 - 1) v = ck[1];
+          const bt = m.gt(tx, ty + 1); if (bt !== CLIFF) { const bm = (X % 16 > 6 && X % 16 < 10) ? 1 : 0; if (y > 13 - bm) v = y === 14 - bm ? out : bt === GRASS ? c.e2 : dsh; } if (topN) { const s7 = X % 7, e = 4 + [0, 1, 2, 2, 2, 1, 0][s7]; if (y < e) v = y < 2 ? c.hi : s7 === 0 ? c.e2 : y > e - 2 ? c.e2 : c.e1; else if (y === e) v = out; else if (y < e + 3) v = ck[2]; }
           const l = m.gt(tx - 1, ty), r = m.gt(tx + 1, ty), sl = q => q === GRASS || q === DIRT; if (x === 0 && sl(l) && !(m.in(tx - 1, ty) && m.hi[m.i(tx - 1, ty)])) v = out; if (x === 15 && sl(r) && !(m.in(tx + 1, ty) && m.hi[m.i(tx + 1, ty)])) v = out; break; }
         case FALL: { const s = hash(X >> 1, 0, 9); v = s > .7 ? foam2 : s > .35 ? wa : wa2; break; }
         case WATER: { const n = noise(X / 40, Y / 26, 6); v = n > .6 ? wa2 : n < .25 ? C('#62c4f8') : wa; const dn = sdst ? sdst(x, y) - TEETH[X >> 1 & 3] * .6 : 99; if (dn < 2) v = foam; else if (dn < 4) v = foam2; if (m.id !== 'valle' && m.biome === 1) v = sh(v, .1); break; }
@@ -75,14 +77,14 @@ function drawChunk(m, cx, cy) {
         case BRIDGE: { const q = X % 8; v = q === 0 ? C('#6a4030') : q === 1 ? C('#d8a068') : C('#bd8250'); if (hash(X >> 3, Y >> 1, 4) < .1) v = C('#a86e42'); const u = m.gt(tx, ty - 1) !== BRIDGE, d = m.gt(tx, ty + 1) !== BRIDGE; if ((u && y < 4) || (d && y > 11)) v = (u ? y === 0 || y === 3 : y === 15 || y === 12) ? out : C('#d09a62'); break; }
         case STAIR: v = y % 5 === 0 ? C('#7a7484') : y % 5 === 1 ? C('#ece6ee') : C('#c2bac6'); break;
         case WOOD: { const r = Y >> 3, q = X + r * 13; v = hash(q >> 5, r, 3) > .5 ? C('#d9a066') : C('#d0955c'); if (Y % 8 === 0) v = C('#a86c42'); if (q % 32 === 0) v = C('#a86c42'); if (Y % 8 === 4 && hash(q >> 2, r, 8) < .15) v = C('#c0854e'); break; }
-        case TILE: { const cols = m.tile || ['#8fd0c0', '#a4dccb', '#6fb4aa'], a = (X + Y) % 32, b = ((X - Y) % 32 + 32) % 32; v = a === 0 || b === 0 ? C(cols[2]) : (((X + Y) >> 5) + ((X - Y) >> 5) & 1) ? C(cols[0]) : C(cols[1]); break; }
+        case TILE: { const cols = m.tile || ['#78aca0', '#92ccb6', '#62968e'], a = (X + Y) % 32, b = ((X - Y) % 32 + 32) % 32; v = a < 2 || b < 2 ? C(cols[2]) : (((X + Y) >> 5) + ((X - Y) >> 5) & 1) ? C(cols[0]) : C(cols[1]); break; }
         case WALL: { const up = m.gt(tx, ty - 1) === WALL, W = m.wall || ['#fff0d0', '#ecd6a8']; v = (X >> 2) % 3 === 0 ? C(W[1]) : C(W[0]); if (!up) { if (y < 4) v = y === 3 ? C('#6a3a2a') : C('#a8683e'); else if (y === 4) v = sh(v, -.25); } else if (y > 9) v = y === 10 ? C('#e0a068') : y === 15 ? C('#5a3028') : C('#b5713e'); break; }
-        case TOP: { v = X % 16 === 0 ? C('#8a5230') : (X >> 4 & 1) ? C('#c08048') : C('#b87844'); if (Y % 16 === 0 && (X >> 4 & 1)) v = C('#8a5230'); const f = (a, b) => { const q = m.gt(a, b); return q !== TOP && q !== VOID; }; if ((f(tx + 1, ty) && x > 13) || (f(tx - 1, ty) && x < 2) || (f(tx, ty + 1) && y > 13) || (f(tx, ty - 1) && y < 2)) v = C('#5a3028'); break; }
+        case TOP: { v = X % 16 === 0 ? C('#8a5230') : (X >> 4 & 1) ? C('#cc9058') : C('#c48850'); if (Y % 16 === 0 && (X >> 4 & 1)) v = C('#8a5230'); const f = (a, b) => { const q = m.gt(a, b); return q !== TOP && q !== VOID; }; if ((f(tx + 1, ty) && x > 13) || (f(tx - 1, ty) && x < 2) || (f(tx, ty + 1) && y > 13) || (f(tx, ty - 1) && y < 2)) v = C('#5a3028'); break; }
         case CF: { v = noise(X / 12, Y / 12, 3) > .58 ? C(B.f2) : C(B.f); if (h1 > .8) { const q = Math.hypot(x - 8, y - 9); if (q > 1.4 && q < 2.5) v = sh(B.f, -.22); } else if (h1 < .06 && Math.abs(x - y) < 2 && x > 3 && x < 10) v = sh(B.f, .2); if (m.gt(tx, ty - 1) === CW && y < 3) v = sh(B.f, -.4 + y * .1); break; }
         case CW: { if (cwF) { const wv = Math.sin(X * .35) * 1.5, k = Math.floor((y + wv + 4) / 4); v = sh(B.w, k % 2 ? .12 : .02); if (Math.floor(y + wv + 4) % 4 === 0) v = sh(B.w, -.25); if (y < 2) v = sh(B.w, .4); if (y > 14) v = C('#140a18'); } else { v = noise(X / 10, Y / 10, 3) > .6 ? sh(B.t, .06) : C(B.t); const f = (a, b) => m.gt(a, b) !== CW && m.gt(a, b) !== VOID, fw = (a, b) => m.gt(a, b) === CW && ![CW, VOID].includes(m.gt(a, b + 1)); if ((f(tx + 1, ty) && x > 13) || (f(tx - 1, ty) && x < 2) || (f(tx, ty - 1) && y < 2)) v = sh(B.w, .25); if (fw(tx, ty + 1) && y > 13) v = sh(B.w, .3); } break; }
         default: v = C('#140c18');
       }
-      if (gd) { const e = gd(x, y) - TEETH[(X + Y) & 3]; if (t === WATER) { const q = m.gt(tx, ty - 1), nT = q === GRASS || q === DIRT || q === COB, dd = gd(x, y); if (nT && y < 9) v = y < 2 + TEETH[X & 3] ? c.e1 : y === 2 + TEETH[X & 3] ? c.e2 : y < 7 ? cl[3 - (y & 1)] : foam; else if (dd < 1) v = c.g; else if (e < 2) v = c.e1; else if (e < 3) v = c.e2; else if (e < 5) v = foam2; } else if (e < 0) v = c.g; else if (e < 2) v = c.e1; else if (e < 3) v = c.e2; else if (e < 4) v = sh(v, -.18); }
+      if (gd) { const e = gd(x, y) - TEETH[(X + Y) & 3]; if (t === WATER) { const q = m.gt(tx, ty - 1), nT = q === GRASS || q === DIRT || q === COB, dd = gd(x, y); if (nT && y < 9) v = y < 2 + TEETH[X & 3] ? c.e1 : y === 2 + TEETH[X & 3] ? c.e2 : y < 7 ? cl[3 - (y & 1)] : foam; else if (dd < 1) v = c.g; else if (e < 2) v = c.e1; else if (e < 3) v = c.e2; else if (e < 5) v = foam2; } else { const d = gd(x, y), k = (X + Y + 7) % 7, q = d - (k === 3 ? 1 : k > 1 && k < 5 ? .5 : 0); if (d < 0) v = c.g; else if (q < 1.6) v = c.e1; else if (q < 2.6) v = c.e2; else if (q < 3.6) v = sh(v, -.24); } }
       else if (od && (t === DIRT || t === COB)) { const e = od(x, y); if (e < 1.5) v = sh(v, .3); }
       p.d[(oy + y) * 256 + ox + x] = v;
     }

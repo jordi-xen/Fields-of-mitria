@@ -24,7 +24,7 @@ function C(h) { // '#rgb' | '#rrggbb' -> uint32 ABGR
 function mix(a, b, t) { a = C(a); b = C(b); const f = (sh) => Math.round(lerp(a >>> sh & 255, b >>> sh & 255, t)); return (0xff000000 | f(16) << 16 | f(8) << 8 | f(0)) >>> 0; }
 const LITE = C('#fff6d8'), DARK = C('#2c1440');
 const sh = (c, k) => k >= 0 ? mix(c, LITE, k) : mix(c, DARK, -k); // sombra con giro de tono
-const OUT = C('#2b1b2c');
+const OUT = C('#0d0912');
 
 /* ---- lienzo de píxeles ---- */
 class Pix {
@@ -77,6 +77,19 @@ let X; // contexto activo
 const _gc = {};
 function glyph(ch, col) { const k = ch + col; if (_gc[k]) return _gc[k]; const g = GLY[ch] || GLY['?'], p = new Pix(Math.max(1, g.w), 10); for (const q of g.p) p.set(q[0], q[1] + 2, col); const c = p.cv(); c.gw = g.w; return _gc[k] = c; }
 const textW = (s, sc = 1) => { let w = 0; for (const ch of String(s)) w += ((GLY[ch] || GLY['?']).w + 1) * sc; return w - sc; };
+// cifras gruesas blancas con contorno negro
+GLY['\u0001'] = { p: [[0, 1], [0, 2], [0, 5], [0, 6]], w: 1 };
+const _tb = new Map(); // cifras ya compuestas, a resolución de pantalla (×3)
+function TB(s, x, y, o = {}) {
+  s = String(s).replace(/:/g, '\u0001').replace(/0/g, 'O'); const sc = o.sc || 1, k = [s, sc, o.c, o.sh, o.out].join('|'); let q = _tb.get(k);
+  if (!q) {
+    const w = [...s].reduce((a, ch) => a + ((GLY[ch] || GLY['?']).w + 3) * sc, 0) - sc, cv = document.createElement('canvas'), M = 6, R = 3; cv.width = Math.ceil(w + M * 2) * R; cv.height = Math.ceil(12 * sc + M * 2) * R; const g2 = cv.getContext('2d'); g2.imageSmoothingEnabled = false; g2.scale(R, R);
+    const run = (dx, dy, c) => { let cx = M + dx; for (const ch of s) { const g = glyph(ch, c); for (let i = 0; i <= 1; i++) g2.drawImage(g, cx + i * sc, M + dy - 2 * sc, g.width * sc, 10 * sc); cx += (g.gw + 3) * sc; } };
+    if (o.sh) run(1, 2, o.sh); if (o.out !== 0) for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) run(a, b, '#0d0912'); run(0, 0, o.c || '#fff');
+    if (_tb.size > 300) _tb.clear(); q = { cv, w }; _tb.set(k, q);
+  }
+  if (o.al === 'r') x -= q.w; else if (o.al === 'c') x -= q.w >> 1; X.drawImage(q.cv, Math.floor(x) - 6, Math.floor(y) - 6, q.cv.width / 3, q.cv.height / 3); return q.w;
+}
 function T(s, x, y, col = '#4a2c3a', o = {}) {
   s = String(s); const sc = o.sc || 1; if (o.al === 'c') x -= Math.floor(textW(s, sc) / 2); else if (o.al === 'r') x -= textW(s, sc); x = Math.floor(x); y = Math.floor(y);
   const run = (dx, dy, c) => { let cx = x + dx; for (const ch of s) { const g = glyph(ch, c); X.drawImage(g, cx, y + dy - 2 * sc, g.width * sc, 10 * sc); cx += (g.gw + 1) * sc; } };
