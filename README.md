@@ -4,6 +4,15 @@ Granja, exploración y supervivencia en pixel art, en un valle medieval-fantást
 
 **Para jugar:** abre `index.html` en un navegador de escritorio moderno (probado en Chrome). No hay que instalar nada.
 
+## Historia
+
+Llegas al valle sin nada, siguiendo una carta de tu abuela Elia, la última farolera. El prólogo enseña lo básico y después se abre el valle.
+
+- **21 misiones principales:** prólogo y cuatro actos, con dos finales.
+- **32 misiones secundarias:** cuatro por cada vecino.
+- La duración prevista es de unas 2 h por bloque. Es una estimación, no una medida con jugadores.
+- El prólogo se puede saltar desde la pantalla de crear personaje.
+
 ## Controles
 
 | Tecla | Acción |
@@ -17,17 +26,19 @@ Granja, exploración y supervivencia en pixel art, en un valle medieval-fantást
 | F2 | Creador de objetos (modo creativo) |
 
 En los menús: Shift+clic mueve la pila entera o compra ×10; clic derecho parte una pila.
-La partida se guarda al dormir y desde Ajustes, en el almacenamiento local del navegador.
+La partida se guarda al dormir y desde Ajustes, en el almacenamiento local del navegador (clave `mitria_save_v2`). No se guarda durante el prólogo ni dentro de las cuevas. Las partidas anteriores a la historia (`mitria_save_v1`) no se cargan, pero tampoco se borran.
 
 ## Código
 
 | Archivo | Contenido |
 |---|---|
 | `js/core.js` | Utilidades, pintor de píxeles, fuente, entrada, música y sonidos |
-| `js/data.js` | Objetos, cultivos, recetas, vecinos, estatuas y misiones |
+| `js/data.js` | Objetos, cultivos, recetas, vecinos y estatuas |
 | `js/sprites.js` | Todo el arte, dibujado por código |
 | `js/world.js` | Terreno, valle, interiores y cuevas |
 | `js/game.js` | Simulación: supervivencia, herramientas, criaturas, pesca, clima y luz |
+| `js/quest.js` | Motor de misiones: pasos, escenas, diálogos, marcadores y mapa del prólogo |
+| `js/story.js` | Guion: láminas, misiones principales y secundarias |
 | `js/ui.js` | HUD, ventanas, título y bucle principal |
 
-Para añadir contenido suele bastar una línea en `js/data.js`: objetos en `RAW`, cultivos en `CROPS`, recetas en `RECIPES` y `COOK`.
+Para añadir contenido suele bastar una línea en `js/data.js`: objetos en `RAW`, cultivos en `CROPS`, recetas en `RECIPES` y `COOK`. Las misiones se añaden en `js/story.js`.

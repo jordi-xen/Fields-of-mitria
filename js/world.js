@@ -2,7 +2,7 @@
 /* ===== Mapas: terreno por píxel, valle, interiores y cuevas ===== */
 const GR = { GRASS: 0, DIRT: 1, TILL: 2, WATER: 3, SAND: 4, COB: 5, CLIFF: 6, WOOD: 7, TILE: 8, WALL: 9, CF: 10, CW: 11, LAVA: 12, VOID: 13, BRIDGE: 14, SLAB: 15, DIG: 16, FALL: 17, TOP: 18, STAIR: 19 };
 const SOLIDG = new Set([3, 6, 9, 11, 12, 13, 17, 18]);
-const WALKO = new Set(['x', 'dig', 'crop', 'weed', 'fern', 'flowers', 'forage', 'p_stone', 'p_cobble', 'p_dirt', 'blanket', 'rug', 'arch', 'branch', 'hole', 'glow', 'cal', 'iwin', 'painting', 'step']);
+const WALKO = new Set(['x', 'dig', 'crop', 'weed', 'fern', 'flowers', 'forage', 'p_stone', 'p_cobble', 'p_dirt', 'blanket', 'rug', 'arch', 'branch', 'pebble', 'hole', 'glow', 'cal', 'iwin', 'painting', 'step']);
 const FLAT = new Set(['step', 'p_stone', 'p_cobble', 'p_dirt', 'blanket', 'rug', 'x']);
 const FOOT = { house: 0, bench: [2, 1], seat: [2, 1], table: [2, 1], blanket: [2, 2], arch: [2, 1], tent: [3, 2], trough: [2, 1], cart: [2, 1], bell: [2, 1], guardian: [2, 1], well: [2, 2], bin: [2, 1], board: [3, 1], fountain: [3, 2], windmill: [3, 2], waterwheel: [1, 2], cavemouth: [2, 2], shelf: [2, 1], books: [2, 1], bed: [1, 2], stove: [3, 1], kitchen: [3, 1], itable: [2, 1] };
 function footOf(o) { if (o.t === 'bld') return [BLD[o.b].w, BLD[o.b].h]; if (o.t === 'counter' || o.t === 'rug') return [o.w, o.h || 1]; return FOOT[o.t] || [1, 1]; }
@@ -112,7 +112,7 @@ function genValle(seed) {
   // campo inicial y excavación
   m.area(24, 21, 13, 7, GR.DIRT); m.area(23, 23, 15, 4, GR.DIRT); m.area(104, 59, 13, 9, GR.DIG); m.area(107, 57, 3, 2, GR.DIRT); m.area(98, 57, 10, 2, GR.DIRT);
   const bld = (b, x, y, to, tx, ty) => { A('bld', x, y, { b, fix: 1 }); const B = BLD[b], dx = x + B.door[0]; if (to) { m.warps.push({ x: dx, y: y + 3, to, tx, ty }); if (b !== 'house') m.path(dx, y + 4, dx, y + 5, 1); } return dx; };
-  bld('house', 26, 10, 'house', 7, 11); bld('barn', 10, 13); bld('shop', 82, 13, 'shop', 6, 10); bld('smith', 93, 13, 'smith', 6, 9); bld('museum', 104, 13, 'museum', 7, 11); bld('inn', 82, 37, 'inn', 7, 11); bld('tower', 115, 22, 'tower', 5, 8); bld('hut', 13, 57); bld('hut2', 85, 76);
+  bld('house', 26, 10, 'house', 7, 11); bld('barn', 10, 13); bld('shop', 82, 13, 'shop', 6, 10); bld('smith', 93, 13, 'smith', 6, 9); bld('museum', 104, 13, 'museum', 7, 11); bld('inn', 82, 37, 'inn', 7, 11); bld('tower', 115, 22, 'tower', 5, 8); bld('hut', 13, 57); bld('hut2', 85, 76); bld('faro', 116, 71, 'faro', 5, 8); m.path(108, 78, 119, 78, 3); m.area(112, 75, 10, 6, GR.DIRT);
   m.path(15, 61, 16, 62, 2);
   m.warps.push({ x: 52, y: cl(52) + 1, to: 'cave', tx: 0, ty: 0 }, { x: 53, y: cl(52) + 1, to: 'cave', tx: 0, ty: 0 });
   A('cavemouth', 52, cl(52), { fix: 1, over: 1 });
@@ -156,6 +156,7 @@ function interiors() {
   m = M.museum = room('museum', 15, 9, GR.TILE, { tile: ['#d8cce8', '#e6dcf0', '#b8a8d0'], wall: ['#6a7ab8', '#5a6aa8'] }); put(m, [['counter', 6, 6, { w: 4, shop: 'museum' }], ['books', 1, 2], ['books', 14, 2], ['painting', 5, 1, { over: 1 }], ['painting', 10, 1, { over: 1 }], ['plant', 4, 3], ['plant', 12, 3]]); for (let i = 0; i < 12; i++) m.add({ t: 'display', x: [1, 3, 5, 11, 13, 15][i % 6], y: i < 6 ? 8 : 10, fix: 1, n: i }); exit(m, 7, 12, 108, 17);
   m = M.inn = room('inn', 14, 9, GR.WOOD, { wall: ['#ffe4b8', '#f8cc94'] }); put(m, [['stove', 10, 2], ['counter', 2, 5, { w: 5, shop: 'inn' }], ['kitchen', 2, 2], ['itable', 4, 8], ['itable', 11, 7], ['stool', 6, 8], ['stool', 13, 7], ['stool', 10, 7], ['plant', 14, 11], ['shelf', 7, 2], ['rug', 9, 9, { w: 4, h: 2, c: '#4a7ab0' }]]); exit(m, 7, 12, 85, 41);
   m = M.tower = room('tower', 10, 6, GR.WOOD, { wall: ['#5a4a90', '#4c3e80'] }); put(m, [['books', 1, 2], ['books', 3, 2], ['books', 9, 2], ['crystallamp', 6, 3], ['rug', 4, 5, { w: 4, h: 2, c: '#5a3a9a' }], ['itable', 8, 6], ['plant', 1, 7]]); exit(m, 5, 9, 117, 26);
+  m = M.faro = room('faro', 8, 6, GR.WOOD, { wall: ['#f4e8dc', '#e0ccc4'] }); put(m, [['bed', 1, 3], ['books', 3, 2], ['shelf', 6, 2], ['iwin', 5, 1, { over: 1 }], ['barrel', 1, 8], ['rug', 4, 6, { w: 3, h: 2, c: '#c8485a' }], ['plant', 8, 8]]); exit(m, 5, 9, 118, 75);
   return M;
 }
 
@@ -183,7 +184,7 @@ function genCave(lv) {
     for (let k = 0; k < 6 + Math.min(9, lv / 2); k++) { const [x, y] = pick(reach); if (dist(x, y, ...m.start) > 7 && !m.solid(x, y)) m.ents.push(mkMon(pick([['slime0', 'slime0', 'bat', 'shroom'], ['slime1', 'bat', 'golem', 'shroom'], ['slime2', 'wisp', 'golem', 'bat'], ['slime3', 'shade', 'wisp', 'golem']][b]), x * 16 + 8, y * 16 + 12, lv)); }
     if (R() < .45 || lv % 3 === 2) { const q = reach.slice(0, 60).find(([x, y]) => m.free(x, y) && open(x, y)); if (q) m.add({ t: 'tchest', x: q[0], y: q[1], fix: 1 }); }
     m.ents = m.ents.filter(e => !m.solid(e.x >> 4, e.y - 3 >> 4));
-  } else { for (const [x, y] of [[6, 8], [24, 8], [6, 16], [24, 16]]) m.add({ t: 'crystallamp', x, y, fix: 1 }); m.ents.push(mkMon('boss', 15 * 16, 9 * 16, lv)); }
+  } else { for (const [x, y] of [[6, 8], [24, 8], [6, 16], [24, 16]]) m.add({ t: 'crystallamp', x, y, fix: 1 }); if (!P().st.boss) m.ents.push(mkMon('boss', 15 * 16, 9 * 16, lv)); }
   return m;
 }
 function bfs(m, sx, sy, npc) { const d = new Int16Array(m.w * m.h).fill(-1), q = [m.i(sx, sy)]; d[q[0]] = 0; for (let k = 0; k < q.length; k++) { const c = q[k], x = c % m.w, y = c / m.w | 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + a, Y = y + b; if (!m.in(X, Y)) continue; const n = m.i(X, Y); if (d[n] >= 0 || m.solid(X, Y)) { if (!(npc && d[n] < 0 && softNpc(m, X, Y))) continue; } d[n] = d[c] + 1; q.push(n); } } return d; }
