@@ -36,9 +36,9 @@ function bounds(c) { const d = c.getContext('2d').getImageData(0, 0, c.width, c.
 
 /* ---- paletas de estación ---- */
 const PALS = [
-  { g: '#7ff0b4', g2: '#76e6ab', tuft: '#4fc795', e1: '#2f9e78', e2: '#1d6f5e', fl: '#ffffff', hi: '#6fe0a4' },
-  { g: '#86e08a', g2: '#7dd682', tuft: '#57b86c', e1: '#3a9a56', e2: '#246a48', fl: '#fff6b0', hi: '#74cf7a' },
-  { g: '#f2a272', g2: '#ea9868', tuft: '#cf7450', e1: '#c4523c', e2: '#8a3038', fl: '#ffd27a', hi: '#e08e62' },
+  { g: '#7df2b5', g2: '#70dca7', tuft: '#4cc08c', e1: '#3cac78', e2: '#26805e', fl: '#ffffff', hi: '#62cf9c' },
+  { g: '#86e28c', g2: '#78ce80', tuft: '#56b46a', e1: '#48a458', e2: '#2c7848', fl: '#fff6b0', hi: '#74cf7a' },
+  { g: '#f2a272', g2: '#e49468', tuft: '#cf7450', e1: '#d85c44', e2: '#9c3a3c', fl: '#ffd27a', hi: '#e08e62' },
   { g: '#e9f1fb', g2: '#e0eaf7', tuft: '#bccfe6', e1: '#9ab8d8', e2: '#6686b0', fl: '#ffffff', hi: '#dbe6f4' }];
 
 /* ---- copas de escamas ---- */
@@ -251,8 +251,8 @@ function objSprite(o) {
   const f = OS[o.t]; if (!f) return null;
   let k = 'o_' + o.t, q = o;
   switch (o.t) {
-    case 'weed': case 'fern': case 'step': k += sea; q = { sea }; break;
-    case 'flowers': k += sea + ',' + o.v % 4; q = { sea, v: o.v }; break;
+    case 'weed': case 'fern': { const v = hash(o.x, o.y, 8) * 4 | 0; k += sea + ',' + v; q = { sea, v }; break; } case 'step': k += sea; q = { sea }; break;
+    case 'flowers': { const v = o.v % 4 + (hash(o.x, o.y, 8) * 4 | 0) * 4; k += sea + ',' + v; q = { sea, v }; break; }
     case 'bush': k += sea + ',' + (o.b ? 1 : 0); q = { sea, b: o.b }; break;
     case 'rock': case 'crystal': k += o.v % 4; break; case 'crock': k += o.v % 2 + ',' + o.b; break;
     case 'campfire': case 'torch': case 'stove': { const fr = (G.t * 7 | 0) % 3; k += fr; q = { f: fr }; break; }
