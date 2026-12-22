@@ -310,19 +310,4 @@ const GUARD = {
   g4: { name: 'Guardián de la Montaña', need: { i_bar: 3, amethyst: 1, core: 1 }, spell: 'orb' },
 };
 
-/* ---- misiones principales ---- */
-const QUESTS = [
-  ['Primeras raíces', 'Labra la tierra con la azada (1), siembra y riega 5 nabos.', p => [p.st.planted || 0, 5], { gold: 100 }],
-  ['Un fuego propio', 'Tala, recoge piedra y fabrica una hoguera (tecla C).', p => [p.st.c_campfire || 0, 1], { oil: 2 }],
-  ['Caras nuevas', 'Habla con 4 vecinos del pueblo, al este por el camino.', p => [Object.values(p.fr).filter(f => f.met).length, 4], { s_strawberry: 5 }],
-  ['Luz contra las sombras', 'Sobrevive a tu primera noche y derrota a 3 criaturas.', p => [p.st.kills || 0, 3], { torch: 6 }],
-  ['Bajo la montaña', 'Llega al nivel 3 de la cueva del norte. Lleva el farol (F).', p => [p.maxCave, 3], { potionh: 2, gold: 200 }],
-  ['Polvo y memoria', 'Dona 5 piezas al museo de Lavanda.', p => [Object.keys(p.don).length, 5], { essence: 10, s_tulip: 5 }],
-  ['Metal nuevo', 'Mejora una herramienta en la herrería de Tobías.', p => [Object.values(p.tl).reduce((a, b) => a + b, 0), 1], { gold: 300 }],
-  ['La primera guardiana', 'Lleva la ofrenda a la estatua junto a tu granja.', p => [Object.keys(p.gd).length, 1], { essence: 20 }],
-  ['Los cuatro guardianes', 'Despierta las cuatro estatuas del valle.', p => [Object.keys(p.gd).length, 4], { gold: 1500, essence: 40 }],
-  ['Donde nace la Bruma', 'Desciende al nivel 24 y afronta lo que duerme allí.', p => [p.st.boss || 0, 1], { gold: 5000, guardian: 2 }],
-  ['Fields of Mitria', 'El valle respira. Sigue viviendo como quieras.', () => [0, 1], {}],
-].map(([t, d, f, r]) => ({ t, d, f, r }));
-
 const TIPS = ['La luz mantiene lejos a las sombras: rodea tu granja de antorchas.', 'Bebe en pozos y ríos con clic derecho.', 'En invierno ponte junto al fuego o lleva un abrigo.', 'Los cuervos comen cultivos sin espantapájaros.', 'Una X en el suelo esconde reliquias: usa la pala.', 'Come platos calientes para resistir el frío.', 'Cada séptimo día la Bruma se espesa… y deja más esencia.'];

@@ -95,10 +95,17 @@ const BLD = {
   tower: { w: 5, h: 4, roof: '#5a3f96', rh: 74, wall: ['stone', '#a89cc0'], door: [2, '#3a2a6a'], win: [8, 58], sign: 'essence', cone: 1, name: 'Torre de Vera' },
   hut: { w: 5, h: 4, roof: '#5f8a4c', thatch: 1, rh: 46, wall: ['log', '#a86a42'], door: [2, '#4a7a4a'], win: [8, 58], name: 'Cabaña de Olmo' },
   hut2: { w: 5, h: 4, roof: '#4a86b8', rh: 44, wall: ['plank', '#e4d4bc'], door: [2, '#e8f0f4'], win: [8, 58], name: 'Cabaña de Nilo' },
+  faro: { w: 5, h: 4, roof: '#c8384a', rh: 120, wall: ['stone', '#fff'], door: [2, '#4a5a9a'], name: 'Faro de Mitria' },
   barn: { w: 7, h: 4, roof: '#7a5a58', rh: 48, wall: ['plank', '#e2567c'], door: [3, '#c98a52'], barn: 1, name: 'Granero' },
 };
 function bldSprite(b, sea, lit) {
   return memo(['bld', b, sea, lit].join(), () => {
+    if (b === 'faro') {
+      const p = new Pix(92, 168), cx = 45; for (let y = 44; y < 160; y++) { const h = 15 + (y - 44) * .13; for (let x = Math.round(cx - h); x <= cx + h; x++) { const u = (x - cx) / h, red = Math.floor((y - 44 + u * u * 5) / 20) % 2 === 0; let c = C(red ? '#d8485a' : '#fff4e4'); if (u > .45) c = sh(c, -.2); else if (u < -.6) c = sh(c, .15); if ((y + (x >> 3 & 1) * 4) % 9 === 0) c = sh(c, -.1); p.set(x, y, c); } }
+      p.obox(cx - 21, 40, 43, 6, '#7a6a80'); for (let x = cx - 20; x < cx + 21; x += 5) p.rect(x, 33, 1, 7, '#5a4a64'); p.rect(cx - 21, 32, 43, 2, '#7a6a80'); p.obox(cx - 11, 18, 23, 23, lit ? '#ffe28a' : '#4a5674'); if (lit) { p.ell(cx, 29, 7, 7, '#fff6c8'); p.ell(cx, 29, 3, 4, '#ffffff'); } else p.line(cx - 7, 36, cx - 2, 22, '#7a88a8', 2); for (const x of [cx - 6, cx + 5]) p.rect(x, 19, 1, 21, '#5a4a64');
+      p.poly([[cx - 15, 18], [cx, 3], [cx + 15, 18]], '#c8384a'); p.poly([[cx + 2, 18], [cx, 3], [cx + 15, 18]], '#a02a40'); p.rect(cx - 1, 0, 2, 5, '#ffd04a'); for (const y of [66, 98]) { p.obox(cx - 5, y, 11, 13, '#8a5034'); p.rect(cx - 3, y + 2, 7, 9, lit ? '#ffe28a' : '#5a4a5c'); }
+      doorP(p, 38, 132, '#4a5a9a'); p.obox(33, 160, 26, 8, '#c8bcb4'); if (sea === 3) { p.rect(cx - 12, 14, 24, 3, '#f8fcff'); p.rect(cx - 21, 38, 43, 2, '#f8fcff'); } return p.outline().cv();
+    }
     const B = BLD[b], W = B.w * 16 + 12, wh = 38, H = B.rh + wh + 10, p = new Pix(W, H), wx = 8, ww = W - 16, wy = B.rh + 4;
     if (B.chim) { p.obox(B.chim, 0, 14, 22, '#a89c98'); p.rect(B.chim + 1, 5, 12, 1, '#776a70'); p.rect(B.chim + 1, 11, 12, 1, '#776a70'); p.rect(B.chim + 3, 1, 8, 2, '#3a2a34'); }
     p.rect(wx - 1, wy - 8, ww + 2, wh + 9, OUT); wallTex(p, wx, wy - 8, ww, wh + 8, ...B.wall);
@@ -154,6 +161,7 @@ const wood = '#b5713e', woodD = '#8a5034', stoneC = '#b0a6ae';
 const OS = {
   stump: () => { const p = new Pix(18, 14); p.box(4, 4, 10, 8, woodD); p.line(4, 11, 1, 12, woodD, 2); p.line(13, 11, 16, 12, woodD, 2); p.ell(9, 4, 5, 2, '#e8b878'); p.ell(9, 4, 2, 1, '#b5713e', 1); return p.outline(); },
   rock: o => { const p = new Pix(18, 15); if (o.v % 2) { p.ell(9, 8, 7, 5, '#b8aca0'); p.line(6, 9, 9, 11, '#8a7c78'); } else { p.ell(6, 9, 5, 4, '#a89c94'); p.ell(12, 8, 4, 5, '#bcb0a4'); } return p.outline(); },
+  pebble: () => { const p = new Pix(14, 11); p.ell(5, 7, 3, 2, '#b8aca0'); p.ell(9, 6, 3, 3, '#cbbfb4'); return p.outline(); },
   branch: o => { const p = new Pix(18, 14); p.line(2, 11, 14, 4, '#a8683e', 3); p.line(8, 8, 9, 3, '#a8683e', 2); p.set(2, 11, '#e8b878'); return p.outline(); },
   weed: o => tuftP(18, 16, o.sea === 2 ? '#c05a3a' : o.sea === 3 ? '#8ab0c0' : '#3aa870', 5).outline(),
   fern: o => { const c = ['#3cb090', '#3a9a5a', '#b04a3a', '#8ab4c8'][o.sea], p = new Pix(18, 14); for (const [a, b] of [[1, 8], [4, 3], [9, 2], [14, 3], [17, 8]]) { p.line(9, 12, a, b, c, 2); p.line(9, 11, a, b - 1, sh(c, .3)); } return p.outline(); },
@@ -238,7 +246,7 @@ function objSprite(o) {
   const sea = G.sea || 0;
   if (o.t === 'tree') return { c: treeSprite(o.k, sea, o.age, o.fr > 0) };
   if (o.t === 'crop') return { c: cropSprite(o.c, o.st, o.ripe), dy: 2 };
-  if (o.t === 'bld') return { c: bldSprite(o.b, sea, G.night > .45), dy: 4 };
+  if (o.t === 'bld') return { c: bldSprite(o.b, sea, o.b === 'faro' ? !!(G.p && G.p.fl.faro) : G.night > .45), dy: 4 };
   if (o.t === 'forage') return { c: icon(o.id), dy: -1 };
   const f = OS[o.t]; if (!f) return null;
   let k = 'o_' + o.t, q = o;
@@ -249,7 +257,7 @@ function objSprite(o) {
     case 'rock': case 'crystal': k += o.v % 4; break; case 'crock': k += o.v % 2 + ',' + o.b; break;
     case 'campfire': case 'torch': case 'stove': { const fr = (G.t * 7 | 0) % 3; k += fr; q = { f: fr }; break; }
     case 'chest': { const top = o.inv && o.inv.find(s => s); k += (o.col || 0) + (top ? top.id : ''); break; }
-    case 'lamp': case 'slantern': q = { on: G.night > .3 }; k += q.on; break;
+    case 'lamp': case 'slantern': q = { on: G.night > .3 && lampOn(o) }; k += q.on; break;
     case 'furnace': q = { on: G.t < (o.hot || 0) }; k += q.on; break;
     case 'fence': case 'wfence': case 'wall': { const m = G.map, n = (a, b) => { const z = m && m.at && m.at(o.x + a, o.y + b); return z && z.t === o.t ? 1 : 0; }; q = m && m.at ? { l: n(-1, 0), r: n(1, 0), u: n(0, -1), d: n(0, 1) } : { l: 0, r: 0 }; k += [q.l, q.r, q.u, q.d]; break; }
     case 'p_cobble': k += (o.x * 7 + o.y * 3) & 1; break;
