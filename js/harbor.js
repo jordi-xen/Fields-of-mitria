@@ -298,7 +298,7 @@ function pierAt(X, Y, x0, x1) { // tablones cruzados, cada uno con su largo
 const chunkPort = drawChunk;
 drawChunk = function (m, cx, cy) {
   const cv = chunkPort(m, cx, cy); if (m.id !== 'valle' || m.w < AW || cx * 16 + 16 < 58 || cy * 16 + 16 < 62) return cv;
-  const p = new Pix(256, 256), OX = cx * 256, OY = cy * 256, { WATER, SLAB, COB, SAND, BRIDGE, FALL } = GR, at = (X, Y, c) => p.set(X - OX, Y - OY, c), g = (x, y) => m.gt(x, y), pier = (x, y) => g(x, y) === BRIDGE && saltAt(x, y) && !(y < 106);
+  const p = new Pix(256, 256), OX = cx * 256, OY = cy * 256, { WATER, SLAB, COB, SAND, BRIDGE, FALL } = GR, at = (X, Y, c) => p.set(X - OX, Y - OY, c), g = (x, y) => m.gt(x, y), pier = (x, y) => g(x, y) === BRIDGE && saltAt(x, y) && (y >= 106 || x > 85 && x < 88);
   for (let ty = cy * 16 - 1; ty < cy * 16 + 17; ty++) for (let tx = cx * 16 - 1; tx < cx * 16 + 17; tx++) {
     if (!m.in(tx, ty)) continue; const t = g(tx, ty), X0 = tx * 16, Y0 = ty * 16, city = inCity(tx, ty), up = g(tx, ty - 1);
     if (t === SLAB && city) { const L = g(tx - 1, ty) === SAND, Rr = g(tx + 1, ty) === SAND, e = g(tx, ty + 1) === WATER; for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const X = X0 + x, Y = Y0 + y, d = 3 + noise(Y / 9, 2, 9) * 9; if ((L && x < d) || (Rr && 15 - x < d)) { at(X, Y, (L ? x : 15 - x) > d - 1.5 ? '#d8bc84' : '#f6e0ac'); continue; } at(X, Y, e && y > 5 ? (y === 6 ? MORT : (X + 5) % 30 === 0 ? MORT : y === 7 ? '#f0e2d8' : y > 13 ? '#c4b2b4' : '#d8c8c2') : flagAt(X, Y)); } }
@@ -312,12 +312,12 @@ drawChunk = function (m, cx, cy) {
   // muelles: sombra en el agua, tablones y pilotes
   for (let ty = cy * 16 - 3; ty < cy * 16 + 19; ty++) for (let tx = cx * 16 - 3; tx < cx * 16 + 19; tx++) {
     if (!pier(tx, ty) || pier(tx - 1, ty)) continue; let n = 1; while (pier(tx + n, ty)) n++; const x0 = tx * 16, x1 = (tx + n) * 16 - 1, Y0 = ty * 16, end = !pier(tx, ty + 1) && g(tx, ty + 1) === WATER;
-    for (let y = 0; y < 16; y++) { for (let X = x0; X <= x1; X++) { at(X, Y0 + y, pierAt(X, Y0 + y, x0, x1) || '#1f5c98'); } for (let k = 1; k < 9; k++) at(x1 + k, Y0 + y, AL('#143c70', k < 7 ? 120 : 60)); }
+    for (let y = 0; y < 16; y++) { for (let X = x0; X <= x1; X++) { at(X, Y0 + y, pierAt(X, Y0 + y, x0, x1) || (g(tx - 1, ty) === SAND ? '#c8a070' : '#1f5c98')); } for (let k = 1; k < 9; k++) at(x1 + k, Y0 + y, AL('#143c70', k < 7 ? 120 : 60)); }
     if (end) for (let X = x0; X <= x1; X++) for (let y = 0; y < 14; y++) at(X, Y0 + 16 + y, y < 4 ? (y === 0 ? HW.l : y === 3 ? INK : HW.b) : y < 11 ? AL('#143c70', 150) : AL('#143c70', 70));
   }
   for (let ty = cy * 16 - 3; ty < cy * 16 + 19; ty++) for (let tx = cx * 16 - 3; tx < cx * 16 + 19; tx++) {
     if (!pier(tx, ty)) continue; const end = !pier(tx, ty + 1) && g(tx, ty + 1) === WATER; if (ty % 3 !== 1 && !end) continue;
-    for (const s of [-1, 1]) if (!pier(tx + s, ty)) { const x = s < 0 ? tx * 16 - 3 : tx * 16 + 12, y = ty * 16 + (end ? 9 : 3), H = 17; for (let j = -5; j < H; j++) for (let i = 0; i < 7; i++) { const cap = j < 0, e = cap ? Math.pow((i - 3) / 3.6, 2) + Math.pow((j + 2) / 3.2, 2) : 0; if (e > 1) continue; const rim = cap ? e > .62 : i === 0 || i === 6; at(x + i, y + j, rim ? INK : cap ? (e < .2 ? '#c88850' : '#f0c484') : j > H - 4 ? '#2f7468' : j === 5 || j === 7 ? (i % 3 ? '#f0d8a0' : '#a87e4c') : i === 1 ? HW.l : i === 5 ? HW.c : HW.b); } for (let i = -2; i < 9; i++) at(x + i, y + H, i & 1 ? '#eafcff' : '#8adcfc'); }
+    for (const s of [-1, 1]) if (!pier(tx + s, ty)) { const x = s < 0 ? tx * 16 - 3 : tx * 16 + 12, y = ty * 16 + (end ? 9 : 3), H = 17; for (let j = -5; j < H; j++) for (let i = 0; i < 7; i++) { const cap = j < 0, e = cap ? Math.pow((i - 3) / 3.6, 2) + Math.pow((j + 2) / 3.2, 2) : 0; if (e > 1) continue; const rim = cap ? e > .62 : i === 0 || i === 6; at(x + i, y + j, rim ? INK : cap ? (e < .2 ? '#c88850' : '#f0c484') : j > H - 4 && g(tx + s, ty + 1) === WATER ? '#2f7468' : j === 5 || j === 7 ? (i % 3 ? '#f0d8a0' : '#a87e4c') : i === 1 ? HW.l : i === 5 ? HW.c : HW.b); } if (g(tx + s, ty + 1) === WATER) for (let i = -2; i < 9; i++) at(x + i, y + H, i & 1 ? '#eafcff' : '#8adcfc'); }
   }
   cv.getContext('2d').drawImage(p.cv(), 0, 0); return cv;
 };

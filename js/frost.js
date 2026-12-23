@@ -13,7 +13,7 @@ drawChunk = function (m, cx, cy) {
   if (!L.length) return chunkX(m, cx, cy); let cv; try { cv = chunkX(m, cx, cy); } finally { for (const q of L) m.g[q[2]] = q[3]; }
   const p = new Pix(256, 256);
   for (const [x, y, , t] of L) {
-    const D = XT[t], ox = (x - cx * 16) * 16, oy = (y - cy * 16) * 16; if (ox < 0 || oy < 0 || ox > 255 || oy > 255) continue; const s = (a, b) => m.gt(x + a, y + b) === t, l = s(-1, 0), r = s(1, 0), u = s(0, -1), d = s(0, 1);
+    if (t === GR.ICE || t === GR.SNOW) continue; const D = XT[t], ox = (x - cx * 16) * 16, oy = (y - cy * 16) * 16; if (ox < 0 || oy < 0 || ox > 255 || oy > 255) continue; const s = (a, b) => m.gt(x + a, y + b) === t, l = s(-1, 0), r = s(1, 0), u = s(0, -1), d = s(0, 1);
     for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) {
       let e = Math.min(l ? 99 : i, r ? 99 : 15 - i, u ? 99 : j, d ? 99 : 15 - j); if (!D.sq) for (const [a, b, f] of [[i, j, !l && !u], [15 - i, j, !r && !u], [i, 15 - j, !l && !d], [15 - i, 15 - j, !r && !d]]) if (f && a < 7 && b < 7) e = Math.min(e, 7 - Math.hypot(7 - a, 7 - b));
       if (e < 0) continue; const X = x * 16 + i, Y = y * 16 + j; p.set(ox + i, oy + j, D.rim && e < 1 ? D.rim[0] : D.rim && e < 2.2 ? D.rim[1] : D.c(X, Y, i, j));
@@ -76,10 +76,11 @@ const FAU = {
   patin(p, f) { p.ell(11, 15, 7, 4, '#fff6d8'); p.ell(8, 14, 4, 2, '#f0dca8', 1); p.ell(18, 9, 3, 3, '#3f9a68'); p.rect(17, 11, 2, 2, '#ffffff'); p.rect(21, 9, 3, 2, '#f0a030'); p.set(19, 8, OUT); p.rect(10 + f, 19, 2, 3, '#f0a030'); p.rect(13 - f, 19, 2, 3, '#f0a030'); },
   ardilla(p, f) { p.ell(14, 17, 4, 4, '#c8693a'); p.ell(18, 12, 3, 3, '#c8693a'); p.rect(17, 7, 2, 3, '#c8693a'); p.set(19, 11, OUT); p.ell(14, 18, 2, 3, '#fbe4c8', 1); p.ell(8, 12 - f, 4, 7, '#a84f2a'); p.ell(8, 11 - f, 2, 5, '#d8804a', 1); p.rect(13, 20, 4, 2, '#8a3f22'); },
 };
-const fauS = (t, fr, fl, s, c) => memo(['fau', t, fr, fl, s, c].join(), () => { const p = new Pix(28, 24); FAU[t](p, fr, s, c || '#c98c54'); p.outline(INK); return (fl ? p.flip() : p).cv(); });
+const FAUZ = {}; // lienzo de cada animal
+const fauS = (t, fr, fl, s, c) => memo(['fau', t, fr, fl, s, c].join(), () => { const p = new Pix(...(FAUZ[t] || [28, 24])); FAU[t](p, fr, s, c || undefined); p.outline(); return (fl ? p.flip() : p).cv(); });
 const FAUV = { ping: 20, pingu: 24, foca: 9, zorro: 46, liebre: 58, perro: 34, patin: 16, ardilla: 48 };
 const FAUM = { ping: ['¡Cuac! (Formal.)', 'Te hace una reverencia. O ha resbalado.', 'Lleva una piedrecita en el pico. La mira. Te mira. Se la queda.'], pingu: ['¡Pip pip pip!', 'Se te sube al pie. Está calentito.'], foca: ['¡Arf! Aplaude sola.', 'Bosteza. Huele a sardina.'], zorro: ['El zorro blanco te estudia y decide que eres de fiar.'], liebre: ['Mueve la nariz a toda velocidad.'], perro: ['¡Guau! Mueve el rabo con el cuerpo entero.', 'Te trae un palo. Es un palo buenísimo.'], patin: ['Cua, cua. Camina con prisa a ningún sitio.'], ardilla: ['Se guarda una bellota. Ha olvidado dónde. Otra vez.'] };
-function mkFau(t, x, y, o = {}) { return { k: 'fau', t, x: x * 16 + 8, y: y * 16 + 12, hx: x * 16 + 8, hy: y * 16 + 12, tt: R() * 3, a: R() * TAU, an: R() * 9, ...o }; }
+function mkFau(t, x, y, o = {}) { return { k: 'fau', t, x: x * 16 + 8, y: y * 16 + 12, hx: x * 16 + 8, hy: y * 16 + 12, tt: R() * 3, a: R() * TAU, an: R() * 9, ...(t === 'ping' && R() < .4 ? { c: pick(['#e0566a', '#4a90c0', '#f0b83a', '#5aa86a']) } : {}), ...o }; }
 function upFau(e, dt) {
   const p = P(), m = G.map, d = dist(e.x, e.y, p.x, p.y), ice = m.gt(e.x >> 4, e.y - 2 >> 4) === GR.ICE; e.tt -= dt; e.love = Math.max(0, (e.love || 0) - dt);
   const shy = ['zorro', 'liebre', 'ardilla'].includes(e.t); if (shy && d < 46 && p.mv && keys.Shift && !e.love) { e.go = 1; e.a = Math.atan2(e.y - p.y, e.x - p.x); e.tt = 1.2; e.run = 1; }
@@ -91,7 +92,7 @@ function upFau(e, dt) {
 function upGente(e, dt) { const p = P(), m = G.map; e.tt -= dt; if (e.tt <= 0) { e.go = R() < .7; e.dir = ri(0, 3); e.tt = 1.5 + R() * 4; } if (!e.go || dist(e.x, e.y, p.x, p.y) < 16) return; const d = DV[e.dir], x = e.x + d[0] * 32 * dt, y = e.y + d[1] * 32 * dt, tx = x + d[0] * 6 >> 4, ty = y - 3 + d[1] * 5 >> 4; if (m.solid(tx, ty) || ![1, 5, 15].includes(m.gt(tx, ty)) || m.warps.some(w => w.x === tx && w.y === ty)) { e.go = 0; e.tt = .3; } else { e.x = x; e.y = y; } }
 const upEntsF = upEnts; upEnts = function (dt) { upEntsF(dt); for (const e of G.map.ents) if (e.k === 'fau') upFau(e, dt); else if (e.k === 'gente') upGente(e, dt); };
 const drawEntF = drawEnt; drawEnt = function (e, c, t) {
-  if (e.k === 'fau') { const x = e.x - c.x, y = e.y - c.y; if (x < -40 || y < -40 || x > VW + 40 || y > VH + 40) return; const s = fauS(e.t, e.go ? Math.floor(e.an * 1.2) & 1 : 0, e.fx, e.sl ? 1 : 0, e.c); shadow(x, y, e.t === 'pingu' ? 10 : 16); X.drawImage(s, Math.round(x - 14), Math.round(y - 22 - (e.z || 0))); return; }
+  if (e.k === 'fau') { const x = e.x - c.x, y = e.y - c.y; if (x < -40 || y < -40 || x > VW + 40 || y > VH + 40) return; const s = fauS(e.t, e.go ? Math.floor(e.an * 1.2) & 1 : 0, e.fx, e.sl ? 1 : 0, e.c); shadow(x, y, Math.max(8, s.width - 8)); X.drawImage(s, Math.round(x - s.width / 2), Math.round(y - s.height + 2 - (e.z || 0))); return; }
   if (e.k === 'gente') return person(e.look, e.x - c.x, e.y - c.y, e.dir, e.go ? Math.floor(e.an * 1.1) % 4 : 0); return drawEntF(e, c, t);
 };
 const interactF = interact; interact = function (soft) {
@@ -192,7 +193,7 @@ Object.assign(XACT, {
   iglu() { msg(pick(['Dentro huele a sopa de sardina.', 'Alguien dentro ronca en do menor.', 'Un cartel diminuto: «Pasa sin llamar. Agáchate.»'])); }, trineo() { msg('Un trineo rojo. Quien lo use la próxima vez, que frene.'); }, grieta() { msg('La pared suena a hueco. Un buen golpe de pico…'); }, coal() { msg('Carbón apilado. Tiene dueño y bigote.'); }, carambano() { msg('Un carámbano. No lo chupes.'); },
 });
 const toolF = toolHit; toolHit = function (id, tx, ty) {
-  const m = G.map, o = m.at(tx, ty); if (id === 'pick' && o && o.t === 'grieta') { const p = P(); p.en = Math.max(0, p.en - 1.5); o.sk = .2; sfx('mine'); burst(tx * 16 + 8, ty * 16 + 6, '#c2f0fc', 9); o.hp -= 1 + p.tl.pick; if (o.hp <= 0) { m.del(o); p.fl['fw_' + o.k] = 1; G.shake = .25; sfx('level'); burst(tx * 16 + 8, ty * 16 + 6, '#ffffff', 26, 100); msg('¡Había un pasadizo detrás!'); } return; }
+  const m = G.map, o = m.at(tx, ty); if (id === 'pick' && o && o.t === 'grieta') { const p = P(); o.sk = .2; sfx('mine'); burst(tx * 16 + 8, ty * 16 + 6, '#c2f0fc', 9); o.hp -= 1 + p.tl.pick; if (o.hp <= 0) { m.del(o); p.fl['fw_' + o.k] = 1; G.shake = .25; sfx('level'); burst(tx * 16 + 8, ty * 16 + 6, '#ffffff', 26, 100); msg('¡Había un pasadizo detrás!'); } return; }
   return toolF(id, tx, ty);
 };
 /* al cargar o empezar, las cuevas se rehacen con lo que ya sabe la partida */

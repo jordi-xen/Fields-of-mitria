@@ -126,7 +126,7 @@ tea|Infusión de menta|food|60|r 3 6 9 8 #fff;l 13 8 13 11 2 #fff;f 4 6 7 2 #8c6
 chili|Chile ardiente|food|220|bowl:#e0341e:#fc4|food:55,warm:50
 glowsoup|Sopa luminosa|food|260|bowl:#4ad8f0:#fff|food:40,water:20,hp:30,en:20
 potionh|Poción de vida|food|150|e 8 10 5 4 #ff4a5c;r 6 2 5 5 #fcc;f 6 1 5 1 #a63|hp:60
-potione|Elixir de brío|food|150|e 8 10 5 4 #5cd83a;r 6 2 5 5 #dfc;f 6 1 5 1 #a63|en:70
+potione|Elixir de brío|food|150|e 8 10 5 4 #5cd83a;r 6 2 5 5 #dfc;f 6 1 5 1 #a63|hp:35,warm:40
 bandage|Vendaje|food|30|r 3 5 10 7 #fff4e4;f 7 6 2 5 #e44;f 5 8 6 1 #e44|hp:30
 oil|Aceite de farol|misc|25|e 8 10 4 4 #ffc23a;r 7 3 3 4 #ffe9a0;f 6 2 5 1 #743
 essence|Esencia|misc|0|gem:#a05cff

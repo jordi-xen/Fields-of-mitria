@@ -29,10 +29,10 @@ d_key|Llave sin puerta|art|140|e 5 5 4 4 #b89ad8;e 5 5 1 1 #432;l 7 7 13 13 2 #b
 opal|Ópalo de la sierra|gem|160|gem:#a8f0e0||Cambia de color con el tiempo.
 moonst|Piedra lunar|gem|210|gem:#dce4ff||Brilla solo cuando nadie la mira.
 onyx|Ónice|gem|130|gem:#4a4460||Un trocito de noche.
-coffee|Café del puerto|food|60|r 4 6 8 8 #fff4e4;f 5 7 6 2 #6a3a24;l 12 8 14 10 1 #fff4e4;d #fff8 6 3 8 2|water:18,en:30|Despierta hasta a las estatuas.
+coffee|Café del puerto|food|60|r 4 6 8 8 #fff4e4;f 5 7 6 2 #6a3a24;l 12 8 14 10 1 #fff4e4;d #fff8 6 3 8 2|water:18,warm:25|Despierta hasta a las estatuas.
 croiss|Cruasán|food|70|p #e0a04a 2 11 4 6 8 4 12 6 14 11 11 9 8 8 5 9;d #a86a28 5 7 8 6 11 7|food:26,en:8|Recién hecho por Bruno.
 sandw|Bocadillo marinero|food|140|e 8 6 6 3 #e0a85a;f 2 8 12 2 #6ac05a;f 2 10 12 1 #f0705a;e 8 12 6 2 #d8984a|food:55,hp:8|Lleva de todo menos barco.
-cakeb|Tarta de bruma|food|190|p #f4c8e0 2 7 14 4 14 9 2 12;p #fff 2 12 14 9 14 11 2 14;e 11 4 1 1 #e0384a|food:45,en:25,hp:12|Se deshace antes de que la recuerdes.
+cakeb|Tarta de bruma|food|190|p #f4c8e0 2 7 14 4 14 9 2 12;p #fff 2 12 14 9 14 11 2 14;e 11 4 1 1 #e0384a|food:45,hp:12|Se deshace antes de que la recuerdes.
 hotch|Chocolate caliente|food|110|r 4 6 8 8 #d8485a;f 5 7 6 2 #5a2e1c;d #fff 6 6 8 7|water:12,food:18,warm:30|Imprescindible para subir a la sierra.`.trim().split('\n')) {
   const [id, name, cat, price, icon0, props, desc] = ln.split('|');
   ITEMS[id] = { id, name, cat, price: +price, icon: icon0, desc, ...(props ? parse(props) : {}) };
@@ -154,7 +154,7 @@ function croof(q, k, W, RH, r, trim, wc) {
 function cityB(b, sea, lit) {
   return memo(['cb', b, sea, lit].join(), () => {
     const B = BLD[b], K = B.city, W = B.w * 16 + 12; if (K.k === 'mus') return museumB(B, W, sea, lit);
-    const RH = K.rh, H = RH + K.fl * 26 + 44, p = new Pix(W, H), base = H - 4, gy = base - 38, dx = 6 + B.door[0] * 16, x0 = 6, ww = W - 12, rc = sea === 3 ? mix(B.roof, '#ffffff', .15) : B.roof;
+    const RH = K.rh, H = RH + K.fl * 26 + 44, p = new Pix(W, H), base = H - 4, gy = base - 38, dx = 6 + B.door[0] * 16, x0 = 6, ww = W - 26, rc = sea === 3 ? mix(B.roof, '#ffffff', .15) : B.roof;
     p.rect(x0 - 1, RH, ww + 2, base - RH + 1, OUT); cwall(p, x0, RH, ww, base - RH, K.c, K.w); for (let y = RH + 3; y < base; y += 8) for (const x of [x0, x0 + ww - 5]) { p.rect(x, y, 5, 5, K.t); p.rect(x, y + 4, 5, 1, sh(K.t, -.25)); }
     for (let f = 0; f < K.fl; f++) { const y = RH + 5 + f * 26, n = Math.max(2, (ww - 14) / 24 | 0); for (let i = 0; i < n; i++) { const x = Math.round(x0 + ww * (i + .5) / n) - 5, q = hash(i, f, b.length * 7 + b.charCodeAt(2)); cwin(p, x, y, 10, 15, K.t, lit && q > .3, q > .75 ? 1 : q < .32 ? 2 : 0); } p.rect(x0 - 1, y + 21, ww + 2, 1, OUT); }
     p.obox(x0 - 3, gy - 4, ww + 6, 6, K.t);
@@ -164,12 +164,12 @@ function cityB(b, sea, lit) {
     for (const x of spots) if (K.shop) { p.rect(x - 1, base - 27, 28, 20, OUT); p.rect(x, base - 26, 26, 18, K.t); p.rect(x + 2, base - 24, 22, 14, lit ? '#ffe49a' : '#7fa4c4'); p.line(x + 4, base - 12, x + 14, base - 23, lit ? '#fff6d0' : '#b4d0e4', 2); for (let i = 0; i < 4; i++) p.ell(x + 5 + i * 5, base - 11, 2, 2, ['#e0604a', '#f0c04a', '#6ab07a', '#b08ae0'][i]); } else cwin(p, x + 1, base - 26, 11, 14, K.t, lit && hash(x, 3) > .4, 2);
     if (K.shop) for (let x = x0 - 2; x < x0 + ww + 2; x++) { const s = (x >> 3) & 1; for (let y = gy + 1; y < gy + 11 + ((x & 7) > 1 && (x & 7) < 7 ? 2 : 0); y++) p.set(x, y, y > gy + 9 ? sh(s ? K.shop : '#fff6ea', -.2) : s ? K.shop : '#fff6ea'); p.set(x, gy + 13, OUT); }
     if (K.x === 'marq') { p.obox(dx - 26, gy - 2, 68, 13, '#5a2a3a'); for (let i = 0; i < 16; i++) p.rect(dx - 23 + i * 4, gy, 2, 1, lit ? '#fff0a0' : '#d8a83a'); p.rect(dx - 20, gy + 3, 56, 6, '#fff4dc'); for (let i = 0; i < 9; i++) p.rect(dx - 16 + i * 6, gy + 5, 4, 2, '#a83a4a'); }
-    const q = new Pix(W, H); croof(q, K.rf, W, RH, rc, K.t, K.c);
-    if (K.x === 'reloj') { const cx = W >> 1; q.obox(cx - 14, 14, 28, RH - 12, K.c); q.rect(cx - 13, 14, 3, RH - 14, sh(K.c, .3)); q.rect(cx + 9, 14, 4, RH - 14, sh(K.c, -.18)); q.poly([[cx - 18, 15], [cx - .5, 0], [cx + 17, 15]], rc); q.ell(cx - .5, 29, 10, 10, '#8a6a3a', 1); q.ell(cx - .5, 29, 8, 8, lit ? '#fff2b8' : '#fffaf0', 1); q.line(cx, 29, cx, 23, OUT); q.line(cx, 29, cx + 4, 31, OUT); q.rect(cx - 15, 43, 30, 3, K.t); q.rect(cx - 5, 48, 10, 10, '#51688a'); }
+    const q = new Pix(W, H); croof(q, K.rf, W - 14, RH, rc, K.t, K.c);
+    if (K.x === 'reloj') { const cx = W - 14 >> 1; q.obox(cx - 14, 14, 28, RH - 12, K.c); q.rect(cx - 13, 14, 3, RH - 14, sh(K.c, .3)); q.rect(cx + 9, 14, 4, RH - 14, sh(K.c, -.18)); q.poly([[cx - 18, 15], [cx - .5, 0], [cx + 17, 15]], rc); q.ell(cx - .5, 29, 10, 10, '#8a6a3a', 1); q.ell(cx - .5, 29, 8, 8, lit ? '#fff2b8' : '#fffaf0', 1); q.line(cx, 29, cx, 23, OUT); q.line(cx, 29, cx + 4, 31, OUT); q.rect(cx - 15, 43, 30, 3, K.t); q.rect(cx - 5, 48, 10, 10, '#51688a'); }
     if (sea === 3) for (let x = 0; x < W; x++) for (let y = 0, n = 0; y < RH && n < 5; y++) if (q.get(x, y)) { q.set(x, y, n > 3 ? '#c4d6ec' : '#f8fcff'); n++; }
     q.outline(); p.blit(q, 0, 0);
     if (K.sign) { p.obox(dx - 3, gy - 14, 22, 18, MW.c); p.rect(dx - 1, gy - 12, 18, 14, '#f8e8c8'); p.blit(iconPix(K.sign), dx, gy - 13); }
-    return p.cv();
+    return extr(p, 14, { y0: K.rf === 'dome' ? RH - 12 : 5, up: 8, m: 5, techo: K.rf === 'dome' ? 0 : [0, RH + 1, rc] }).cv();
   });
 }
 function museumB(B, W, sea, lit) {
@@ -186,7 +186,7 @@ function museumB(B, W, sea, lit) {
   for (let y = 6; y < 46; y++) { const h = Math.sqrt(1 - Math.pow((46 - y) / 41, 2)) * 34; for (let x = Math.round(cx - h); x < cx + h; x++) { const u = (x - cx) / h, m2 = Math.abs(Math.sin(u * 5.2)) < .12 || y % 13 === 0; q.set(x, y, m2 ? '#fff6e8' : u > .5 ? sh(rc, -.18) : u < -.3 && u > -.6 ? sh(lit ? '#ffe8a0' : '#a8dce4', .3) : lit ? '#f0cc78' : mix(rc, '#a8e0e8', .5)); } } q.rect(cx - 37, 45, 74, 5, '#fff6e8'); q.rect(cx - 1, 0, 3, 8, '#ffd45a'); q.rect(cx - 33, 50, 66, 16, s); for (let x = cx - 30; x < cx + 30; x += 10) q.rect(x, 53, 5, 10, lit ? '#ffe49a' : '#6f8cb0');
   if (sea === 3) for (let x = 0; x < W; x++) for (let y = 0, n = 0; y < wy && n < 5; y++) if (q.get(x, y)) { q.set(x, y, '#f8fcff'); n++; } q.outline();
   p.blit(q, 0, 0); const t = new Pix(W, H); t.poly([[cx - 52, wy + 1], [cx, wy - 25], [cx + 52, wy + 1]], '#fff6e8'); t.poly([[cx - 40, wy - 2], [cx, wy - 20], [cx + 40, wy - 2]], sh(s, -.14)); t.outline(); p.blit(t, 0, 0); p.blit(iconPix('d_draco'), cx - 8, wy - 18);
-  return p.cv();
+  return extr(p, 16, { y0: wy - 18, pad: 16, m: 5, techo: [0, wy - 8, rc] }).cv();
 }
 const bldCity = bldSprite; bldSprite = function (b, sea, lit) { return BLD[b].city ? cityB(b, sea, lit) : bldCity(b, sea, lit); };
 
