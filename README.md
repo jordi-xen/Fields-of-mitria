@@ -1,4 +1,4 @@
-# Fields of Mitria
+# El Farol y la Bruma
 
 Granja, exploración y supervivencia en pixel art, en un valle medieval-fantástico. De día siembras; de noche la Bruma baja y solo la luz aleja a las sombras.
 
