@@ -39,9 +39,9 @@ const TUFTS = [['#...#...#', '.#..#..#.', '.#..#..#.'], ['#...#', '.#.#.', '..#.
 function drawChunk(m, cx, cy) {
   const patch = m.cave ? null : grassPatch(cx, cy);
   const p = new Pix(256, 256), P = PALS[G.sea], { GRASS, DIRT, TILL, WATER, SAND, COB, CLIFF, WOOD, TILE, WALL, CF, CW, LAVA, VOID, BRIDGE, SLAB, DIG, FALL, TOP, STAIR } = GR;
-  const c = {}; for (const k in P) c[k] = C(P[k]); const B = CAVEB[m.biome], out = OUT, dt = C('#e8ba82'), dt2 = C('#dcaa72'), dsh = C('#c8965e'), till = C('#bc8450'), tillD = C('#a87044'), wet = C('#92603e'), wetD = C('#7a4c34');
-  const cl = ['#e2b070', '#d29a5c', '#b87c4a', '#a0673e', '#c98f55', '#dba766', '#b2784a', '#8a5636'].map(C), wa = C('#46b4f4'), wa2 = C('#3a9eea'), wd = C('#2e8ed6'), foam = C('#dcf8ff'), foam2 = C('#8ad8ff');
-  const sd = C('#f6e0ac'), sd2 = C('#ecd098'), ck = ['#dcb078', '#cc9860', '#ac7650', '#94604a'].map(C);
+  const c0 = {}; for (const k in P) c0[k] = C(P[k]); const zs = m.zone ? new Set() : null; if (zs) for (let j = -1; j < 17; j++) for (let i = -1; i < 17; i++) if (m.in(cx * 16 + i, cy * 16 + j)) zs.add(m.zone[m.i(cx * 16 + i, cy * 16 + j)]); const zOne = zs ? (zs.size > 1 ? -1 : [...zs][0] || 0) : 0; const B = CAVEB[m.biome], out = OUT, dt = C('#e8ba82'), dt2 = C('#dcaa72'), dsh = C('#c8965e'), till = C('#bc8450'), tillD = C('#a87044'), wet = C('#92603e'), wetD = C('#7a4c34');
+  const cl0 = ['#e2b070', '#d29a5c', '#b87c4a', '#a0673e', '#c98f55', '#dba766', '#b2784a', '#8a5636'].map(C), wa = C('#46b4f4'), wa2 = C('#3a9eea'), wd = C('#2e8ed6'), foam = C('#dcf8ff'), foam2 = C('#8ad8ff');
+  const sd = C('#f6e0ac'), sd2 = C('#ecd098'), ck0 = ['#dcb078', '#cc9860', '#ac7650', '#94604a'].map(C);
   const dF = (test, tx, ty, r) => { // campo de distancia a vecinos que cumplen test
     const L = test(tx - 1, ty), Rr = test(tx + 1, ty), U = test(tx, ty - 1), D = test(tx, ty + 1), a = test(tx - 1, ty - 1), b = test(tx + 1, ty - 1), e = test(tx - 1, ty + 1), f = test(tx + 1, ty + 1);
     if (!(L || Rr || U || D || a || b || e || f)) return null;
@@ -54,7 +54,7 @@ function drawChunk(m, cx, cy) {
     let gd = null, od = null, sdst = null;
     const ed = t === GRASS ? dF((x, y) => [DIRT, TILL, SAND, COB, DIG, SLAB].includes(m.gt(x, y)), tx, ty, 0) : null;
     if ([DIRT, TILL, SAND, COB, DIG, SLAB].includes(t)) gd = dF(isG, tx, ty, 7);
-    if (t === WATER) { gd = dF((x, y) => !wt(x, y) && m.gt(x, y) !== SAND && m.gt(x, y) !== CF && m.gt(x, y) !== CLIFF, tx, ty, 8); sdst = dF((x, y) => m.gt(x, y) === SAND || m.gt(x, y) === CF, tx, ty, 8); }
+    if (t === WATER) { gd = m.cave ? null : dF((x, y) => !wt(x, y) && m.gt(x, y) !== SAND && m.gt(x, y) !== CF && m.gt(x, y) !== CLIFF, tx, ty, 8); sdst = dF((x, y) => m.gt(x, y) === SAND || m.gt(x, y) === CF, tx, ty, 8); }
     if (t === LAVA) sdst = dF((x, y) => m.gt(x, y) !== LAVA, tx, ty, 8);
     if (t === TILL) od = dF((x, y) => m.gt(x, y) !== TILL, tx, ty, 6);
     if (t === DIG) od = dF((x, y) => m.gt(x, y) !== DIG, tx, ty, 4);
@@ -62,7 +62,7 @@ function drawChunk(m, cx, cy) {
     const cliffR = t === CLIFF || t === FALL ? (m.gt(tx, ty - 1) === CLIFF || m.gt(tx, ty - 1) === FALL ? 1 : 0) : 0, cwF = t === CW && ![CW, VOID].includes(m.gt(tx, ty + 1));
     const topN = t === CLIFF && !cliffR, isW = m.in(tx, ty) && m.wet[m.i(tx, ty)];
     for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-      const X = tx * 16 + x, Y = ty * 16 + y; let v;
+      const X = tx * 16 + x, Y = ty * 16 + y; let v, z = zOne; if (z < 0) { const j = (noise(X / 9, Y / 9, 77) - .5) * 26, zx = clamp(X + j >> 4, 0, m.w - 1), zy = clamp(Y + j >> 4, 0, m.h - 1); z = m.zone[m.i(zx, zy)]; } const c = z ? zPal(z) : c0, ck = z ? ZCK[z] : ck0, cl = z && ZCL[z] || cl0;
       switch (t) {
         case GRASS: {
           v = hi ? c.hi : patch && patch[(oy + y) * 256 + ox + x] ? c.g2 : c.g;
@@ -95,7 +95,7 @@ function drawChunk(m, cx, cy) {
         case CW: { if (cwF) { const wv = Math.sin(X * .35) * 1.5, k = Math.floor((y + wv + 4) / 4); v = sh(B.w, k % 2 ? .12 : .02); if (Math.floor(y + wv + 4) % 4 === 0) v = sh(B.w, -.25); if (y < 2) v = sh(B.w, .4); if (y > 14) v = C('#140a18'); } else { v = noise(X / 10, Y / 10, 3) > .6 ? sh(B.t, .06) : C(B.t); const f = (a, b) => m.gt(a, b) !== CW && m.gt(a, b) !== VOID, fw = (a, b) => m.gt(a, b) === CW && ![CW, VOID].includes(m.gt(a, b + 1)); if ((f(tx + 1, ty) && x > 13) || (f(tx - 1, ty) && x < 2) || (f(tx, ty - 1) && y < 2)) v = sh(B.w, .25); if (fw(tx, ty + 1) && y > 13) v = sh(B.w, .3); } break; }
         default: v = C('#140c18');
       }
-      if (gd) { const e = gd(x, y) - TEETH[(X + Y) & 3]; if (t === WATER) { const q = m.gt(tx, ty - 1), nT = q === GRASS || q === DIRT || q === COB, dd = gd(x, y); if (nT && y < 9) v = y < 2 + TEETH[X & 3] ? c.e1 : y === 2 + TEETH[X & 3] ? c.e2 : y < 7 ? cl[3 - (y & 1)] : foam; else if (dd < 1) v = c.g; else if (e < 2) v = c.e1; else if (e < 3) v = c.e2; else if (e < 5) v = foam2; } else { const d = gd(x, y), q = d - [0, 1.1, 2.4, 1.1][X + Y & 3] * (.7 + hash(X + Y >> 2, 5, 9) * .6); if (d < 0) v = c.g; else if (q < 1.4) v = c.e1; else if (q < 2.4) v = c.e2; else if (q < 3.6) v = sh(v, -.2); } }
+      if (gd) { const e = gd(x, y) - TEETH[(X + Y) & 3]; if (t === WATER) { const q = m.gt(tx, ty - 1), nT = q === GRASS || q === DIRT || q === COB, dd = gd(x, y); if (m.zone && inCity(tx, ty)) { const nS = q !== WATER && q !== FALL && q !== BRIDGE; if (nS && y < 11) v = y < 1 ? C('#6e6480') : y < 3 ? C('#ece6ee') : y === 3 ? out : y > 9 ? foam2 : (X + (y > 6 ? 5 : 0)) % 11 === 0 || y === 6 ? C('#6e6480') : C('#978ca4'); else if (dd < 1) v = out; else if (dd < 3) v = C('#c4bac8'); else if (dd < 4) v = C('#6e6480'); else if (dd < 5) v = foam2; } else if (nT && y < 9) v = y < 2 + TEETH[X & 3] ? c.e1 : y === 2 + TEETH[X & 3] ? c.e2 : y < 7 ? cl[3 - (y & 1)] : foam; else if (dd < 1) v = c.g; else if (e < 2) v = c.e1; else if (e < 3) v = c.e2; else if (e < 5) v = foam2; } else { const d = gd(x, y), q = d - [0, 1.1, 2.4, 1.1][X + Y & 3] * (.7 + hash(X + Y >> 2, 5, 9) * .6); if (d < 0) v = c.g; else if (q < 1.4) v = c.e1; else if (q < 2.4) v = c.e2; else if (q < 3.6) v = sh(v, -.2); } }
       else if (od && (t === DIRT || t === COB)) { const e = od(x, y); if (e < 1.5) v = sh(v, .3); }
       p.d[(oy + y) * 256 + ox + x] = v;
     }

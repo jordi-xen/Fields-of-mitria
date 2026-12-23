@@ -44,5 +44,7 @@ La partida se guarda al dormir y desde Ajustes, en el almacenamiento local del n
 | `js/slides.js` | Láminas ilustradas del prólogo y los finales |
 | `js/story.js` | Guion: láminas, misiones principales y secundarias |
 | `js/ui.js` | HUD, ventanas, título y bucle principal |
+| `js/city.js` | Puerto Áurea: edificios, tiendas, vecinos, salas del gran museo y objetos nuevos |
+| `js/atlas.js` | Mapa ampliado: regiones, cuevas fijas, islas, secretos y pantalla de mapa |
 
 Para añadir contenido suele bastar una línea en `js/data.js`: objetos en `RAW`, cultivos en `CROPS`, recetas en `RECIPES` y `COOK`. Las misiones se añaden en `js/story.js`.

@@ -51,7 +51,7 @@ function roomCanvas(m) {
   const knob = (x, y, w, h) => { p.rect(x + PADR - 1, y + PADR - 1, w + 2, h + 2, OUT); p.rect(x + PADR, y + PADR, w, h, f); p.rect(x + PADR, y + PADR, w, 2, hi); p.rect(x + PADR, y + PADR + h - 2, w, 2, lo); };
   for (const q of [.27, .73]) { knob(Math.round(lerp(x0, x1, q)) - 5, y0 - 12, 10, 12); knob(Math.round(lerp(x0, x1, q)) - 5, y1, 10, 12); }
   for (const q of [.36, .8]) { knob(x0 - 12, Math.round(lerp(y0, y1, q)) - 5, 12, 10); knob(x1, Math.round(lerp(y0, y1, q)) - 5, 12, 10); }
-  for (const e of m.warps) { // portal de salida con felpudo
+  for (const e of m.warps.filter(e => !e.up)) { // portal de salida con felpudo
     const x = e.x * 16, y = e.y * 16; knob(x - 13, y - 2, 42, 32); p.rect(x + PADR - 1, y + PADR - 3, 18, 18, OUT);
     for (let j = -3; j < 14; j++) for (let i = 0; i < 16; i++) { let v = FLOORS[floorKind(m, e.x, e.y)](x + i, y + j, S); if (j > 0 && j < 13 && i > 0 && i < 15) v = j === 1 || j === 12 || i === 1 || i === 14 ? '#35605c' : j === 3 || j === 10 || i === 3 || i === 12 ? '#7fb0a0' : '#4c807a'; put(x + i, y + j, v); }
     for (const i of [-7, 4, 15]) { p.rect(x + i + PADR, y + PADR + 20, 8, 5, OUT); p.rect(x + i + PADR + 1, y + PADR + 23, 6, 1, deep); }
