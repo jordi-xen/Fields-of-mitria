@@ -46,5 +46,6 @@ La partida se guarda al dormir y desde Ajustes, en el almacenamiento local del n
 | `js/ui.js` | HUD, ventanas, título y bucle principal |
 | `js/city.js` | Puerto Áurea: edificios, tiendas, vecinos, salas del gran museo y objetos nuevos |
 | `js/atlas.js` | Mapa ampliado: regiones, cuevas fijas, islas, secretos y pantalla de mapa |
+| `js/harbor.js` | Puerto de Áurea: suelo, muelles, barcos, grúas, carga, faroles y distribución (sustituye piezas de `city.js`) |
 
 Para añadir contenido suele bastar una línea en `js/data.js`: objetos en `RAW`, cultivos en `CROPS`, recetas en `RECIPES` y `COOK`. Las misiones se añaden en `js/story.js`.
