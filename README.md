@@ -39,6 +39,8 @@ La partida se guarda al dormir y desde Ajustes, en el almacenamiento local del n
 | `js/world.js` | Terreno, valle, interiores y cuevas |
 | `js/game.js` | Simulación: supervivencia, herramientas, criaturas, pesca, clima y luz |
 | `js/quest.js` | Motor de misiones: pasos, escenas, diálogos, marcadores y mapa del prólogo |
+| `js/decor.js` | Suelos y muebles base de los interiores |
+| `js/rooms.js` | Marco y paredes de cada sala, muebles, distribución y animaciones |
 | `js/slides.js` | Láminas ilustradas del prólogo y los finales |
 | `js/story.js` | Guion: láminas, misiones principales y secundarias |
 | `js/ui.js` | HUD, ventanas, título y bucle principal |
