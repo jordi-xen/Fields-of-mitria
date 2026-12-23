@@ -22,7 +22,7 @@ Llegas al valle sin nada, siguiendo una carta de tu abuela Elia, la última faro
 | Clic derecho / E | Hablar, abrir, beber, cosechar, acariciar |
 | 1-0 / rueda · Tab | Elegir ranura · cambiar de fila A/B/C |
 | F | Farol |
-| C · M · G · J · L · I / Esc | Fabricar · mapa · magia · misiones · vecinos · mochila |
+| C · M · G · J · L · N · I / Esc | Fabricar · mapa · magia · misiones · vecinos · bloc de notas · mochila |
 | F2 | Creador de objetos (modo creativo) |
 
 En los menús: Shift+clic mueve la pila entera o compra ×10; clic derecho parte una pila.
@@ -47,5 +47,9 @@ La partida se guarda al dormir y desde Ajustes, en el almacenamiento local del n
 | `js/city.js` | Puerto Áurea: edificios, tiendas, vecinos, salas del gran museo y objetos nuevos |
 | `js/atlas.js` | Mapa ampliado: regiones, cuevas fijas, islas, secretos y pantalla de mapa |
 | `js/harbor.js` | Puerto de Áurea: suelo, muelles, barcos, grúas, carga, faroles y distribución (sustituye piezas de `city.js`) |
+| `js/ledger.js` | Bloc de notas: apunta cada ingreso y gasto con su motivo |
+| `js/frost.js` | Caverna Helada y sus cinco cuevas interiores, frío, abrigo, hielo que frena y fauna |
+| `js/hogar.js` | Mitria ampliada, ayuntamientos, parcelas, huertos de alquiler, constructora, decoración y casas por piezas |
+| `js/plaza.js` | Centro de Puerto Áurea: calles, plaza, mercado, edificios nuevos y casas en venta |
 
 Para añadir contenido suele bastar una línea en `js/data.js`: objetos en `RAW`, cultivos en `CROPS`, recetas en `RECIPES` y `COOK`. Las misiones se añaden en `js/story.js`.
