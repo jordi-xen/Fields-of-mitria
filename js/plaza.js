@@ -25,7 +25,7 @@ Object.assign(BLD, {
   cbib: cz(8, [3, '#4a7a5a'], '#7c4458', 'Biblioteca Municipal', { fl: 2, rh: 46, rf: 'alero', c: '#d08a6a', w: 'brick', g: '#b8a8a8', gw: 'piedra', t: '#f8e8d0', gab: [.42, 42], dor: [.85], tor: [.95, 22], sign: 'd_scroll', lean: 0, chim: .08, ivy: 1, s: 8 }),
   clon: cz(8, [3, '#e8f0f4'], '#3f78a8', 'La Lonja', { fl: 1, rh: 34, rf: 'alero', c: '#eef4f4', w: 'plank', g: '#7ab0cc', gw: 'plank', t: '#4a86a8', gab: [.7, 34], dor: [.25], shop: '#4a90c0', sign: 'f_tuna', lean: 2, s: 9 }),
   cobra: cz(7, [3, '#c8603a'], '#d08a30', 'Ladrillo & Hijas, construcciones', { fl: 1, rh: 40, rf: 'pico', c: '#c8785a', w: 'brick', g: '#c8b8a8', gw: 'piedra', t: '#ffe8c0', shop: '#f0b83a', sign: 'i_bar', ap: -8, lean: -3, chim: .86, s: 10 }),
-  cluxe: cz(6, [2, '#d8a83a'], '#56407a', 'Maison Octavio, decoración', { fl: 1, rh: 36, rf: 'campana', c: '#f0def4', g: '#d8c0e4', t: '#fff8ff', shop: '#8a4a9a', sign: 'diamond', dor: [.28, .72], lean: 0, bal: 1, s: 11 }),
+  cluxe: cz(6, [2, '#d8a83a'], '#56407a', 'Maison Octavio, decoración', { fl: 1, rh: 36, rf: 'campana', c: '#f0def4', g: '#d8c0e4', t: '#fff8ff', shop: '#8a4a9a', sign: 'diamond', dor: [.28, .72], lean: 0, s: 11 }),
   cinmo: cz(6, [2, '#3f8a6a'], '#c85a4a', 'Inmobiliaria Tres Llaves', { fl: 1, rh: 32, rf: 'alero', c: '#fdf0d4', g: '#5aa08a', gw: 'plank', t: '#6a4434', tim: 1, gab: [.3, 28], shop: '#3f9a7a', sign: 'd_key', lean: 3, chim: .85, s: 12 }),
   vatic: cz(5, [3, '#c8543e'], '#6a4a7a', 'El Ático Torcido', { fl: 1, rh: 50, rf: 'pico', c: '#f8dcb8', g: '#b8a8b4', gw: 'piedra', t: '#7a4a3c', tim: 1, ap: -9, lean: 7, chim: .84, s: 13 }),
   vhied: cz(6, [2, '#d8803a'], '#4f8a5a', 'Casa de la Hiedra', { fl: 1, rh: 44, rf: 'alero', c: '#f4e6cc', g: '#b0a0a8', gw: 'piedra', t: '#7a5238', tim: 1, gab: [.7, 42], dor: [.24], lean: -2, chim: .12, ivy: 2, s: 14 }),
@@ -57,10 +57,10 @@ function casaB(b, sea, lit) {
     const sil = new Pix(W, H).blit(p, 0, 0);
     // ventanas, no todas iguales
     const wn = (x, y, w, h, on, bal, k) => { cwin(p, x, y, w, h, K.tim ? '#fff2dc' : K.t, on, bal); if (k) for (const s of [x - 6, x + w + 2]) { p.rect(s, y - 2, 4, h + 3, INK); p.rect(s, y - 1, 3, h + 1, B.door[1]); for (let j = 1; j < h; j += 3) p.rect(s, y + j, 3, 1, sh(B.door[1], -.3)); } };
-    for (let f = 0; f < K.fl; f++) { const n = Math.max(2, Math.round(ww / 30)), y = wy + 5 + f * 26, bl = K.bal && f === K.fl - 1; for (let i = 0; i < n; i++) { const r = hash(i, f, K.s * 3), x = Math.round(x0 + ww * (i + .5) / n) - 5 + Math.round((hash(i, f, K.s) - .5) * 5); if (r > .82 && n > 2) { p.ell(x + 5, y + 7, 7, 7, INK, 1); p.ell(x + 5, y + 7, 6, 6, '#fff2dc', 1); p.ell(x + 5, y + 7, 4, 4, lit ? '#ffdc82' : '#6f9cc0', 1); p.rect(x + 5, y + 2, 1, 11, '#fff2dc'); p.rect(x, y + 7, 11, 1, '#fff2dc'); } else wn(x, y + (r > .5 ? 1 : 0), 10, 14, lit && hash(i, f, K.s + 5) > .25, bl ? 0 : r < .5 ? 2 : 0, r < .62 && !K.tim || r < .3); }
+    for (let f = 0; f < K.fl; f++) { const n = Math.max(2, Math.round(ww / 30)), y = wy + 5 + f * 26, bl = K.bal && f === K.fl - 1; for (let i = 0; i < n; i++) { const r = hash(i, f, K.s * 3), x = Math.round(x0 + ww * (i + .5) / n) - 5 + Math.round((hash(i, f, K.s) - .5) * 5); if (K.sign && f === K.fl - 1 && x + 14 > dx - 6 && x - 4 < dx + 22) continue; /* detrás del rótulo no hay ventana */ if (r > .82 && n > 2) { p.ell(x + 5, y + 7, 7, 7, INK, 1); p.ell(x + 5, y + 7, 6, 6, '#fff2dc', 1); p.ell(x + 5, y + 7, 4, 4, lit ? '#ffdc82' : '#6f9cc0', 1); p.rect(x + 5, y + 2, 1, 11, '#fff2dc'); p.rect(x, y + 7, 11, 1, '#fff2dc'); } else wn(x, y + (r > .5 ? 1 : 0), 10, 14, lit && hash(i, f, K.s + 5) > .25, bl ? 0 : r < .5 ? 2 : 0, r < .62 && !K.tim || r < .3); }
       if (bl) { const a = x0 + Math.round(ww * .2), w = Math.round(ww * .6); p.rect(a - 1, y + 9, w + 2, 11, INK); for (let i = 0; i < w; i += 3) p.rect(a + i, y + 11, 2, 7, HW.hi); p.rect(a - 1, y + 9, w + 2, 2, HW.l); p.rect(a - 1, y + 18, w + 2, 2, HW.b); for (let i = 3; i < w - 4; i += 11) { p.ell(a + i + 2, y + 9, 3, 2, '#4aa06a', 1); p.set(a + i + 1, y + 8, '#ff8ab0'); p.set(a + i + 4, y + 8, '#ffe07a'); } } }
     // planta baja: puerta con peldaño, escaparates
-    const spots = []; if (K.shop) for (const [a, z] of [[x0 + 2, dx - 5], [dx + 22, x0 + ww - 2]]) { const n = Math.floor((z - a) / 28); for (let i = 0; i < n; i++) spots.push(Math.round(a + (z - a) * (i + .5) / n) - 13); } else for (let x = x0 + 8; x < x0 + ww - 13; x += 23) if (x + 12 < dx - 4 || x > dx + 21) spots.push(x);
+    const spots = []; if (K.shop) for (const [a, z] of [[x0 + 2, dx - 5], [dx + 22, x0 + ww - 2]]) { const n = Math.floor((z - a) / 28); for (let i = 0; i < n; i++) spots.push(Math.round(a + (z - a) * (i + .5) / n) - 13); } else for (let x = x0 + 8; x < x0 + ww - 13; x += 23) if ((x + 14 < dx - (B.door[0] < B.w - 1 ? 4 : 17)) || x > dx + (B.door[0] < B.w - 1 ? 33 : 21)) spots.push(x);
     for (const x of spots) if (K.shop) { p.rect(x - 1, base - 26, 28, 20, INK); p.rect(x, base - 25, 26, 18, HW.l); p.rect(x, base - 25, 26, 1, HW.hi); p.rect(x + 2, base - 23, 22, 13, lit ? '#ffe49a' : '#7fb0cc'); p.line(x + 4, base - 12, x + 13, base - 22, lit ? '#fff8d8' : '#c0e0ec', 2); for (let i = 0; i < 4; i++) p.ell(x + 5 + i * 5, base - 11, 2, 2, ['#e0604a', '#f0c04a', '#6ab07a', '#b08ae0'][(i + K.s) % 4]); p.rect(x, base - 9, 26, 2, HW.b); } else wn(x + 1, base - 26, 11, 14, lit && hash(x, 3) > .4, 2, 0);
     part(p, dx - 4, base - 34, 24, 36, q => { q.rect(2, 9, 20, 23, K.t); q.ell(11.5, 10, 9.5, 8, K.t, 1); q.rect(4, 11, 16, 21, B.door[1]); q.ell(11.5, 11, 7.5, 6, B.door[1], 1); for (const x of [8, 12, 16]) q.rect(x, 8, 1, 24, sh(B.door[1], -.24)); q.rect(4, 11, 1, 21, sh(B.door[1], .35)); q.ell(11.5, 13, 3.5, 3.5, INK, 1); q.ell(11.5, 13, 2.5, 2.5, lit ? '#ffe49a' : '#a8d8e8', 1); q.rect(17, 22, 2, 2, '#ffd45a'); q.rect(1, 31, 22, 4, '#b8acb8'); q.rect(1, 31, 22, 1, '#e8dce4'); });
     if (!K.shop) farolP(p, dx + (B.door[0] < B.w - 1 ? 21 : -14), base - 33, lit, IRON.a);
@@ -95,23 +95,22 @@ function casaB(b, sea, lit) {
 }
 const cityZ = cityB; cityB = function (b, sea, lit) { return BLD[b].city.k === 'cz' ? casaB(b, sea, lit) : cityZ(b, sea, lit); };
 
-/* ---- dónde va cada edificio: sin filas ni columnas ---- */
+/* ---- dónde va cada edificio: tres hileras con calle por delante; nada pisa la plaza ---- */
 const CITS = [
-  ['cayt', 150, 66, 'cayt', 8, 10], ['cmus', 161, 68, 'gmuseum', 10, 11], ['cbib', 177, 70, 'cbib', 7, 11], ['vtorr', 186, 66, 'vc_torre'], ['vcana', 192, 67, 'vc_canal'], ['vmira', 205, 69, 'vc_mirador'],
-  ['cpb', 143, 74], ['ccafe', 151, 77, 'ccafe', 7, 10], ['cbaz', 181, 78, 'cbaz', 7, 10], ['cluxe', 190, 76, 'cluxe', 6, 10], ['cteat', 205, 81],
-  ['vatic', 144, 83, 'vc_atico'], ['vhied', 150, 88, 'vc_hiedra'], ['cinmo', 180, 85, 'cinmo', 6, 10], ['cpd', 189, 85],
-  ['cpa', 143, 92], ['cpc', 156, 93], ['clon', 181, 91, 'clon', 6, 9], ['calm', 190, 92], ['cobra', 206, 91, 'cobra', 7, 10],
+  ['cayt', 149, 68, 'cayt', 8, 10], ['cmus', 161, 68, 'gmuseum', 10, 11], ['cbib', 178, 68, 'cbib', 7, 11], ['vcana', 190, 68, 'vc_canal'], ['vmira', 204, 68, 'vc_mirador'],
+  ['vatic', 142, 79, 'vc_atico'], ['ccafe', 149, 79, 'ccafe', 7, 10], ['cbaz', 180, 79, 'cbaz', 7, 10], ['cluxe', 190, 79, 'cluxe', 6, 10], ['cteat', 203, 79],
+  ['vhied', 143, 92, 'vc_hiedra'], ['vtorr', 152, 92, 'vc_torre'], ['clon', 182, 92, 'clon', 6, 9], ['cinmo', 192, 92, 'cinmo', 6, 10], ['cobra', 204, 92, 'cobra', 7, 10],
 ];
 const doorOf = ([b, x, y]) => [x + BLD[b].door[0], y + 3];
 
 /* ---- suelo pintado: calles curvas, plaza de mosaico y mercado ---- */
 const PLZ = { x: 168 * 16, y: 82 * 16, rx: 168, ry: 104 };
 const CALLES = [
-  [[146.6, 62], [146.8, 69], [148.5, 72.6], [155, 73.6], [161, 74.6], [168, 74.4], [176, 75.6], [184, 75.4], [191, 73.4], [200, 75.6]], [[168.5, 71], [168, 77]], [[154.5, 70], [154, 74]], [[180.5, 74], [181, 76]],
-  [[203, 75.6], [207, 75.4], [211, 77.5], [217, 79]], [[158, 84], [153, 83.6], [149.6, 83], [149.4, 90], [150, 97]], [[177, 85], [179, 90], [188, 90.4], [196, 90], [200, 87.6]], [[187.5, 90], [187.5, 81], [188.5, 75]], [[203, 87.6], [209, 87.2], [212.6, 88.6]], [[204.6, 87], [204.8, 97]], [[170, 88], [170.5, 98]], [[198, 74], [198, 90]],
+  [[146.6, 62], [146.7, 69], [147.6, 73.8]], [[142, 74], [150, 73.7], [168, 73.6], [180, 73.9], [192, 73.8], [198, 75], [204, 74.6], [211, 73.8], [213.4, 75.4], [214.2, 78], [217, 78.4]], [[168.5, 72], [168, 77]],
+  [[142, 85.4], [150, 85.4], [159, 85.8]], [[177.5, 85], [184, 85.4], [193, 85.8], [199, 87.4], [204, 87], [209, 85.6], [213.6, 84.6], [213.8, 78]], [[159.6, 85], [159.8, 91], [159.6, 97]], [[174.5, 95], [174.5, 98]], [[159.4, 86], [159.4, 74]], [[178.6, 74], [178.4, 86]], [[201.4, 87], [201.6, 97]],
 ].flatMap(L => L.slice(1).map((b, i) => [...L[i], ...b].map(v => v * 16)));
 const ALC = [[161.5, 77.5, 18], [174.5, 77.5, 18]].map(q => q.map((v, i) => i < 2 ? v * 16 : v)); // alcorques redondos
-const enMerc = (X, Y) => { const u = (X - 170.5 * 16) / 150, v = (Y - 93 * 16) / 70; return Math.pow(Math.abs(u), 3) + Math.pow(Math.abs(v), 3); };
+const enMerc = (X, Y) => { const u = (X - 170.5 * 16) / 150, v = (Y - 92 * 16) / 58; return Math.pow(Math.abs(u), 3) + Math.pow(Math.abs(v), 3); };
 function pave(X, Y, sea) {
   for (const [cx, cy, r] of ALC) { const d = Math.hypot(X - cx, (Y - cy) * 1.25); if (d < r) { if (d > r - 1.2) return '#6a5e74'; if (d > r - 4) return Math.floor(Math.atan2(Y - cy, X - cx) * 5 + 20) & 1 ? '#e4d8dc' : '#cabcc6'; const g = PALS[sea], n = hash(X >> 1, Y >> 1, 91); return n > .95 ? ['#ff9ac0', '#fff4c8', '#c8a0ff'][X % 3] : n > .7 ? g.tuft : n > .4 ? g.e1 : g.g2; } }
   const dx = X - PLZ.x, dy = Y - PLZ.y, e = Math.hypot(dx / PLZ.rx, dy / PLZ.ry);
@@ -198,43 +197,29 @@ const lightZ = lightOf; lightOf = function (o) { return ['fuenteg', 'kiosco', 'm
 WALKO.add('paloma'); NOSH.add('colada'); for (const t of ['kiosco', 'estatua']) TALL.add(t); for (const t of ['mstall', 'kiosco', 'vende', 'estatua', 'globero']) WAYS.add(t);
 
 /* ---- montar la ciudad ---- */
-const CITV = 1, inC = o => o.x >= 143 && o.x < 214 && o.y >= 65 && o.y < 97;
+const CITV = 2, inC = o => o.x >= 142 && o.x < 214 && o.y >= 65 && o.y < 97;
 function dressCity(m) {
   if (!m || m.w < AW) return;
   // las puertas siempre siguen a los edificios
   const mine0 = new Set(CITS.map(q => q[3]).filter(Boolean)); m.warps = m.warps.filter(w => !(mine0.has(w.to) && w.x > 141 && w.x < 215 && w.y > 60 && w.y < 98));
   for (const q of CITS) if (q[3]) { const [x, y] = doorOf(q), k = CASAS.find(z => 'vc_' + z.id === q[3]), tx = k ? k.ex : q[4], ty = k ? k.h + 2 : q[5]; for (let i = 0; i < (q[0] === 'cmus' ? 2 : 1); i++) m.warps.push({ x: x + i, y, to: q[3], tx, ty }); }
   if (m.objs.some(o => o.cz === CITV)) return;
-  const keepT = new Set(['seto', 'bolardo', 'tapa', 'gnomo', 'xchest']), pl = []; for (const o of m.objs.slice()) if (inC(o) && !o.pv && !(keepT.has(o.t) && !o.pl)) { m.del(o); if (o.pl) pl.push(o); }
+  const keepT = new Set(['seto', 'bolardo', 'tapa', 'gnomo', 'xchest']), pl = []; for (const o of m.objs.slice()) if ((inC(o) || o.cz) && !o.pv && !(keepT.has(o.t) && !o.pl)) { m.del(o); if (o.pl) pl.push(o); }
   // suelo
   for (let y = 65; y < 97; y++) for (let x = 143; x < 214; x++) { const i = m.i(x, y), g = m.g[i]; if (![0, 1, 5, 15].includes(g) || m.hi[i]) continue; const e = Math.hypot((x * 16 + 8 - PLZ.x) / PLZ.rx, (y * 16 + 8 - PLZ.y) / PLZ.ry); m.g[i] = e < 1.03 || enMerc(x * 16 + 8, y * 16 + 8) < 1 ? GR.SLAB : GR.COB; }
-  for (const [x, y, w, h] of [[143, 65, 2, 8], [159, 65, 2, 7], [175, 67, 2, 5], [204, 65, 10, 4], [204, 69, 1, 3], [213, 69, 1, 4], [143, 79, 3, 3], [143, 88, 4, 3], [197, 80, 2, 4], [212, 91, 2, 5], [197, 92, 2, 4], [153, 93, 3, 2]]) for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) if ([5, 15].includes(m.gt(x + a, y + b))) m.g[m.i(x + a, y + b)] = 0;
+  for (const [x, y, w, h] of [[143, 65, 2, 8], [158, 65, 3, 6], [175, 65, 3, 6], [187, 65, 3, 6], [196, 65, 2, 6], [202, 65, 2, 7], [212, 65, 2, 7], [147, 78, 2, 5], [187, 78, 3, 4], [196, 78, 2, 5], [149, 90, 3, 5], [190, 90, 2, 5], [211, 90, 3, 6]]) for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) if ([5, 15].includes(m.gt(x + a, y + b))) m.g[m.i(x + a, y + b)] = 0;
   for (const [b, x, y] of CITS) m.add({ t: 'bld', x, y, b, fix: 1, cz: CITV });
   const no = new Set(['194,90', '194,91', '170,96', '171,96']); for (const q of CITS) { const [x, y] = doorOf(q); for (let i = 0; i < (q[0] === 'cmus' ? 2 : 1); i++) for (const d of [1, 2]) no.add((x + i) + ',' + (y + d)); } for (const n of Object.values(NPCS)) for (const h of n.h) if (h[1] === 'valle') no.add(h[2] + ',' + h[3]);
   const A = (t, x, y, o = {}) => { const n = { t, x, y, fix: 1, cz: CITV, ...o }, [w, h] = footOf(n); if (!n.over) { for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) if (no.has((x + a) + ',' + (y + b))) return; if (!m.free(x, y, w, h)) return; } m.add(n); };
-  const tree = (x, y, k) => A('tree', x, y, { k, age: 3, hp: 1e9, fr: 0 });
-  // plaza
-  A('fuenteg', 165, 81); A('kiosco', 158, 80); A('estatua', 173, 80); A('relojc', 171, 77); A('globero', 172, 85);
-  tree(164, 77, 'sakura'); tree(173, 77, 'sakura'); tree(161, 86, 'sakura'); tree(176, 82, 'sakura');
-  A('macizo', 166, 87, { v: 0 }); A('macizo', 174, 86, { v: 1 }); A('macizo', 166, 78, { v: 2 }); for (const [x, y] of [[164, 85], [169, 86], [172, 82], [161, 78], [175, 79]]) A('seat', x, y);
-  for (const [x, y, n] of [[163, 84, 0], [164, 84, 1], [171, 84, 2], [170, 79, 0], [174, 83, 1], [159, 87, 2], [168, 88, 0], [186, 82, 1], [204, 77, 0], [148, 81, 2]]) A('paloma', x, y, { n });
-  // mercado
-  [[162, 91, 0], [166, 90, 1], [172, 90, 2], [176, 91, 3], [167, 94, 4], [173, 95, 5], [177, 95, 6], [151, 95, 7]].forEach(([x, y, v]) => A('mstall', x, y, { v })); for (const [x, y, w] of [[162, 88, 8], [171, 88, 8]]) A('guirn', x, y, { w, over: 1 });
-  for (const [t, x, y, o] of [['cajas', 165, 92, { v: 0 }], ['barrel', 170, 92, { v: 2 }], ['cajas', 174, 92, { v: 2 }], ['sack', 180, 94], ['basket', 171, 94], ['barrel', 161, 91, { v: 3 }], ['cart', 162, 95], ['crate', 180, 95], ['bucket', 176, 94], ['cat', 175, 96]]) A(t, x, y, o);
-  // rincones, terrazas y jardines
-  for (const [x, y, c] of [[151, 83, '#e8604a'], [155, 82, '#4a90c0'], [156, 85, '#e0a02e'], [184, 83, '#8a5ad0'], [207, 86, '#d8485a'], [211, 87, '#e0a02e']]) A('parasol', x, y, { c });
-  tree(143, 67, 'oak'); tree(144, 71, 'sakura'); tree(159, 69, 'oak'); tree(175, 70, 'teal'); tree(213, 76, 'sakura'); tree(143, 89, 'sakura'); tree(191, 73, 'sakura'); tree(197, 82, 'oak'); tree(212, 93, 'oak'); tree(197, 94, 'teal'); tree(204, 67, 'oak'); tree(213, 70, 'oak');
-  for (const [x, y, v] of [[149, 71, 0], [157, 71, 1], [184, 75, 2], [178, 75, 3], [196, 72, 0], [208, 74, 1], [205, 74, 2], [148, 79, 3], [188, 80, 1], [194, 81, 0], [186, 90, 2], [210, 96, 3], [147, 88, 1], [207, 79, 0], [153, 86, 2], [178, 78, 1]]) A('jard', x, y, { v });
-  for (const [x, y] of [[149, 74], [158, 75], [177, 77], [160, 88], [180, 83], [188, 75], [197, 73], [204, 73], [212, 80], [188, 84], [197, 88], [204, 90], [148, 86], [156, 91], [179, 88], [164, 96], [175, 73], [145, 65], [148, 65], [205, 86]]) A('clamp', x, y);
-  for (const [x, y] of [[159, 73], [187, 77], [204, 80], [150, 81]]) A('hidra', x, y); A('buzonc', 176, 74); A('buzonc', 183, 89); A('board', 151, 74, { mail: 1 }); for (const [x, y, c] of [[161, 73, 1], [173, 73, 2], [194, 82, 1], [210, 79, 2]]) A('seat', x, y);
-  A('colada', 149, 92, { w: 7, over: 1, v: 0 }); A('colada', 187, 83, { w: 5, over: 1, v: 2 }); A('colada', 145, 79, { w: 5, over: 1, v: 4 }); A('well', 197, 80); A('sack', 155, 95); A('barrel', 190, 89, { v: 1 }); A('barrel', 197, 91, { v: 0 }); A('crate', 191, 89);
-  for (const q of CITS) { const k = CASAS.find(z => 'vc_' + z.id === q[3]); if (!k) continue; const [x, y] = doorOf(q); if (m.free(x + 1, y + 1, 1, 1)) A('vende', x + 1, y + 1, { cid: k.id }); else A('vende', x - 1, y + 1, { cid: k.id }); }
+  
+  for (const q of CITS) { const k = CASAS.find(z => 'vc_' + z.id === q[3]); if (!k) continue; const [x, y] = { atico: [147, 84], hiedra: [150, 96], canal: [187, 72], torre: [158, 96], mirador: [213, 73] }[k.id]; A('vende', x, y, { cid: k.id }); } // al lado de la casa, no delante
+  A('board', 142, 71, { mail: 1 }); A('buzonc', 157, 84); A('buzonc', 196, 84); A('well', 212, 89);
   // lo que habías puesto tú vuelve al mismo sitio o al hueco más cercano
   for (const o of pl) { const [w, h] = footOf(o); let s = null; for (let r = 0; r < 20 && !s; r++) for (let j = -r; j <= r && !s; j++) for (let i = -r; i <= r; i++) if (Math.max(Math.abs(i), Math.abs(j)) === r && !no.has((o.x + i) + ',' + (o.y + j)) && (o.over || m.free(o.x + i, o.y + j, w, h))) { s = [o.x + i, o.y + j]; break; } m.add(s ? { ...o, x: s[0], y: s[1] } : o); }
   m.ch = {};
 }
 function tenderos(m) { if (!m || m.ents.some(e => e.k === 'vend')) return; for (const o of m.objs) if (o.t === 'mstall') m.ents.push({ k: 'vend', n: o.v, x: o.x * 16 + 24, y: o.y * 16 - 13, look: MK[o.v].l, say: MK[o.v].q }); }
-NPCS.bruno.h[1] = [15, 'valle', 153, 84]; NPCS.zoe.h[1] = [18, 'valle', 179, 91];
+NPCS.bruno.h[1] = [15, 'valle', 153, 84]; NPCS.zoe.h[1] = [18, 'valle', 179, 93];
 
 /* ---- interiores ---- */
 Object.assign(ROOMS, {

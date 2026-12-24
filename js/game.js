@@ -124,7 +124,7 @@ function tileT() { // casilla objetivo de la herramienta
   const mx = Math.floor((mouse.x + G.cam.x) / 16), my = Math.floor((mouse.y + G.cam.y) / 16); if (Math.abs(mx - a) <= 1 && Math.abs(my - b) <= 1) return [mx, my]; const an = Math.atan2(my - b, mx - a), q = Math.round(an / (Math.PI / 4)); return [a + Math.round(Math.cos(q * Math.PI / 4)), b + Math.round(Math.sin(q * Math.PI / 4))];
 }
 function face(tx, ty) { const p = P(), dx = tx * 16 + 8 - p.x, dy = ty * 16 + 8 - p.y + 3; if (Math.abs(dx) > Math.abs(dy)) p.dir = dx > 0 ? 2 : 3; else if (dy || dx) p.dir = dy > 0 ? 0 : 1; }
-const boxS = (m, x, y, w = 5) => m.solid(Math.floor((x - w) / 16), Math.floor((y - 5) / 16)) || m.solid(Math.floor((x + w - 1) / 16), Math.floor((y - 5) / 16)) || m.solid(Math.floor((x - w) / 16), Math.floor((y - 1) / 16)) || m.solid(Math.floor((x + w - 1) / 16), Math.floor((y - 1) / 16));
+let boxS = (m, x, y, w = 5) => m.solid(Math.floor((x - w) / 16), Math.floor((y - 5) / 16)) || m.solid(Math.floor((x + w - 1) / 16), Math.floor((y - 5) / 16)) || m.solid(Math.floor((x - w) / 16), Math.floor((y - 1) / 16)) || m.solid(Math.floor((x + w - 1) / 16), Math.floor((y - 1) / 16));
 function moveE(e, dx, dy, w = 5) { const m = G.map; let hit = 0; if (dx) { if (!boxS(m, e.x + dx, e.y, w)) e.x += dx; else hit = 1; } if (dy) { if (!boxS(m, e.x, e.y + dy, w)) e.y += dy; else hit = 1; } return hit; }
 function upPlayer(dt) {
   const p = P(), m = G.map; p.iv = Math.max(0, (p.iv || 0) - dt); if (p.orb > 0) p.orb -= dt;
@@ -135,7 +135,7 @@ function upPlayer(dt) {
   if (p.mv) {
     const slow = p.act ? .35 : 1, run = keys.Shift, sp = (run ? 118 : 82) * slow * ([5, 15].includes(m.gt(p.x >> 4, p.y >> 4)) ? 1.12 : slipAt(m, p.x >> 4, p.y - 3 >> 4)); const k = dx && dy ? .7071 : 1; if (!p.act) p.dir = dx > 0 ? 2 : dx < 0 ? 3 : dy > 0 ? 0 : 1; const bx = p.x, by = p.y; const h = moveE(p, dx * k * sp * dt, dy * k * sp * dt);
     if (h && !(dx && dy)) { // deslizar en esquinas
-      const o = 6; if (dx && !boxS(m, p.x + dx * 3, p.y + o)) moveE(p, 0, 40 * dt); else if (dx && !boxS(m, p.x + dx * 3, p.y - o)) moveE(p, 0, -40 * dt); else if (dy && !boxS(m, p.x + o, p.y + dy * 3)) moveE(p, 40 * dt, 0); else if (dy && !boxS(m, p.x - o, p.y + dy * 3)) moveE(p, -40 * dt, 0);
+      const v = sp * .7 * dt; for (const o of [3, -3, 6, -6, 9, -9]) if (!boxS(m, p.x + (dx ? dx * 3 : o), p.y + (dx ? o : dy * 3))) { if (dx) moveE(p, 0, Math.sign(o) * v); else moveE(p, Math.sign(o) * v, 0); break; }
     } p.an = (p.an || 0) + dt * (run ? 11 : 8); const s = Math.floor(p.an); if (s !== p.ls && s % 2) { sfx('step'); if (run) G.fx.push({ k: 'p', x: p.x, y: p.y, vx: -dx * 10, vy: -8, g: 0, c: '#fff8', l: .3, s: 2 }); } p.ls = s;
     const w = m.warps.find(q => q.x === Math.floor(p.x / 16) && q.y === Math.floor((p.y - 3) / 16)); if (w && !G.fade) { const ng = w.to === 'cave' && !p.fl.cave ? 'La boca de la cueva está tapiada con piedras.' : w.to === 'faro' && !p.fl.farodoor ? 'El Faro está sellado. La puerta no tiene cerradura.' : null; if (ng) { p.y += 8; msg(ng); sfx('no'); return; } sfx('door'); if (w.to === 'cave') { G.cavePos = 1; if (P().maxCave >= 3) { p.y += 18; G.ui = { k: 'lift' }; } else enterCave(1); } else goMap(w.to, w.tx, w.ty); return; }
   } else p.an = 0;
