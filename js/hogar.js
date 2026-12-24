@@ -1,7 +1,7 @@
 'use strict';
-/* ===== Mitria crece: ayuntamiento, parcelas, casas por piezas, decoración y huertos de alquiler ===== */
+/* ===== Mitria crece: ayuntamiento, zonas comunes, decoración y huertos de alquiler ===== */
 
-/* ---- terrenos: se compran en Mitria (PARC) o se alquilan en Áurea (HUER) ---- */
+/* ---- terrenos: PARC eran las parcelas en venta y ahora son zonas comunes (parque.js); HUER se alquilan en Áurea ---- */
 const PARC = [
   { id: 'roble', n: 'Parcela del Roble', x: 121, y: 35, w: 10, h: 8, p: 1500, d: 'Junto al camino, al este del pueblo.', s: [125, 34] },
   { id: 'loma', n: 'Parcela de la Loma', x: 133, y: 35, w: 11, h: 8, p: 2200, d: 'Al lado del Roble, con vistas a la loma.', s: [138, 34] },
@@ -12,7 +12,7 @@ const HUER = [
   { id: 'h1', n: 'Huerto 1 · La Regadera', x: 217, y: 62, w: 8, h: 6, s: [224, 61] }, { id: 'h2', n: 'Huerto 2 · El Caracol', x: 217, y: 70, w: 8, h: 6, s: [224, 69] },
   { id: 'h3', n: 'Huerto 3 · La Mariquita', x: 229, y: 62, w: 8, h: 6, s: [229, 61] }, { id: 'h4', n: 'Huerto 4 · El Espantajo', x: 229, y: 70, w: 8, h: 6, s: [229, 69] },
 ];
-const RENTA = 15, IMPAGO = 3;
+const RENTA = 15, IMPAGO = 3, cuotaH = e => RENTA * (e && e.g ? 2 : 1); // el grande cuesta el doble
 const inP = (q, x, y) => x >= q.x && y >= q.y && x < q.x + q.w && y < q.y + q.h, has = (k, id) => { const p = P(); return !!(p && p[k] && p[k][id]); };
 /* ¿se puede cultivar aquí? / ¿se puede construir aquí? */
 function mine(x, y) { return PARC.some(q => inP(q, x, y) && has('terr', q.id)) || HUER.some(q => inP(q, x, y) && has('huer', q.id)); }
@@ -122,48 +122,28 @@ Object.assign(XSHOP, { mdeco: { n: 'El Rincón de Pía', s: () => DECO_M }, clux
 
 /* ---- colocar, recoger ---- */
 const HOMEO = id => id.startsWith('hw_') || id.startsWith('hr_') || !!FLOORP[id], overP = (x, y) => G.map.objs.find(o => o.over && o.pl && x >= o.x && y >= o.y && x < o.x + footOf(o)[0] && y < o.y + footOf(o)[1]);
-const whyNot = (id, x, y) => { const m = G.map; if (m.id !== 'valle' || !bmine(x, y)) return 'Solo puedes construir en tu granja o en una parcela tuya'; if (id.startsWith('hr_')) return !floodHome(x, y) ? 'El tejado va dentro de un cuarto cerrado con paredes y puerta' : m.objs.some(o => TEJA[o.t] && floodHome(x, y).set.has(o.x + ',' + o.y)) ? 'Este cuarto ya tiene tejado' : ''; return ''; };
+const whyNot = (id, x, y) => { if (PIEZAS[id]) return 'Ya no se construyen casas por piezas'; const m = G.map; if (m.id !== 'valle' || !bmine(x, y)) return 'Solo puedes construir en tu granja o en una parcela tuya'; if (id.startsWith('hr_')) return !floodHome(x, y) ? 'El tejado va dentro de un cuarto cerrado con paredes y puerta' : m.objs.some(o => TEJA[o.t] && floodHome(x, y).set.has(o.x + ',' + o.y)) ? 'Este cuarto ya tiene tejado' : ''; return ''; };
 const canPH = canPlace; canPlace = function (id, x, y) {
   const m = G.map; if (FLOORP[id]) { const g = m.gt(x, y); return !whyNot(id, x, y) && m.in(x, y) && !m.hi[m.i(x, y)] && [0, 1, 5, 15, 21, 22, 23].includes(g) && g !== FLOORP[id]; } if (id.startsWith('hr_')) return m.id === 'valle' && !SOLIDG.has(m.gt(x, y)) && !whyNot(id, x, y); if (id.startsWith('hw_') && whyNot(id, x, y)) return false;
   if (id.startsWith('alf_')) { const [w, h] = FOOT[id]; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (!m.in(x + i, y + j) || SOLIDG.has(m.gt(x + i, y + j)) || isHW(m.at(x + i, y + j)) || overP(x + i, y + j)) return false; return ['valle', 'house'].includes(m.id); } return canPH(id, x, y);
 };
 const placeH = place; place = function (id, x, y) {
   const m = G.map; if (!HOMEO(id) && !id.startsWith('alf_')) return placeH(id, x, y); if (!canPlace(id, x, y)) { const w = HOMEO(id) && whyNot(id, x, y); if (w) msg(w); return sfx('no'); } take(id); sfx('chop'); if (FLOORP[id]) { const g = FLOORB[m.gt(x, y)]; if (g) give(g, 1, 1); return m.set(x, y, FLOORP[id]); }
-  m.add({ t: id, x, y, pl: 1, ...(id.startsWith('hw_') ? {} : { over: 1 }) }); burst(x * 16 + 8, y * 16 + 8, '#e8d0a8', 7); if (id.startsWith('hr_')) { homesUp(); sfx('level'); if (secretHome()) return; msg('¡Ya tienes tejado! Sal a verlo desde fuera.'); }
+  m.add({ t: id, x, y, pl: 1, ...(id.startsWith('hw_') ? {} : { over: 1 }) }); burst(x * 16 + 8, y * 16 + 8, '#e8d0a8', 7); if (id.startsWith('hr_')) { homesUp(); sfx('level'); }
 };
-function secretHome() { const p = P(); if (p.fl.hogar) return 0; p.fl.hogar = 1; G.banner = { s: '¡Hogar, dulce hogar!', u: 'Has levantado tu primera casa', t: 5 }; stat('hogar'); return 1; }
 const toolH = toolHit; toolHit = function (id, tx, ty) {
   if (id === 'pick' || id === 'axe') { const m = G.map, o = m.at(tx, ty), v = !o && overP(tx, ty); if (v) { m.del(v); drop(v.t, 1, tx * 16 + 8, ty * 16 + 8); G.hoT = 0; return sfx('chop'); } if (!o && id === 'pick' && FLOORB[m.gt(tx, ty)] && m.id === 'valle' && bmine(tx, ty)) { drop(FLOORB[m.gt(tx, ty)], 1, tx * 16 + 8, ty * 16 + 8); m.set(tx, ty, 0); return sfx('mine'); } } return toolH(id, tx, ty);
 };
 
 /* ---- ventanas: constructora, parcelas y huertos ---- */
 const ayM = 'Ayuntamiento de Mitria', ayA = 'Ayuntamiento de Áurea';
-const KIT = [['hw_y', 17], ['hw_v', 4], ['hw_d', 1], ['p_plank', 20], ['hr_r', 1]], packP = (id, n) => Math.ceil(PIEZAS[id][1] * n * (n >= 50 ? .7 : n >= 10 ? .85 : 1)), kitP = () => Math.ceil(KIT.reduce((s, [id, n]) => s + PIEZAS[id][1] * n, 0) * .75);
 function payTo(n, lab, fn) { const p = P(); if (p.gold < n) { msg('No te llega el oro'); return sfx('no'); } if (fn() === false) return; withLab(lab, () => { p.gold -= n; }); sfx('coin'); }
-const fits = (id, n) => { const f = P().inv.reduce((s, q) => s + (!q ? 99 : q.id === id ? Math.max(0, 99 - q.n) : 0), 0); if (f >= n) return true; msg('No te cabe en la mochila'); sfx('no'); return false; };
 Object.assign(W, {
-  obra(u) {
-    const w = 316, h = 206, x = VW - w >> 1, y = (VH - h >> 1) - 6, p = P(), I = Object.keys(PIEZAS), N = 7, pn = Math.ceil(I.length / N), pg = u.p = clamp(u.p || 0, 0, pn - 1); panel(x, y, w, h, 'Ladrillo & Hijas · Al por mayor', 'coin2');
-    T('Suelta', x + 164, y + 22, UI.soft, { al: 'c' }); T('×10 -15%', x + 219, y + 22, UI.soft, { al: 'c' }); T('×50 -30%', x + 280, y + 22, UI.soft, { al: 'c' });
-    I.slice(pg * N, pg * N + N).forEach((id, i) => { const yy = y + 32 + i * 18; F(x + 5, yy, w - 10, 17, i & 1 ? '#0000' : UI.slot || '#f0dfe8'); X.drawImage(icon(id), x + 7, yy); T(cutS(PIEZAS[id][0], 106), x + 26, yy + 5, UI.ink); if (inR(x + 5, yy, 130, 17)) tip = itemTip(id); [[1, 141, 46], [10, 191, 56], [50, 251, 59]].forEach(([n, dx, bw]) => { if (n === 50 && (id.startsWith('hr_') || ['bed', 'stove', 'kitchen'].includes(id))) return; const c = packP(id, n); if (btn(x + dx, yy + 1, bw, 15, c + ' o', { off: p.gold < c }) && fits(id, n)) payTo(c, `${PIEZAS[id][0]} ×${n} · Ladrillo & Hijas`, () => { give(id, n); }); }); });
-    const c = kitP(); F(x + 5, y + h - 42, w - 10, 1, UI.line || '#d8b0c0'); T('Kit Cabaña: paredes, ventanas, puerta, suelo y tejado', x + 8, y + h - 37, UI.ink); if (btn(x + 8, y + h - 24, 112, 17, `Kit por ${c} o`, { off: p.gold < c, c: '#ffe08a' })) { if (p.inv.filter(q => !q).length < KIT.length) { msg('Necesitas 5 huecos libres en la mochila'); sfx('no'); } else payTo(c, 'Kit Cabaña · Ladrillo & Hijas', () => { KIT.forEach(([id, n]) => give(id, n)); }); } if (inR(x + 8, y + h - 24, 112, 17)) tip = ['Kit Cabaña', 'Todo para una casa de 7×6', 'Pon las paredes en rectángulo, deja la puerta delante y cuelga el tejado dentro.', '', ''];
-    T(`Tienes ${p.gold}`, x + 128, y + h - 19, '#a8701a'); if (btn(x + w - 72, y + h - 24, 18, 17, '<', { off: !pg })) u.p--; T(`${pg + 1}/${pn}`, x + w - 40, y + h - 19, UI.soft, { al: 'c' }); if (btn(x + w - 26, y + h - 24, 18, 17, '>', { off: pg + 1 >= pn })) u.p++;
-  },
-  terr() {
-    const w = 300, h = 190, x = VW - w >> 1, y = (VH - h >> 1) - 6, p = P(); panel(x, y, w, h, 'Parcelas en venta · ' + ayM, 'coin2'); p.terr = p.terr || {};
-    PARC.forEach((q, i) => { const yy = y + 23 + i * 36, own = p.terr[q.id]; rr(x + 6, yy, w - 12, 33, own ? '#d8f0c4' : '#fff6e4', '#b88a9a'); X.globalAlpha = .9; for (let b = 0; b < q.h; b++) for (let a = 0; a < q.w; a++) F(x + 11 + a * 2, yy + 5 + b * 2, 2, 2, (a + b) & 1 ? '#8ed88a' : '#7ccc7c'); X.globalAlpha = 1; T(q.n, x + 48, yy + 5, UI.ink); T(q.d, x + 48, yy + 15, UI.soft); T(`${q.w}×${q.h} casillas`, x + 48, yy + 24, '#8a6a4a'); if (own) T('Tuya', x + w - 14, yy + 6, '#2f8a4a', { al: 'r' }); else if (btn(x + w - 68, yy + 3, 58, 12, q.p + ' o', { off: p.gold < q.p })) payTo(q.p, `${q.n} · ${ayM}`, () => { p.terr[q.id] = 1; G.maps.valle.ch = {}; G.banner = { s: q.n, u: 'Firmado y sellado: el terreno es tuyo', t: 5 }; }); });
-    T(`Tienes ${p.gold} de oro`, x + w / 2, y + h - 14, '#a8701a', { al: 'c' });
-  },
-  huer() {
-    const w = 300, h = 176, x = VW - w >> 1, y = (VH - h >> 1) - 6, p = P(); panel(x, y, w, h, 'Huertos de alquiler · ' + ayA, 'coin2'); p.huer = p.huer || {};
-    T(`${RENTA} de oro al día por huerto. El primero se paga ahora.`, x + w / 2, y + 23, UI.ink, { al: 'c' });
-    HUER.forEach((q, i) => { const yy = y + 34 + i * 25, H = p.huer[q.id]; rr(x + 6, yy, w - 12, 22, H ? '#d8f0c4' : '#fff6e4', '#b88a9a'); T(q.n, x + 12, yy + 4, UI.ink); T(H ? H.debt ? `Debes ${H.debt * RENTA} de oro` : 'Alquilado, al corriente' : `Libre · ${q.w}×${q.h} casillas`, x + 12, yy + 13, H && H.debt ? '#c83a3a' : UI.soft); if (H) { if (btn(x + w - 74, yy + 4, 62, 14, 'Dejarlo')) { sfx('click'); if (H.sure) dropH(q); else { H.sure = 1; msg('Perderás lo plantado. Pulsa otra vez para confirmar.'); } } } else if (btn(x + w - 74, yy + 4, 62, 14, 'Alquilar', { off: p.gold < RENTA })) payTo(RENTA, `Alquiler ${q.n.split(' ·')[0]} · ${ayA}`, () => { p.huer[q.id] = { debt: 0 }; G.maps.valle.ch = {}; msg('El huerto es tuyo mientras lo pagues'); }); });
-    T('Están al este de la ciudad, saliendo por el camino.', x + w / 2, y + h - 34, UI.soft, { al: 'c' }); T(`Tras ${IMPAGO} días sin pagar, el ayuntamiento lo recupera.`, x + w / 2, y + h - 23, UI.soft, { al: 'c' }); T(`Tienes ${p.gold} de oro`, x + w / 2, y + h - 12, '#a8701a', { al: 'c' });
-  },
+  // la ventana de los huertos está en huertos.js
 });
 function dropH(q) { const p = P(), m = G.maps.valle; delete p.huer[q.id]; for (let j = 0; j < q.h; j++) for (let i = 0; i < q.w; i++) { const x = q.x + i, y = q.y + j, o = m.at(x, y); if (o && o.t === 'crop') m.del(o); if (m.gt(x, y) === GR.TILL && !m.at(x, y)) { m.g[m.i(x, y)] = 1; m.wet[m.i(x, y)] = 0; } } m.ch = {}; }
 const nextH = nextDay; nextDay = function (f) {
-  nextH(f); const p = P(), H = p.huer || {}; let ch = 0; for (const q of HUER) { const e = H[q.id]; if (!e) continue; ch = 1; const due = RENTA * ((e.debt || 0) + 1), nm = q.n.split(' ·')[0]; delete e.sure; if (p.gold >= due) { withLab(`Alquiler ${nm} · ${ayA}`, () => { p.gold -= due; }); e.debt = 0; G.report.l.push(`Alquiler del ${nm}: -${due} de oro`); } else { e.debt = (e.debt || 0) + 1; if (e.debt >= IMPAGO) { dropH(q); G.report.l.push(`${ayA} recupera el ${nm} por impago`); } else G.report.l.push(`${nm}: alquiler sin pagar (${e.debt} de ${IMPAGO} días)`); } } if (ch) save();
+  nextH(f); const p = P(), H = p.huer || {}; let ch = 0; for (const q of HUER) { const e = H[q.id]; if (!e) continue; ch = 1; const due = cuotaH(e) * ((e.debt || 0) + 1), nm = q.n.split(' ·')[0]; delete e.sure; if (p.gold >= due) { withLab(`Alquiler ${nm} · ${ayA}`, () => { p.gold -= due; }); e.debt = 0; G.report.l.push(`Alquiler del ${nm}: -${due} de oro`); } else { e.debt = (e.debt || 0) + 1; if (e.debt >= IMPAGO) { dropH(q); G.report.l.push(`${ayA} recupera el ${nm} por impago`); } else G.report.l.push(`${nm}: alquiler sin pagar (${e.debt} de ${IMPAGO} días)`); } } if (ch) save();
 };
 
 /* ---- edificios ---- */
@@ -172,7 +152,7 @@ Object.assign(BLD, {
   mdeco: { w: 6, h: 4, rh: 54, roof: '#d86a8a', gab: [[62, 28]], arch: 1, win: [54, 74], shut: '#5ab0a0', big: [60], wall: ['plaster', '#fdf0d8'], door: [1, '#5a9ab0'], sign: 'b_mon', chim: 20, name: 'El Rincón de Pía' },
   mcas: { w: 5, h: 4, rh: 50, roof: '#5a78a8', gab: [[40, 26]], win: [10, 58], shut: '#e0806a', wall: ['plaster', '#f8e4c4'], door: [2, '#a8583a'], chim: 14, name: 'Casa de vecinos' },
   mcas2: { w: 5, h: 4, rh: 50, roof: '#c4704a', gab: [[40, 26]], win: [10, 58], shut: '#5aa08a', wall: ['plaster', '#f4e8d8'], door: [2, '#3f7a8a'], chim: 60, name: 'Casa de vecinos' },
-  cobra: { w: 7, h: 4, roof: '#d8953a', door: [3, '#c8603a'], win: [1], name: 'Ladrillo & Hijas, construcciones', city: { fl: 1, c: '#c87a5a', t: '#ffe8c0', w: 'brick', rf: 'gable', rh: 38, shop: '#f0b83a', sign: 'i_bar' } },
+  cobra: { w: 7, h: 4, roof: '#d8953a', door: [3, '#c8603a'], win: [1], name: 'Ladrillo & Hijas, camas y cocinas', city: { fl: 1, c: '#c87a5a', t: '#ffe8c0', w: 'brick', rf: 'gable', rh: 38, shop: '#f0b83a', sign: 'i_bar' } },
   cluxe: { w: 6, h: 4, roof: '#5a3f7a', door: [2, '#d8a83a'], win: [1], name: 'Maison Octavio, decoración', city: { fl: 2, c: '#efdcf0', t: '#fff8ff', rf: 'mans', rh: 34, shop: '#8a4a9a', sign: 'diamond' } },
 });
 Object.assign(ROOMS, {
@@ -192,20 +172,20 @@ const citH = cityRooms; cityRooms = function () {
 };
 const interH = interiors; interiors = function () { const Q = interH(); for (const k in ROOMN) if (Q[k]) Q[k].name = ROOMN[k]; return Q; };
 const mostrH = XACT.mostr; Object.assign(XACT, {
-  mostr(o) { if (['terr', 'huer', 'obra'].includes(o.sh)) { sfx('open'); G.ui = { k: o.sh, o }; } else mostrH(o); },
-  parc(o) { const q = (o.hu ? HUER : PARC).find(z => z.id === o.pid), own = has(o.hu ? 'huer' : 'terr', o.pid); say(q.n, [own ? o.hu ? 'Tu huerto. Usa la azada para labrar y planta lo que quieras.' : 'Tu parcela. Puedes levantar paredes, poner suelos, muebles y huerto.' : o.hu ? `Se alquila por ${RENTA} de oro al día en el Ayuntamiento de Puerto Áurea.` : `En venta por ${q.p} de oro. Se compra en el Ayuntamiento de Mitria, aquí al norte.`]); },
+  mostr(o) { if (o.sh === 'huer') { sfx('open'); G.ui = { k: o.sh, o }; } else mostrH(o); },
+  parc(o) { const q = (o.hu ? HUER : PARC).find(z => z.id === o.pid), own = has(o.hu ? 'huer' : 'terr', o.pid); say(q.n, [own ? 'Tu huerto. Usa la azada para labrar y planta lo que quieras.' : `Se alquila por ${RENTA} de oro al día en el Ayuntamiento de Puerto Áurea.`]); },
   columpio() { msg('¡Más alto! Te despeinas un poco.'); }, piano() { [1, 1.25, 1.5, 2].forEach((f, i) => setTimeout(() => sfx('magic', f), i * 170)); msg('Suena una canción que casi recuerdas.'); }, gramola() { sfx('level'); msg('Canción número 7: «El farol y la bruma», en directo.'); }, espejo() { msg('Tu reflejo tarda un segundo de más en saludar.'); }, fuentem() { const p = P(); p.water = clamp(p.water + 20, 0, 100); sfx('water'); }, acuario() { msg('Un pez te mira. Le caes bien.'); }, busto() { msg('Placa: «Alguien importante». No dice quién.'); }, ciervo() { msg('Es de madera. Pestañea solo cuando no miras.'); }, cobert() { msg('Aperos comunitarios. La carretilla tiene nombre: Rocinante.'); }, taseta() { msg('Blandito, para ser una seta.'); },
 });
 
 /* ---- vecinos ---- */
 Object.assign(NPCS, {
-  remedios: { name: 'Remedios', job: 'Alcaldía', look: { hair: '#c8c0d0', hs: 'bun', shirt: '#3f8a6a', pants: '#4a3a5a', skin: 1 }, love: ['tea', 'cakeb', 'violet'], like: ['jam', 'honey', 'daisy'], h: [[0, 'mayt', 4, 4]], say: ['Mitria crece. Yo firmo, sello y vuelvo a firmar.', 'Hay cuatro parcelas. Compra una y haz la casa como te dé la gana.', 'Las piezas de obra se venden en Puerto Áurea, en Ladrillo & Hijas.', 'En tu parcela puedes plantar huerto. En la plaza, no. Insisto: no.'] },
+  remedios: { name: 'Remedios', job: 'Alcaldía', look: { hair: '#c8c0d0', hs: 'bun', shirt: '#3f8a6a', pants: '#4a3a5a', skin: 1 }, love: ['tea', 'cakeb', 'violet'], like: ['jam', 'honey', 'daisy'], h: [[0, 'mayt', 4, 4]], say: ['Mitria crece. Yo firmo, sello y vuelvo a firmar.', 'Las cuatro parcelas ya son de todos: parque, quiosco, huerta y merendero.', 'Para el papeleo de las casas, el Ayuntamiento de Puerto Áurea.', 'En la huerta común se puede coger fruta. En la plaza no hay. Insisto: no.'] },
   pia: { name: 'Pía', job: 'Decoración', look: { hair: '#f0a0b0', hs: 'twin', shirt: '#5ab0a0', pants: '#8a4a6a', skin: 2, hat: 'bow' }, love: ['wool', 'honey', 'b_mon'], like: ['clay', 'resin', 'pinecone'], h: [[0, 'mdeco', 4, 4]], say: ['Todo lo hago yo. El ciervo también. Me quedó un ojo raro.', 'Octavio, el de la ciudad, vende lo mismo. ¡Mentira! Lo suyo es más caro.', 'Un farolillo de papel y una silla: ya es un hogar.', 'El molinillo gira aunque no haya viento. Mejor no preguntar.'] },
   fermin: { name: 'Fermín', job: 'Concejalía de Huertos', look: { hair: '#4a3a34', hs: 'short', shirt: '#3f5a9a', pants: '#3a3450', skin: 3, beard: 1 }, love: ['cheese', 'coffee', 'pie'], like: ['wheat', 'egg', 'toast'], h: [[0, 'cayt', 4, 4]], say: ['Quince monedas al día. Ni catorce ni dieciséis.', 'Los huertos están apartados, al este. Aquí las gaviotas lo picotean todo.', 'Tres días sin pagar y vuelve a ser del ayuntamiento. No es personal.', 'Tengo un impreso para pedir impresos.'] },
-  berta: { name: 'Berta', job: 'Constructora', look: { hair: '#c85a3a', hs: 'spiky', shirt: '#f0b83a', pants: '#4a5a7a', skin: 1, hat: 'cap' }, love: ['i_bar', 'stew', 'hardwood'], like: ['stone', 'wood', 'coffee'], h: [[0, 'cobra', 4, 4]], say: ['Paredes, puertas, suelos, tejados. Cuanto más te llevas, más barato.', 'Primero el rectángulo de paredes, luego la puerta. Al revés no abre.', 'El tejado se cuelga por dentro. No me preguntes, es magia patentada.', 'Mis hijas llevan las cuentas. Yo llevo los ladrillos.'] },
+  berta: { name: 'Berta', job: 'Muebles y cocinas', look: { hair: '#c85a3a', hs: 'spiky', shirt: '#f0b83a', pants: '#4a5a7a', skin: 1, hat: 'cap' }, love: ['i_bar', 'stew', 'hardwood'], like: ['stone', 'wood', 'coffee'], h: [[0, 'cobra', 4, 4]], say: ['Dejé los tejados. Ahora hago camas: también se duerme debajo de algo.', '¿Casa nueva y vacía? Empieza por la cama. Luego, la cocina.', 'Esa encimera aguanta un caballo. No preguntes cómo lo sé.', 'Mis hijas llevan las cuentas. Yo llevo las encimeras.'] },
   octavio: { name: 'Octavio', job: 'Anticuario', look: { hair: '#2a2438', hs: 'long', shirt: '#8a4a9a', pants: '#2a2438', skin: 0 }, love: ['diamond', 'a_cup', 'n_pearl'], like: ['ruby', 'gold', 'opal'], h: [[0, 'cluxe', 4, 4]], say: ['Si tiene que preguntar el precio… se lo digo: es alto.', 'La fuente es de mármol auténtico. El agua también.', 'En Mitria hay una tienda con sillas. Qué pintoresco.', 'El espejo saluda tarde. Por eso cuesta más.'] },
 });
-Object.assign(TALKX, { remedios: ['Ver parcelas', () => G.ui = { k: 'terr' }], pia: ['Comprar', () => G.ui = { k: 'shop', shop: 'mdeco' }], fermin: ['Huertos de alquiler', () => G.ui = { k: 'huer' }], berta: ['Comprar piezas', () => G.ui = { k: 'obra' }], octavio: ['Comprar', () => G.ui = { k: 'shop', shop: 'cluxe' }] });
+Object.assign(TALKX, { remedios: ['Ver casas en venta', () => G.ui = { k: 'casas', i: 0 }], pia: ['Comprar', () => G.ui = { k: 'shop', shop: 'mdeco' }], fermin: ['Huertos de alquiler', () => G.ui = { k: 'huer' }], berta: ['Comprar', () => G.ui = { k: 'shop', shop: 'obra' }], octavio: ['Comprar', () => G.ui = { k: 'shop', shop: 'cluxe' }] });
 for (const k of ['remedios', 'pia', 'fermin', 'berta', 'octavio', 'grisu']) for (const f of ['love', 'like']) NPCS[k][f] = NPCS[k][f].filter(i => ITEMS[i]);
 
 /* ---- el terreno ---- */
@@ -221,8 +201,8 @@ function dressMitria(m) {
   for (const [x, y, w, h, b] of SITES) { ar(x, y, w, h, 0); m.add({ t: 'bld', x, y, b, fix: 1, mt: MTV }); }
   A('fountain', 129, 26); for (const [x, y] of [[125, 23], [135, 23], [125, 28], [135, 28], [143, 23], [143, 28], [128, 14], [137, 14], [121, 32], [131, 33]]) m.free(x, y) && m.add({ t: 'lamp', x, y, mt: MTV }); for (const [x, y] of [[126, 26], [133, 26], [138, 27], [141, 27]]) A('seat', x, y); for (const [x, y] of [[127, 23], [133, 23], [137, 22], [142, 22], [124, 25], [136, 25]]) A('pot', x, y); for (const [x, y] of [[126, 29], [134, 29], [140, 25], [141, 25]]) A('flowerbed', x, y);
   for (const [x, y, k] of [[124, 16, 'sakura'], [136, 16, 'sakura'], [137, 11, 'oak'], [128, 10, 'cherrytree'], [131, 45, 'sakura']]) if (m.free(x, y)) m.add({ t: 'tree', k, x, y, age: 3, hp: 10, fr: 0, fix: 1, mt: MTV });
-  A('carte', 128, 24, { s: 'PLAZA NUEVA. Norte: Ayuntamiento. Este: El Rincón de Pía. Sur: parcelas en venta.' });
-  for (const q of PARC) A('parc', ...q.s, { pid: q.id }); for (const q of HUER) A('parc', q.s[0] - (q.x < 225 ? 1 : 0), q.s[1], { pid: q.id, hu: 1 });
+  A('carte', 128, 24, { s: 'PLAZA NUEVA. Norte: Ayuntamiento. Este: El Rincón de Pía. Sur: el parque.' });
+  for (const q of HUER) A('parc', q.s[0] - (q.x < 225 ? 1 : 0), q.s[1], { pid: q.id, hu: 1 });
   A('carte', 224, 78, { s: 'HUERTOS MUNICIPALES. Se alquilan en el Ayuntamiento de Áurea: 15 de oro al día.' }); A('cobert', 238, 66); A('scarecrow', 238, 71); A('well', 238, 73); for (const [x, y] of [[227, 61], [227, 69], [227, 76]]) m.free(x, y) && m.add({ t: 'lamp', x, y, mt: MTV }); A('barrel', 238, 69, { v: 1 }); A('sack', 240, 69); m.ch = {};
 }
 const genH = genValle; genValle = function (s) { const m = genH(s); dressMitria(m); return m; };
@@ -231,8 +211,8 @@ const loadH = load; load = function () { const r = loadH(); if (r) { dressMitria
 const dailyH = dailySpawn; dailySpawn = function (b) { const v = G.maps.valle, S = new Set(v.objs); dailyH(b); for (const o of v.objs.slice()) if (!S.has(o) && !o.pl && (o.x > 120 && o.x < 147 && o.y > 8 && o.y < 33 || [...PARC, ...HUER].some(q => inP(q, o.x, o.y)))) v.del(o); };
 /* lindes pintadas en el suelo */
 const chunkH = drawChunk; drawChunk = function (m, cx, cy) {
-  const cv = chunkH(m, cx, cy); if (m.id !== 'valle') return cv; const g = cv.getContext('2d'); for (const [L, k] of [[PARC, 'terr'], [HUER, 'huer']]) for (const q of L) {
-    const x0 = q.x * 16 - cx * 256, y0 = q.y * 16 - cy * 256, w = q.w * 16, h = q.h * 16; if (x0 > 256 || y0 > 256 || x0 + w < 0 || y0 + h < 0) continue; const own = has(k, q.id); g.fillStyle = own ? '#ffe08a' : '#ffffff'; for (let i = 0; i < w; i += 10) { g.fillRect(x0 + i, y0, 5, 1); g.fillRect(x0 + i, y0 + h - 1, 5, 1); } for (let i = 0; i < h; i += 10) { g.fillRect(x0, y0 + i, 1, 5); g.fillRect(x0 + w - 1, y0 + i, 1, 5); }
+  const cv = chunkH(m, cx, cy); if (m.id !== 'valle') return cv; const g = cv.getContext('2d'); for (const [L, k] of [[PARC, 'terr']]) for (const q of L) {
+    const x0 = q.x * 16 - cx * 256, y0 = q.y * 16 - cy * 256, w = q.w * 16, h = q.h * 16; if (x0 > 256 || y0 > 256 || x0 + w < 0 || y0 + h < 0) continue; const own = has(k, q.id); if (k === 'terr' && !own) continue; g.fillStyle = own ? '#ffe08a' : '#ffffff'; for (let i = 0; i < w; i += 10) { g.fillRect(x0 + i, y0, 5, 1); g.fillRect(x0 + i, y0 + h - 1, 5, 1); } for (let i = 0; i < h; i += 10) { g.fillRect(x0, y0 + i, 1, 5); g.fillRect(x0 + w - 1, y0 + i, 1, 5); }
     for (const [a, b] of [[0, 0], [w - 4, 0], [0, h - 4], [w - 4, h - 4]]) { g.fillStyle = '#2c1420'; g.fillRect(x0 + a - 1, y0 + b - 1, 6, 6); g.fillStyle = own ? '#ffc84a' : '#ff6a5a'; g.fillRect(x0 + a, y0 + b, 4, 4); }
   } return cv;
 };

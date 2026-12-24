@@ -134,7 +134,7 @@ function ordenar(m) {
   borra(o => o.mt === MTV && (o.x > 122 && o.x < 146 && o.y > 21 && o.y < 31 && !['fountain', 'bld'].includes(o.t) || o.t === 'tree' && o.y === 16));
   { const A = pon({ mt: MTV, pz: 1 }); for (const [x, y] of [[125, 23], [135, 23], [125, 29], [135, 29]]) A('lamp', x, y, { fix: 0 }); A('macizo', 125, 26, { v: 1 }); A('macizo', 133, 26, { v: 1 }); A('seat', 127, 29); A('seat', 132, 29);
     for (const [x, y] of [[128, 22], [132, 22], [138, 22], [141, 22]]) A('pot', x, y); arb(A, 141, 26, 'sakura', { hp: 10 }); A('seat', 140, 28); for (const [x, y] of [[123, 22], [144, 22], [123, 29], [144, 29]]) A('flowerbed', x, y);
-    A('carte', 134, 22, { s: 'PLAZA NUEVA. Norte: Ayuntamiento. Este: El Rincón de Pía. Sur: parcelas en venta.' }); }
+    A('carte', 134, 22, { s: 'PLAZA NUEVA. Norte: Ayuntamiento. Este: El Rincón de Pía. Sur: el parque.' }); }
   borra(o => o.t === 'lamp' && o.x === 105 && o.y === 26); // la campana, sola y a la vista
 
   // aperos de los huertos
