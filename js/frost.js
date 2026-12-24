@@ -25,7 +25,7 @@ const slipAt = (m, x, y) => m.gt(x, y) === GR.ICE ? (count('crampon') ? .92 : .4
 
 /* ---- objetos ---- */
 Object.assign(ITEMS, { crampon: { id: 'crampon', name: 'Crampones', cat: 'gear', price: 450, icon: 'f 3 5 10 5 #8a5a3a;f 3 5 10 1 #c98c54;l 4 10 4 13 1 #c8d0e0;l 7 10 7 13 1 #c8d0e0;l 10 10 10 13 1 #c8d0e0;l 12 10 12 13 1 #c8d0e0;f 6 3 4 2 #d8485a', desc: 'Con ellos en la mochila, el hielo ya no te frena.' } });
-const COATS = ['coat'], hasCoat = () => COATS.some(c => count(c));
+const COATS = ['coat']; let hasCoat = () => COATS.some(c => count(c));
 const coldZone = () => { const m = G.map; return !!(m.frost || (m.cave && m.biome === 1) || coldAt()); };
 
 /* ---- arte ---- */

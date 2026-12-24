@@ -37,9 +37,9 @@ const PUEN = new WeakMap(), BAR = { l: '#dd9c5c', a: '#b8743e', d: '#7c4a2c' };
 function puentes(m) {
   let R = PUEN.get(m); if (R) return R; R = []; const S = new Set(), B = GR.BRIDGE;
   for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
-    if (m.gt(x, y) !== B || S.has(m.i(x, y))) continue; const q = [[x, y]]; S.add(m.i(x, y)); let a = x, b = x, c = y, d = y;
-    while (q.length) { const [u, v] = q.pop(); a = Math.min(a, u); b = Math.max(b, u); c = Math.min(c, v); d = Math.max(d, v); for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (m.gt(u + i, v + j) === B && !S.has(m.i(u + i, v + j))) { S.add(m.i(u + i, v + j)); q.push([u + i, v + j]); } }
-    if (m.gt(a - 1, d) !== GR.WATER && m.gt(b + 1, d) !== GR.WATER && b - a < 14) R.push([a, c, b, d]);
+    if (m.gt(x, y) !== B || S.has(m.i(x, y))) continue; const q = [[x, y]]; S.add(m.i(x, y)); let a = x, b = x, c = y, d = y, n = 0;
+    while (q.length) { const [u, v] = q.pop(); n++; a = Math.min(a, u); b = Math.max(b, u); c = Math.min(c, v); d = Math.max(d, v); for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (m.gt(u + i, v + j) === B && !S.has(m.i(u + i, v + j))) { S.add(m.i(u + i, v + j)); q.push([u + i, v + j]); } }
+    if (m.gt(a - 1, d) !== GR.WATER && m.gt(b + 1, d) !== GR.WATER && b - a < 14 && !(m.zone && m.zone[m.i(a, c)] === 5) && (n === (b - a + 1) * (d - c + 1) || c < 160 && a < 256)) R.push([a, c, b, d]);
   } PUEN.set(m, R); return R;
 }
 const posteB = (f, x, y, h) => { for (let j = -3; j < h; j++) for (let i = 0; i < 7; i++) { const cap = j < 1; if (cap && j === -3 && (i < 1 || i > 5)) continue; f(x + i, y + j, i === 0 || i === 6 || j === -3 || j === h - 1 || j === 1 ? INK : cap ? (i < 3 ? HW.hi : BAR.l) : i === 1 ? HW.hi : i === 5 ? BAR.d : BAR.a); } };

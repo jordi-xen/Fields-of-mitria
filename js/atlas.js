@@ -10,14 +10,14 @@ const REGS = [
   ['bosque', 'Bosque Hueco', 'Los árboles escuchan', 0, 96, 60, 160], ['bostezo', 'Isla del Bostezo', 'Arena, palmeras y siesta', 78, 112, 116, 142], ['calavera', 'Isla Calavera', 'Morgana Tres Dientes estuvo aquí', 160, 126, 194, 154], ['pato', 'Islote sin nombre', 'Cuac', 222, 126, 244, 146]];
 const regAt = (x, y) => REGS.find(r => x >= r[3] && y >= r[4] && x < r[5] && y < r[6]);
 const inCity = (x, y) => x >= 142 && x < 215 && y >= 62 && y < 118;
-const saltAt = (x, y) => x > 58 && y > 84 && !(x >= 128 && y < 106 && x < 215);
+const saltAt = (x, y) => !(x >= 262 || y >= 200) && x > 58 && y > 84 && !(x >= 128 && y < 106 && x < 215);
 function poolAt(m, x, y) { if (m.grot) return FISHES.grot; if (m.id !== 'valle') return null; if (x < 60 && y >= OLDH) return FISHES.swamp; if (x >= OLDW && saltAt(x, y) && x > 138) return FISHES.port; if (x >= OLDW && y < 106) return FISHES.mount; return saltAt(x, y) ? FISHES.sea : null; }
 function bugsAt(p) { const r = regAt(p.x >> 4, p.y >> 4), k = r && r[0]; if (k === 'oculto') return R() < .12 ? ['b_gold'] : null; if (k === 'nieve') return ['b_alpine', 'b_snow']; if (k === 'sierra') return R() < .5 ? ['b_alpine'] : null; if (k === 'ciudad') return G.night > .4 ? ['b_city'] : null; if (k === 'bosque') return R() < .6 ? ['b_swamp'] : null; return null; }
 
 /* ---- colores por zona: 0 valle, 1 sierra, 2 nieve, 3 bosque hueco ---- */
-const zPal = z => memo2('zp' + z + G.sea, () => { const o = {}, b = PALS[z === 2 ? 3 : G.sea]; for (const k in b) o[k] = z === 1 ? mix(b[k], G.sea === 3 ? '#ffffff' : '#b8c48a', .34) : z === 3 ? mix(b[k], '#3f7a80', .36) : C(b[k]); return o; });
+const zPal = z => memo2('zp' + z + G.sea, () => { const o = {}, b = PALS[z === 2 ? 3 : G.sea]; for (const k in b) o[k] = z === 1 ? mix(b[k], G.sea === 3 ? '#ffffff' : '#b8c48a', .34) : z === 3 ? mix(b[k], '#3f7a80', .36) : z === 4 ? mix(PALS[2][k], '#f4b04a', .34) : z === 5 ? mix(b[k], '#5a4a54', .88) : z === 6 ? mix(PALS[1][k], '#3c5a3a', .46) : z === 7 ? C(PALS[0][k]) : C(b[k]); return o; });
 const _m2 = {}, memo2 = (k, f) => _m2[k] || (_m2[k] = f());
-const ZCK = [null, ['#b4b0bc', '#9c98a8', '#807c90', '#686478'].map(C), ['#c4d0e4', '#a4b4d0', '#8494b8', '#68789c'].map(C), ['#a89078', '#8c7664', '#705c50', '#5a483f'].map(C)];
+const ZCK = [null, ['#b4b0bc', '#9c98a8', '#807c90', '#686478'].map(C), ['#c4d0e4', '#a4b4d0', '#8494b8', '#68789c'].map(C), ['#a89078', '#8c7664', '#705c50', '#5a483f'].map(C), ['#d09a68', '#b47c50', '#94603e', '#764a34'].map(C), ['#6a5a64', '#54464f', '#40343e', '#2e252e'].map(C), ['#8a8a68', '#6e7054', '#565a44', '#424636'].map(C), ['#d8a8a8', '#bc8890', '#9a6c7a', '#7a5466'].map(C)];
 const ZCL = [null, ['#b0acb8', '#a09cac', '#8a8698', '#74708a', '#96929e', '#a8a4b2', '#848094', '#6c687c'].map(C), null, null];
 
 /* ---- ampliación del terreno ---- */
@@ -160,7 +160,7 @@ ANIMR.xchest = undefined; delete ANIMR.xchest; DKEY.xchest = o => P().fl['x_' + 
 
 /* ---- árboles nevados en la cumbre ---- */
 const objAt = objSprite;
-objSprite = function (o) { if (o.t === 'tree' && o.x >= 150 && o.y < 21 && o.x < 238 && G.map && G.map.zone) return { c: treeSprite(o.k, 3, o.age, 0) }; if (o.t === 'gnomo') return { c: memo('gn' + (o.n || 0) % 5, () => OS.gnomo(o).cv()) }; return objAt(o); };
+objSprite = function (o) { if (o.t === 'tree' && G.map && G.map.zone && G.map.in(o.x, o.y)) { const z = G.map.zone[G.map.i(o.x, o.y)]; if (z === 2 || z === 4 || z === 7) return { c: treeSprite(o.k, z === 2 ? 3 : z === 4 ? 2 : 0, o.age, z === 2 ? 0 : o.fr || 0) }; } if (o.t === 'gnomo') return { c: memo('gn' + (o.n || 0) % 5, () => OS.gnomo(o).cv()) }; return objAt(o); };
 
 /* ---- secretos ---- */
 const EGGS = { fall: 'La gruta tras la cascada', valle: 'El valle que no sale en los mapas', yeti: 'El amigo de la nieve', pirata: 'La guarida de Morgana', raton: 'La casa del ratón', gatos: 'El club de los gatos', claro: 'El arbusto mentiroso', pato: 'El gran pato', circulo: 'El círculo despierta', nada: 'Aquí no hay nada', arcade: 'Nivel tres', fuente: 'Siete deseos', gnomos: 'Los doce gnomos' };
@@ -227,8 +227,8 @@ dailySpawn = function (big) {
   for (const k in GROTS) if (G.maps[k] && G.map !== G.maps[k]) stockGrot(G.maps[k]);
 };
 // nieve perpetua en la cumbre
-const weatherC = weather; weather = function (c, t) { const w = G.weather, s = G.map.zone && (regAt(P().x >> 4, P().y >> 4) || [])[0] === 'nieve'; if (s) G.weather = 'snow'; weatherC(c, t); G.weather = w; };
-const coldAt = () => G.map.zone && G.map.zone[G.map.i(clamp(P().x >> 4, 0, AW - 1), clamp(P().y >> 4, 0, AH - 1))] === 2 ? 20 : 0;
+const weatherC = weather; weather = function (c, t) { const w = G.weather, s = G.map.zone && ['nieve', 'blancas'].includes((regAt(P().x >> 4, P().y >> 4) || [])[0]); if (s) G.weather = 'snow'; weatherC(c, t); G.weather = w; };
+const coldAt = () => G.map.zone && G.map.zone[G.map.i(clamp(P().x >> 4, 0, G.map.w - 1), clamp(P().y >> 4, 0, G.map.h - 1))] === 2 ? 20 : 0;
 
 /* ---- partidas de antes: conserva el valle y le añade el mundo nuevo ---- */
 function growOld(m, s) {
