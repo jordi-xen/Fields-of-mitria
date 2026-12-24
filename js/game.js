@@ -126,6 +126,7 @@ function tileT() { // casilla objetivo de la herramienta
 function face(tx, ty) { const p = P(), dx = tx * 16 + 8 - p.x, dy = ty * 16 + 8 - p.y + 3; if (Math.abs(dx) > Math.abs(dy)) p.dir = dx > 0 ? 2 : 3; else if (dy || dx) p.dir = dy > 0 ? 0 : 1; }
 let boxS = (m, x, y, w = 5) => m.solid(Math.floor((x - w) / 16), Math.floor((y - 5) / 16)) || m.solid(Math.floor((x + w - 1) / 16), Math.floor((y - 5) / 16)) || m.solid(Math.floor((x - w) / 16), Math.floor((y - 1) / 16)) || m.solid(Math.floor((x + w - 1) / 16), Math.floor((y - 1) / 16));
 function moveE(e, dx, dy, w = 5) { const m = G.map; let hit = 0; if (dx) { if (!boxS(m, e.x + dx, e.y, w)) e.x += dx; else hit = 1; } if (dy) { if (!boxS(m, e.x, e.y + dy, w)) e.y += dy; else hit = 1; } return hit; }
+let velo = () => 1; // caballo, anillos y nieve honda (mundo.js)
 function upPlayer(dt) {
   const p = P(), m = G.map; p.iv = Math.max(0, (p.iv || 0) - dt); if (p.orb > 0) p.orb -= dt;
   if (p.kx || p.ky) { moveE(p, p.kx * dt, p.ky * dt); p.kx *= .86; p.ky *= .86; if (Math.abs(p.kx) + Math.abs(p.ky) < 8) p.kx = p.ky = 0; }
@@ -133,7 +134,7 @@ function upPlayer(dt) {
   if (p.act) { p.act.t += dt; if (!p.act.done && p.act.t > .14) { p.act.done = 1; p.act.f(); } if (p.act && p.act.t > .3) p.act = null; }
   let dx = 0, dy = 0; if (keys.a || keys.ArrowLeft) dx--; if (keys.d || keys.ArrowRight) dx++; if (keys.w || keys.ArrowUp) dy--; if (keys.s || keys.ArrowDown) dy++; p.mv = !!(dx || dy);
   if (p.mv) {
-    const slow = p.act ? .35 : 1, run = keys.Shift, sp = (run ? 118 : 82) * slow * ([5, 15].includes(m.gt(p.x >> 4, p.y >> 4)) ? 1.12 : slipAt(m, p.x >> 4, p.y - 3 >> 4)); const k = dx && dy ? .7071 : 1; if (!p.act) p.dir = dx > 0 ? 2 : dx < 0 ? 3 : dy > 0 ? 0 : 1; const bx = p.x, by = p.y; const h = moveE(p, dx * k * sp * dt, dy * k * sp * dt);
+    const slow = p.act ? .35 : 1, run = keys.Shift, sp = (run ? 118 : 82) * slow * ([5, 15].includes(m.gt(p.x >> 4, p.y >> 4)) ? 1.12 : slipAt(m, p.x >> 4, p.y - 3 >> 4)) * velo(m); const k = dx && dy ? .7071 : 1; if (!p.act) p.dir = dx > 0 ? 2 : dx < 0 ? 3 : dy > 0 ? 0 : 1; const bx = p.x, by = p.y; const h = moveE(p, dx * k * sp * dt, dy * k * sp * dt);
     if (h && !(dx && dy)) { // deslizar en esquinas
       const v = sp * .7 * dt; for (const o of [3, -3, 6, -6, 9, -9]) if (!boxS(m, p.x + (dx ? dx * 3 : o), p.y + (dx ? o : dy * 3))) { if (dx) moveE(p, 0, Math.sign(o) * v); else moveE(p, Math.sign(o) * v, 0); break; }
     } p.an = (p.an || 0) + dt * (run ? 11 : 8); const s = Math.floor(p.an); if (s !== p.ls && s % 2) { sfx('step'); if (run) G.fx.push({ k: 'p', x: p.x, y: p.y, vx: -dx * 10, vy: -8, g: 0, c: '#fff8', l: .3, s: 2 }); } p.ls = s;
@@ -153,7 +154,7 @@ function use(fresh) {
     if (s.id === 'rod') { if (fresh) castRod(tx, ty); return; } face(tx, ty); p.act = { t: 0, id: s.id, tx, ty, f: () => toolHit(s.id, tx, ty) }; if (s.id === 'sword' || s.id === 'net') { p.act.a = Math.atan2(mouse.y + G.cam.y - p.y + 10, mouse.x + G.cam.x - p.x); if (G.kb) p.act.a = Math.atan2(DV[p.dir][1], DV[p.dir][0]); sfx('swing'); } return;
   }
   if (!fresh) return;
-  if (it.crop) { const o = m.at(tx, ty); if (m.gt(tx, ty) === GR.TILL && !o) { if (!CROPS[it.crop].seasons.includes(G.sea)) { msg('No crece en esta estación'); sfx('no'); return; } m.add({ t: 'crop', c: it.crop, x: tx, y: ty, age: 0, st: 0 }); take(s.id); stat('planted'); sfx('dig'); addXp('farm', 1); } else msg('Necesitas tierra labrada'); return; }
+  if (it.crop) { const o = m.at(tx, ty); if (m.gt(tx, ty) === GR.TILL && !o) { if (!m.inver && !CROPS[it.crop].seasons.includes(G.sea)) { msg('No crece en esta estación'); sfx('no'); return; } m.add({ t: 'crop', c: it.crop, x: tx, y: ty, age: 0, st: 0 }); take(s.id); stat('planted'); sfx('dig'); addXp('farm', 1); } else msg('Necesitas tierra labrada'); return; }
   if (it.tree) { if (m.id === 'valle' && m.gt(tx, ty) === 0 && m.free(tx, ty)) { m.add({ t: 'tree', k: it.tree, x: tx, y: ty, age: 0, hp: 10, fr: 0 }); take(s.id); stat('trees'); sfx('dig'); addXp('wood', 4); } else msg('Planta los brotes sobre hierba'); return; }
   if (it.place) { place(it.place, ...placeT()); return; }
   if (s.id === 'oil') { p.oil = 100; take('oil'); msg('Farol lleno', 'oil'); sfx('water'); return; }

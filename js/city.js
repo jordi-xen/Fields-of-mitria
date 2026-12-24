@@ -42,7 +42,7 @@ Object.assign(FISHES, { port: ['f_crab', 'f_sardine', 'f_crab', 'f_bream', 'f_oc
 
 /* ---- muebles que ahora se compran y se colocan ---- */
 for (const [id, name, price, w] of [['sofa', 'Sofá mullido', 420, 2], ['armch', 'Sillón de lectura', 260], ['flamp', 'Lámpara de pie', 240], ['ptree', 'Arbolito en flor', 180], ['pstand', 'Bonsái', 160], ['pshelf', 'Estante de plantas', 320, 2], ['globe', 'Globo terráqueo', 380], ['telescope', 'Telescopio', 700], ['gclock', 'Reloj de pie', 520], ['shipb', 'Barco en botella', 340], ['vase', 'Jarrón de exposición', 290], ['statue', 'Estatua alada de mármol', 900], ['crystals', 'Racimo de cristales', 650], ['frog', 'Rana con sombrero', 777], ['rtable', 'Mesa de té', 300, 2], ['parasol', 'Mesa con sombrilla', 360, 2], ['clamp', 'Farola de ciudad', 450], ['gnomo', 'Gnomo viajero', 500]]) {
-  PLACE[id] = 1; ITEMS[id] = { id, name, cat: 'place', price, place: id, desc: 'Mueble del Bazar de Zoe. Vale para la casa y para el jardín.' };
+  PLACE[id] = 1; ITEMS[id] = { id, name, cat: 'place', price, place: id, desc: 'Mueble del Bazar de Zoe. Para decorar tu casa por dentro.' };
 }
 
 /* ---- dibujos de objetos ---- */

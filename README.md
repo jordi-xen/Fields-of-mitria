@@ -18,6 +18,7 @@ Llegas al valle sin nada, siguiendo una carta de tu abuela Elia, la última faro
 | Tecla | Acción |
 |---|---|
 | WASD / flechas · Shift | Moverse · correr |
+| H | Montar o bajar del caballo |
 | Clic izquierdo / Espacio | Usar lo que llevas en la mano |
 | E | Coger objetos, cosechar y todo lo del clic derecho |
 | Clic derecho | Hablar, abrir, beber, acariciar (no coge nada) |
@@ -61,13 +62,19 @@ La partida se guarda al dormir y desde Ajustes, en el almacenamiento local del n
 | `js/remates.js` | Arreglos generales: invencible completo, mochila llena, misiones guardadas y sitios alcanzables |
 | `js/granja.js` | La granja grande: patio, campo y corral ampliados, cinco huertos nuevos, frutales, estanque y seis casas de vecinos con interior. También la pone en las partidas guardadas, sin tocar lo que colocaste o plantaste. |
 | `js/vecinos.js` | Vida en la granja: los vecinos siembran, riegan y cosechan los cuatro huertos del sur; lechuga como cultivo nuevo y animales sueltos |
-| `js/recoger.js` | Coger objetos solo con la tecla E |
+| `js/recoger.js` | Coger con la tecla E lo que está en su sitio (ramas, plantas, cultivos, fruta) |
 | `js/buzon.js` | Buzón: lista de cartas guardadas y lectura |
 | `js/centro.js` | Plaza de Puerto Áurea: estatua central, reloj y terreno del mercadillo |
 | `js/noche.js` | Cierre nocturno de las tiendas, casas de los tenderos, luz de las farolas, noria y boca de riego |
 | `js/parque.js` | Zonas comunes donde antes se vendían parcelas: parque, quiosco, huerta de frutales y merendero del Faro. Devuelve el dinero de parcelas vacías y piezas de obra |
 | `js/huertos.js` | Huertos municipales de alquiler: tierra y vallas, tamaño pequeño o grande, unir los cuatro y cultivos de Fermín en los libres. |
-| `js/correos.js` | Oficina de correos del puerto (el correo se muda allí con la primera casa), casa prestada por Candela y muebles de Maison Octavio. Se carga el último |
+| `js/correos.js` | Oficina de correos del puerto (el correo se muda allí con la primera casa), casa prestada por Candela y muebles de Maison Octavio. |
+| `js/mundo_arte.js` | Dibujos del mundo grande: castillo, pirámide, invernadero, caballo, criaturas y muebles de flores. |
+| `js/mundo.js` | Mapa de 512×320: siete regiones nuevas alrededor del valle, caminos, vegetación, paso de partidas de 256×160 y carta del mundo. |
+| `js/mundo_vida.js` | Equipo, frío por alturas y ventiscas, criaturas y jefes, caballo (H), faroles guía, invernadero, globos, castillo y pirámide. |
+| `js/suelos.js` | Lava que se funde con la ceniza, escalones de piedra con pretil y puentes de piedra sobre lava. |
+| `js/ajustes.js` | Puentes en ángulo recto, arco, monolito, fuente, banco, cajón e invernadero con la cámara alta, y recogida automática de lo que cae. |
+| `js/repaso.js` | Decoración solo dentro de casa, encargos de la reina en el libro de misiones y puesta al día del terreno en partidas guardadas. Se carga el último. |
 | `js/orden.js` | Distribución ordenada de plaza, puerto, Mitria y huertos, mercadillo de los jueves, puentes con barandilla y limpieza de lo que tapa |
 | `js/muebles.js` | Muebles, paredes y suelos de los interiores |
 | `js/estancias.js` | Reparto de las salas, segundos pisos, escaleras y paso de partidas antiguas |
