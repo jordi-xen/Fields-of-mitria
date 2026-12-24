@@ -55,5 +55,8 @@ La partida se guarda al dormir y desde Ajustes, en el almacenamiento local del n
 | `js/mapa.js` | Mapa del libro: se dibuja al andar, con carta propia para la ciudad y cada isla |
 | `js/retoque.js` | Animales, yeti, casa del árbol, cordillera, pozo, guardianes y caminos que rodean las casas |
 | `js/volumen.js` | Edificios con volumen (fachada, costado, porches), torre, Faro, molino y cartel de misión que se aparta |
+| `js/orden.js` | Distribución ordenada de plaza, puerto, Mitria y huertos, mercadillo de los jueves, puentes con barandilla y limpieza de lo que tapa |
+| `js/muebles.js` | Muebles, paredes y suelos de los interiores |
+| `js/estancias.js` | Reparto de las salas, segundos pisos, escaleras y paso de partidas antiguas |
 
 Para añadir contenido suele bastar una línea en `js/data.js`: objetos en `RAW`, cultivos en `CROPS`, recetas en `RECIPES` y `COOK`. Las misiones se añaden en `js/story.js`.
