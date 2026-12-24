@@ -4,6 +4,8 @@
 /* Cada objeto choca con el contorno de su dibujo, en píxeles: ni se atraviesa ni hay huecos «con algo invisible» */
 const LLENO = new Set(['fence', 'wfence', 'tabiq', 'mostr', 'counter', 'furnace']);
 const cuerpoM = new Map();
+/* solo choca lo que se apoya en el suelo: por detrás de lo alto (toldos, armarios, faroles) se pasa. Fondo en píxeles de lo que no coincide con sus casillas */
+const FONDO = { mstall: 32, varado: 30 };
 /* rectángulos [x0, y0, x1, y1] respecto a la esquina de su casilla */
 function cuerpo(o) {
   const [w, h] = footOf(o), todo = [[0, 0, w * 16, h * 16]]; if (o.t === 'tree') return [[2, 7, 14, 16]]; if (LLENO.has(o.t)) return todo;
@@ -15,7 +17,7 @@ function cuerpo(o) {
   const une = (p, q) => { let a = 1e9, b = -1; for (let y = Math.max(0, p); y < q; y++) if (F[y]) { a = Math.min(a, F[y][0]); b = Math.max(b, F[y][1]); } return b < 0 ? null : [a, b]; };
   if (o.t === 'arco') { r = []; let a = -1; for (let x = 0; x <= W; x++) { let n = 0; if (x < W) for (let y = fin - 8; y < fin; y++) if (d[(y * W + x) * 4 + 3] > 200) n++; if (n > 3) { if (a < 0) a = x; } else if (a >= 0) { r.push([a + x0, fin - 7 + y0, x + x0, fin + y0]); a = -1; } } cuerpoM.set(k, r); return r; } // solo los dos postes
   const base = une(lim - 14, lim) || [0, W], poste = lim > 26 && (() => { let n = 0; for (let y = lim - 22; y < lim - 9; y++) if (F[y] && F[y][1] - F[y][0] <= 11) n++; return n > 6; })();
-  const D = poste ? 8 : Math.max(8, Math.min(h * 16, lim - 10), lim - 22), pie = poste ? une(lim - 8, lim) : base; r = [];
+  const D = poste ? 8 : o.t === 'bld' || o.t === 'pico' ? Math.max(8, lim - 22) : Math.max(8, Math.min(FONDO[o.t] || h * 16, lim - 10)), pie = poste ? une(lim - 8, lim) : base; r = [];
   for (let y = lim; y > lim - D; y -= 4) { const u = une(Math.max(y - 4, lim - D), y); if (!u) continue; const a = Math.max(u[0], pie[0] - 1) + 1, b = Math.min(u[1], pie[1] + 1) - 1; if (b - a < 2) continue; const q = [a + x0, Math.max(y - 4, lim - D) + y0, b + x0, y + y0], p = r[r.length - 1]; if (p && Math.abs(p[0] - q[0]) < 2 && Math.abs(p[2] - q[2]) < 2) p[1] = q[1]; else r.push(q); }
   cuerpoM.set(k, r); return r;
 }

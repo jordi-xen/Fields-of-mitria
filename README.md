@@ -62,7 +62,9 @@ La partida se guarda al dormir y desde Ajustes, en el almacenamiento local del n
 | `js/granja.js` | La granja grande: patio, campo y corral ampliados, cinco huertos nuevos, frutales, estanque y seis casas de vecinos con interior. También la pone en las partidas guardadas, sin tocar lo que colocaste o plantaste. |
 | `js/vecinos.js` | Vida en la granja: los vecinos siembran, riegan y cosechan los cuatro huertos del sur; lechuga como cultivo nuevo y animales sueltos |
 | `js/recoger.js` | Coger objetos solo con la tecla E |
-| `js/buzon.js` | Buzón: lista de cartas guardadas y lectura. Se carga el último |
+| `js/buzon.js` | Buzón: lista de cartas guardadas y lectura |
+| `js/centro.js` | Plaza de Puerto Áurea: estatua central, reloj y terreno del mercadillo |
+| `js/noche.js` | Cierre nocturno de las tiendas, casas de los tenderos, luz de las farolas, noria y boca de riego. Se carga el último |
 | `js/orden.js` | Distribución ordenada de plaza, puerto, Mitria y huertos, mercadillo de los jueves, puentes con barandilla y limpieza de lo que tapa |
 | `js/muebles.js` | Muebles, paredes y suelos de los interiores |
 | `js/estancias.js` | Reparto de las salas, segundos pisos, escaleras y paso de partidas antiguas |
