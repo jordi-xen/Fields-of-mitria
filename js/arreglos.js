@@ -53,11 +53,10 @@ moveE = function (e, dx, dy, w = 5) { const m = G.map, den = choca(m, e.x, e.y, 
 
 /* ---- escaleras: al llegar miras al frente, y no vuelves a subir hasta soltar la tecla ---- */
 const goMapR = goMap; goMap = function (id, x, y) { const de = G.map; goMapR(id, x, y); if (de && G.map !== de && G.map.warps.some(w => w.up && w.to === de.id && w.x === x && w.y === y - 1)) { const p = P(); p.dir = 0; p.y = y * 16 + 14; G.baja = 1; } };
-/* ---- comer con Q, y recoger lo suelto con solo pasar por encima ---- */
+/* ---- comer con Q ---- */
 const upPlayerR = upPlayer; upPlayer = function (dt) {
   const p = P(); if (G.baja) { if (!keys.w && !keys.ArrowUp) G.baja = 0; else { const a = keys.w, b = keys.ArrowUp; keys.w = keys.ArrowUp = false; try { upPlayerR(dt); } finally { keys.w = a; keys.ArrowUp = b; } return; } }
   upPlayerR(dt); if (just.q && !p.fishg && hand()) eat(hand().id);
-  const m = G.map; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const o = m.at((p.x >> 4) + i, (p.y - 3 >> 4) + j); if (o && ['pebble', 'branch', 'forage'].includes(o.t) && o.near !== 1 && dist(o.x * 16 + 8, o.y * 16 + 11, p.x, p.y) < 13) recoge(o); }
 };
 const cabe = id => count(id) > 0 || P().inv.some(s => !s);
 function recoge(o) { const id = o.t === 'forage' ? o.id : o.t === 'pebble' ? 'stone' : 'wood'; if (!cabe(id)) { if (!(G.lleno > G.t)) { G.lleno = G.t + 3; msg('Mochila llena'); sfx('no'); } return; } if (o.t === 'forage') return grabR(o); G.map.del(o); give(id, G.map.id === 'linde' ? (o.t === 'pebble' ? 2 : 3) : 1); sfx('pick'); }

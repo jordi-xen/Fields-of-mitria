@@ -19,7 +19,8 @@ Llegas al valle sin nada, siguiendo una carta de tu abuela Elia, la última faro
 |---|---|
 | WASD / flechas · Shift | Moverse · correr |
 | Clic izquierdo / Espacio | Usar lo que llevas en la mano |
-| Clic derecho / E | Hablar, abrir, beber, cosechar, acariciar |
+| E | Coger objetos, cosechar y todo lo del clic derecho |
+| Clic derecho | Hablar, abrir, beber, acariciar (no coge nada) |
 | Q | Comer o beber lo que llevas en la mano (también con otro clic en su casilla de la barra) |
 | 1-0 / rueda · Tab | Elegir ranura · cambiar de fila A/B/C |
 | F | Farol |
@@ -57,9 +58,14 @@ La partida se guarda al dormir y desde Ajustes, en el almacenamiento local del n
 | `js/retoque.js` | Animales, yeti, casa del árbol, cordillera, pozo, guardianes y caminos que rodean las casas |
 | `js/volumen.js` | Perspectiva de los edificios: de frente y desde arriba (`techoV`, `atras` y `vigaV` dibujan los tejados), porches, torre, Faro, molino y cartel de misión que se aparta |
 | `js/piezas.js` | Grúa, noray, carrito, pino, catalejo, ancla, nasas, farola, macizo, estatua, sombrilla, banco, fuente de la plaza, reloj, buzón, arbustos, casa del árbol, Teatro Lucerna, veleros, barca de Roque y muebles de salón (sofás, sillón, mesa redonda, lámpara y estante de macetas) vistos desde arriba, con su choque. También retira los carteles de madera (`carte`) de todos los mapas. Se carga el último |
+| `js/remates.js` | Arreglos generales: invencible completo, mochila llena, misiones guardadas y sitios alcanzables |
+| `js/granja.js` | La granja grande: patio, campo y corral ampliados, cinco huertos nuevos, frutales, estanque y seis casas de vecinos con interior. También la pone en las partidas guardadas, sin tocar lo que colocaste o plantaste. |
+| `js/vecinos.js` | Vida en la granja: los vecinos siembran, riegan y cosechan los cuatro huertos del sur; lechuga como cultivo nuevo y animales sueltos |
+| `js/recoger.js` | Coger objetos solo con la tecla E |
+| `js/buzon.js` | Buzón: lista de cartas guardadas y lectura. Se carga el último |
 | `js/orden.js` | Distribución ordenada de plaza, puerto, Mitria y huertos, mercadillo de los jueves, puentes con barandilla y limpieza de lo que tapa |
 | `js/muebles.js` | Muebles, paredes y suelos de los interiores |
 | `js/estancias.js` | Reparto de las salas, segundos pisos, escaleras y paso de partidas antiguas |
-| `js/arreglos.js` | Choques según el contorno de cada dibujo, escaleras, comer con Q, recoger al pasar y caminos despejados |
+| `js/arreglos.js` | Choques según el contorno de cada dibujo, escaleras, comer con Q y caminos despejados |
 
 Para añadir contenido suele bastar una línea en `js/data.js`: objetos en `RAW`, cultivos en `CROPS`, recetas en `RECIPES` y `COOK`. Las misiones se añaden en `js/story.js`.

@@ -16,7 +16,7 @@ const RENTA = 15, IMPAGO = 3;
 const inP = (q, x, y) => x >= q.x && y >= q.y && x < q.x + q.w && y < q.y + q.h, has = (k, id) => { const p = P(); return !!(p && p[k] && p[k][id]); };
 /* ¿se puede cultivar aquí? / ¿se puede construir aquí? */
 function mine(x, y) { return PARC.some(q => inP(q, x, y) && has('terr', q.id)) || HUER.some(q => inP(q, x, y) && has('huer', q.id)); }
-const bmine = (x, y) => x < 66 && y < 46 || PARC.some(q => inP(q, x, y) && has('terr', q.id));
+const bmine = (x, y) => x < 66 && y < 57 || PARC.some(q => inP(q, x, y) && has('terr', q.id));
 
 /* ---- suelos ---- */
 const joint = (X, Y, w, h, off) => { const r = Math.floor(Y / h), k = ((X + (r & 1) * off) % w + w) % w; return [r, Math.floor((X + (r & 1) * off) / w), k === 0 || Y % h === 0, k === 1 || Y % h === 1]; };
