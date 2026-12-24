@@ -51,8 +51,8 @@ La partida se guarda al dormir y desde Ajustes, en el almacenamiento local del n
 | `js/harbor.js` | Puerto de Áurea: suelo, muelles, barcos, grúas, carga, faroles y distribución (sustituye piezas de `city.js`) |
 | `js/ledger.js` | Bloc de notas: apunta cada ingreso y gasto con su motivo |
 | `js/frost.js` | Caverna Helada y sus cinco cuevas interiores, frío, abrigo, hielo que frena y fauna |
-| `js/hogar.js` | Mitria ampliada, ayuntamientos, parcelas, huertos de alquiler, constructora, decoración y casas por piezas |
-| `js/plaza.js` | Centro de Puerto Áurea: calles, plaza, mercado, edificios nuevos y casas en venta |
+| `js/hogar.js` | Mitria ampliada, ayuntamientos, huertos de alquiler y tiendas de decoración |
+| `js/plaza.js` | Centro de Puerto Áurea: calles, plaza, mercado, edificios nuevos y casas en venta (se compran solo en el Ayuntamiento de Áurea y se entregan vacías) |
 | `js/pulido.js` | Dibujo renovado de muebles, cuevas, fauna, criaturas y plazas de Mitria; suelos de adoquín, roca, hielo y nieve |
 | `js/mapa.js` | Mapa del libro: se dibuja al andar, con carta propia para la ciudad y cada isla |
 | `js/retoque.js` | Animales, yeti, casa del árbol, cordillera, pozo, guardianes y caminos que rodean las casas |
@@ -64,7 +64,9 @@ La partida se guarda al dormir y desde Ajustes, en el almacenamiento local del n
 | `js/recoger.js` | Coger objetos solo con la tecla E |
 | `js/buzon.js` | Buzón: lista de cartas guardadas y lectura |
 | `js/centro.js` | Plaza de Puerto Áurea: estatua central, reloj y terreno del mercadillo |
-| `js/noche.js` | Cierre nocturno de las tiendas, casas de los tenderos, luz de las farolas, noria y boca de riego. Se carga el último |
+| `js/noche.js` | Cierre nocturno de las tiendas, casas de los tenderos, luz de las farolas, noria y boca de riego |
+| `js/parque.js` | Zonas comunes donde antes se vendían parcelas: parque, quiosco, huerta de frutales y merendero del Faro. Devuelve el dinero de parcelas vacías y piezas de obra |
+| `js/huertos.js` | Huertos municipales de alquiler: tierra y vallas, tamaño pequeño o grande, unir los cuatro y cultivos de Fermín en los libres. Se carga el último |
 | `js/orden.js` | Distribución ordenada de plaza, puerto, Mitria y huertos, mercadillo de los jueves, puentes con barandilla y limpieza de lo que tapa |
 | `js/muebles.js` | Muebles, paredes y suelos de los interiores |
 | `js/estancias.js` | Reparto de las salas, segundos pisos, escaleras y paso de partidas antiguas |

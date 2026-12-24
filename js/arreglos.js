@@ -98,7 +98,7 @@ function caminos(m) {
   const via = (x, y) => [GR.DIRT, GR.BRIDGE].includes(m.gt(x, y)), puerta = new Set(m.warps.flatMap(w => [0, 1, 2].map(d => w.x + ',' + (w.y + d))));
   m.objs.filter(o => o.t === 'tree' && !o.gd && [[120, 10], [126, 9], [126, 11]].some(q => q[0] === o.x && q[1] === o.y)).forEach(o => m.del(o)); // tapaban una casa de Mitria
   for (const o of m.objs.slice()) {
-    if (o.pl || o.over || !(ESTORBA.has(o.t) || o.t === 'tree' && !o.gd) || !via(o.x, o.y)) continue; const [w, h] = footOf(o); let r = null, bd = 99; m.del(o);
+    if (o.pl || o.over || o.hz || o.x > 214 && o.x < 246 && o.y > 56 && o.y < 78 || !(ESTORBA.has(o.t) || o.t === 'tree' && !o.gd) || !via(o.x, o.y)) continue; const [w, h] = footOf(o); let r = null, bd = 99; m.del(o);
     for (let y = -4; y <= 4; y++) for (let x = -5; x <= 5; x++) { const d = Math.hypot(x, y), X = o.x + x, Y = o.y + y; if (d >= bd || !m.free(X, Y, w, h)) continue; let ok = 1; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (via(X + i, Y + j) || puerta.has((X + i) + ',' + (Y + j)) || m.gt(X + i, Y + j) !== 0) ok = 0; if (ok) { bd = d; r = [X, Y]; } }
     if (r) { o.x = r[0]; o.y = r[1]; m.add(o); } else if (o.t !== 'tree' && o.t !== 'logs') m.add(o);
   }

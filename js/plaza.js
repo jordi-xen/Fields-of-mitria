@@ -1,13 +1,13 @@
 'use strict';
 /* ===== Puerto Áurea por dentro: calles torcidas, plaza, mercado, casas nuevas y casas en venta ===== */
 
-/* ---- casas en venta: ya construidas y amuebladas ---- */
+/* ---- casas en venta: ya construidas y vacías; se compran en el Ayuntamiento de Áurea ---- */
 const CASAS = [
-  { id: 'atico', b: 'vatic', n: 'El Ático Torcido', p: 12000, w: 10, h: 7, ex: 5, d: ['Pequeña, inclinada y con mucho encanto.', 'La canica rueda siempre hacia la cama.'] },
+  { id: 'atico', b: 'vatic', n: 'El Ático Torcido', p: 12000, w: 10, h: 7, ex: 5, d: ['Pequeña, inclinada y con mucho encanto.', 'La canica rueda siempre hacia la puerta.'] },
   { id: 'hiedra', b: 'vhied', n: 'Casa de la Hiedra', p: 22000, w: 13, h: 8, ex: 7, d: ['Junto al mercado. La hiedra va incluida', 'y tiene opiniones propias.'] },
-  { id: 'canal', b: 'vcana', n: 'Casa del Canal', p: 32000, w: 14, h: 8, ex: 7, d: ['Con vistas al agua y acuario en el salón.', 'Por las noches se oyen remos.'] },
-  { id: 'torre', b: 'vtorr', n: 'Casa del Relojero', p: 48000, w: 13, h: 9, ex: 7, d: ['Torre, telescopio y cuatro relojes.', 'Ninguno marca la misma hora.'] },
-  { id: 'mirador', b: 'vmira', n: 'Villa Mirador', p: 85000, w: 19, h: 11, ex: 10, d: ['La mejor casa de la ciudad: gran salón,', 'piano, biblioteca y jardín a la entrada.'] },
+  { id: 'canal', b: 'vcana', n: 'Casa del Canal', p: 32000, w: 14, h: 8, ex: 7, d: ['Con vistas al agua desde el salón.', 'Por las noches se oyen remos.'] },
+  { id: 'torre', b: 'vtorr', n: 'Casa del Relojero', p: 48000, w: 13, h: 9, ex: 7, d: ['Con torre propia y mucha luz.', 'Dicen que aquí las horas duran más.'] },
+  { id: 'mirador', b: 'vmira', n: 'Villa Mirador', p: 85000, w: 19, h: 11, ex: 10, d: ['La mejor casa de la ciudad: gran salón,', 'dos plantas y jardín a la entrada.'] },
 ];
 const casaDe = id => typeof id === 'string' && id.startsWith('vc_') ? CASAS.find(q => 'vc_' + q.id === id.replace(/_2$/, '')) : null;
 const miCasa = q => !!q && has('casas', q.id), enMiCasa = () => !!G.map && miCasa(casaDe(G.map.id)), deVisita = () => !!G.map && !!casaDe(G.map.id) && !enMiCasa();
@@ -24,19 +24,28 @@ Object.assign(BLD, {
   cbaz: cz(7, [4, '#5a4aa8'], '#8a4f9a', 'Bazar de Zoe', { fl: 0, rh: 76, rf: 'campana', c: '#9fd4c8', g: '#7ab8b0', gw: 'plank', t: '#fff0c8', shop: '#8a5ad0', sign: 'd_cube', dor: [.5], s: 7 }),
   cbib: cz(8, [3, '#4a7a5a'], '#7c4458', 'Biblioteca Municipal', { fl: 1, rh: 90, rf: 'alero', c: '#d08a6a', w: 'brick', g: '#b8a8a8', gw: 'piedra', t: '#f8e8d0', gab: [.42, 42], dor: [.85], tor: [.95, 22], sign: 'd_scroll', chim: .08, ivy: 1, s: 8 }),
   clon: cz(8, [3, '#e8f0f4'], '#3f78a8', 'La Lonja', { fl: 0, rh: 72, rf: 'alero', c: '#eef4f4', w: 'plank', g: '#7ab0cc', gw: 'plank', t: '#4a86a8', gab: [.7, 34], dor: [.25], shop: '#4a90c0', sign: 'f_tuna', s: 9 }),
-  cobra: cz(7, [3, '#c8603a'], '#d08a30', 'Ladrillo & Hijas, construcciones', { fl: 0, rh: 78, rf: 'pico', c: '#c8785a', w: 'brick', g: '#c8b8a8', gw: 'piedra', t: '#ffe8c0', shop: '#f0b83a', sign: 'i_bar', ap: -8, chim: .86, s: 10 }),
+  cobra: cz(7, [3, '#c8603a'], '#d08a30', 'Ladrillo & Hijas, camas y cocinas', { fl: 0, rh: 78, rf: 'pico', c: '#c8785a', w: 'brick', g: '#c8b8a8', gw: 'piedra', t: '#ffe8c0', shop: '#f0b83a', sign: 'i_bar', ap: -8, chim: .86, s: 10 }),
   cluxe: cz(6, [2, '#d8a83a'], '#56407a', 'Maison Octavio, decoración', { fl: 0, rh: 74, rf: 'campana', c: '#f0def4', g: '#d8c0e4', t: '#fff8ff', shop: '#8a4a9a', sign: 'diamond', dor: [.28, .72], s: 11 }),
   cinmo: cz(6, [2, '#3f8a6a'], '#c85a4a', 'Inmobiliaria Tres Llaves', { fl: 0, rh: 70, rf: 'alero', c: '#fdf0d4', g: '#5aa08a', gw: 'plank', t: '#6a4434', tim: 1, gab: [.3, 28], shop: '#3f9a7a', sign: 'd_key', chim: .85, s: 12 }),
   vatic: cz(5, [3, '#c8543e'], '#6a4a7a', 'El Ático Torcido', { fl: 0, rh: 88, rf: 'pico', c: '#f8dcb8', g: '#b8a8b4', gw: 'piedra', t: '#7a4a3c', tim: 1, ap: -9, chim: .84, s: 13 }),
   vhied: cz(6, [2, '#d8803a'], '#4f8a5a', 'Casa de la Hiedra', { fl: 0, rh: 82, rf: 'alero', c: '#f4e6cc', g: '#b0a0a8', gw: 'piedra', t: '#7a5238', tim: 1, gab: [.7, 42], dor: [.24], chim: .12, ivy: 2, s: 14 }),
   vcana: cz(6, [3, '#f0c04a'], '#2f7f90', 'Casa del Canal', { fl: 1, rh: 84, rf: 'pico', c: '#a8d8e0', w: 'plank', g: '#e8dcd0', gw: 'piedra', t: '#fffaf0', ap: 5, bal: 1, chim: .2, s: 15 }),
-  vtorr: cz(5, [1, '#7a4aa0'], '#39497a', 'Casa del Relojero', { fl: 1, rh: 84, rf: 'alero', c: '#e8c890', g: '#a898b0', gw: 'piedra', t: '#6a4434', tim: 1, tor: [.84, 40, 1], dor: [.3], s: 16 }),
+  vtorr: cz(5, [1, '#7a4aa0'], '#39497a', 'Casa del Relojero', { fl: 1, rh: 84, rf: 'alero', c: '#e8c890', g: '#a898b0', gw: 'piedra', t: '#6a4434', tim: 1, tor: [.8, 48, 1], tb: 1, dor: [.27], s: 16 }),
   vmira: cz(8, [4, '#a83a4a'], '#b84a4e', 'Villa Mirador', { fl: 1, rh: 84, rf: 'alero', c: '#fff0d8', g: '#d8c4b8', gw: 'piedra', t: '#8a5a44', gab: [.56, 40], dor: [.86], tor: [.1, 34], bal: 1, chim: .74, ivy: 1, s: 17 }),
 });
 const muroC = (p, x, y, w, h, c, k) => { if (k !== 'piedra') return cwall(p, x, y, w, h, c, k); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const r = Math.floor(j / 7), a = i + (r & 1) * 6 + r * 3, q = Math.floor(a / 12), e = j % 7 === 6 || a % 12 === 11; p.set(x + i, y + j, e ? sh(c, -.34) : sh(c, (hash(q, r, 81) - .5) * .32 + (j % 7 === 0 ? .18 : 0))); } };
 /* tejado a dos aguas visto de frente */
 function pinon(q, cx, hw, y0, y1, c, wc, t, seed, ap = 0, cur = 1.13) { // cur < 1: faldones abombados
   for (let y = y0; y <= y1; y++) { const v = (y - y0) / (y1 - y0), h = hw * Math.pow(v, cur) + 1.5, x1 = cx + ap * (1 - v); for (let x = Math.round(x1 - h); x <= x1 + h; x++) { const e = h - Math.abs(x - x1); q.set(x, y, e < 9 ? e < 1.6 ? sh(c, .4) : shingle(x, y + Math.floor(e / 3), c, seed) : e < 10.5 ? INK : e < 12 ? t : sh(wc, x % 7 === 0 ? -.2 : y < y0 + (y1 - y0) * .5 ? -.1 : 0)); } }
+}
+/* torre de reloj que baja hasta el suelo, con el capirote y la esfera a la vista */
+function torreB(p, K, lay, wn, snow, { cx, wy, gy, base, rc, lit }) {
+  const ty = wy - 30, r = 17, a = ty - K.tor[1];
+  lay(q => { cil(q, cx, ty, base - 2, r, r, 5, (g, v) => v > gy - 4 && v < gy ? K.t : v >= gy ? muroV(g * r + 60, v, K.g, 'piedra', K.s) : v > ty + 30 && v < ty + 33 ? K.t : muroV(g * r + 60, v, K.c, '', K.s)); cil(q, cx, base - 7, base - 1, r + 2, r + 2, 5, () => '#a698ae'); });
+  lay(q => { for (let y = a; y < ty + 6; y++) { const v = (y - a) / (ty + 6 - a), h = 23 * Math.pow(v, 1.12) + 1; for (let x = Math.ceil(cx - h); x <= cx + h; x++) { const u = clamp((x - cx) / h, -1, 1), al = Math.asin(u); for (const e of [0, 1]) q.set(x, y + e + 7 * v * Math.sqrt(1 - u * u), v > .955 ? sh(rc, -.4) : sh(shingle(Math.round(al * 20) + 50, y, rc, K.s + 8), luzC(al))); } } q.rect(cx - 1, a - 7, 3, 9, '#e8b84a'); q.ell(cx, a - 7, 2.6, 2.6, '#ffe08a', 1); snow(q); });
+  const cy = ty + 23; p.ell(cx, cy, 13, 13, INK, 1); p.ell(cx, cy, 12, 12, '#a86a28', 1); p.ell(cx - .5, cy - .5, 11, 11, '#f0bc50', 1); p.ell(cx, cy, 9.4, 9.4, '#8a5424', 1); p.ell(cx, cy + .4, 8.8, 8.8, lit ? '#ffeea8' : '#fffaec', 1);
+  for (let k = 0; k < 12; k++) { const x = Math.round(cx + Math.sin(k / 12 * TAU) * 7.4), y = Math.round(cy - Math.cos(k / 12 * TAU) * 7.4); p.set(x, y, k % 3 ? '#a8907c' : INK); } p.line(cx, cy, cx, cy - 6, INK); p.line(cx, cy, cx + 4, cy + 2, '#a83a4a'); p.rect(cx, cy, 1, 1, '#e8b84a');
+  wn(cx - 5, ty + 41, 10, 13, lit, 2, 0); wn(cx - 5, base - 27, 10, 14, lit, 0, 0);
 }
 function casaB(b, sea, lit) {
   return memo(['cz', b, sea, lit].join(), () => {
@@ -56,13 +65,13 @@ function casaB(b, sea, lit) {
     for (let x = x0 + 5; x < x0 + ww; x += 22) { p.poly([[x, gy + 1], [x + 5, gy + 1], [x, gy + 7]], sh(K.t, -.15)); }
     // ventanas, no todas iguales
     const wn = (x, y, w, h, on, bal, k) => { cwin(p, x, y, w, h, K.tim ? '#fff2dc' : K.t, on, bal); if (k) for (const s of [x - 6, x + w + 2]) { p.rect(s, y - 2, 4, h + 3, INK); p.rect(s, y - 1, 3, h + 1, B.door[1]); for (let j = 1; j < h; j += 3) p.rect(s, y + j, 3, 1, sh(B.door[1], -.3)); } };
-    for (let f = 0; f < K.fl; f++) { const n = Math.max(2, Math.round(ww / 30)), y = wy + 5 + f * 26, bl = K.bal && f === K.fl - 1; for (let i = 0; i < n; i++) { const r = hash(i, f, K.s * 3), x = Math.round(x0 + ww * (i + .5) / n) - 5 + Math.round((hash(i, f, K.s) - .5) * 5); if (K.sign && f === K.fl - 1 && x + 14 > dx - 6 && x - 4 < dx + 22) continue; /* detrás del rótulo no hay ventana */ if (r > .82 && n > 2) { p.ell(x + 5, y + 7, 7, 7, INK, 1); p.ell(x + 5, y + 7, 6, 6, '#fff2dc', 1); p.ell(x + 5, y + 7, 4, 4, lit ? '#ffdc82' : '#6f9cc0', 1); p.rect(x + 5, y + 2, 1, 11, '#fff2dc'); p.rect(x, y + 7, 11, 1, '#fff2dc'); } else wn(x, y + (r > .5 ? 1 : 0), 10, 14, lit && hash(i, f, K.s + 5) > .25, bl ? 0 : r < .5 ? 2 : 0, r < .62 && !K.tim || r < .3); }
+    for (let f = 0; f < K.fl; f++) { const n = Math.max(2, Math.round(ww / 30)), y = wy + 5 + f * 26, bl = K.bal && f === K.fl - 1; for (let i = 0; i < n; i++) { const r = hash(i, f, K.s * 3), x = Math.round(x0 + ww * (i + .5) / n) - 5 + Math.round((hash(i, f, K.s) - .5) * 5); if (K.sign && f === K.fl - 1 && x + 14 > dx - 6 && x - 4 < dx + 22 || K.tb && x + 13 > x0 + ww * K.tor[0] - 17) continue; /* detrás del rótulo no hay ventana */ if (r > .82 && n > 2) { p.ell(x + 5, y + 7, 7, 7, INK, 1); p.ell(x + 5, y + 7, 6, 6, '#fff2dc', 1); p.ell(x + 5, y + 7, 4, 4, lit ? '#ffdc82' : '#6f9cc0', 1); p.rect(x + 5, y + 2, 1, 11, '#fff2dc'); p.rect(x, y + 7, 11, 1, '#fff2dc'); } else wn(x, y + (r > .5 ? 1 : 0), 10, 14, lit && hash(i, f, K.s + 5) > .25, bl ? 0 : r < .5 ? 2 : 0, r < .62 && !K.tim || r < .3); }
       if (bl) { const a = x0 + Math.round(ww * .2), w = Math.round(ww * .6); p.rect(a - 1, y + 9, w + 2, 11, INK); for (let i = 0; i < w; i += 3) p.rect(a + i, y + 11, 2, 7, HW.hi); p.rect(a - 1, y + 9, w + 2, 2, HW.l); p.rect(a - 1, y + 18, w + 2, 2, HW.b); for (let i = 3; i < w - 4; i += 11) { p.ell(a + i + 2, y + 9, 3, 2, '#4aa06a', 1); p.set(a + i + 1, y + 8, '#ff8ab0'); p.set(a + i + 4, y + 8, '#ffe07a'); } } }
     // planta baja: puerta con peldaño, escaparates
-    const spots = []; if (K.shop) for (const [a, z] of [[x0 + 2, dx - 5], [dx + 22, x0 + ww - 2]]) { const n = Math.floor((z - a) / 28); for (let i = 0; i < n; i++) spots.push(Math.round(a + (z - a) * (i + .5) / n) - 13); } else for (let x = x0 + 8; x < x0 + ww - 13; x += 23) if ((x + 14 < dx - (B.door[0] < B.w - 1 ? 4 : 17)) || x > dx + (B.door[0] < B.w - 1 ? 33 : 21)) spots.push(x);
+    const spots = []; if (K.shop) for (const [a, z] of [[x0 + 2, dx - 5], [dx + 22, x0 + ww - 2]]) { const n = Math.floor((z - a) / 28); for (let i = 0; i < n; i++) spots.push(Math.round(a + (z - a) * (i + .5) / n) - 13); } else for (let x = x0 + 8; x < x0 + ww - 13; x += 23) if ((x + 14 < dx - (B.door[0] < B.w - 1 ? 4 : 17)) || x > dx + (B.door[0] < B.w - 1 ? 33 : 21)) K.tb && x + 13 > x0 + ww * K.tor[0] - 17 || spots.push(x);
     for (const x of spots) if (K.shop) { p.rect(x - 1, base - 26, 28, 20, INK); p.rect(x, base - 25, 26, 18, HW.l); p.rect(x, base - 25, 26, 1, HW.hi); p.rect(x + 2, base - 23, 22, 13, lit ? '#ffe49a' : '#7fb0cc'); p.line(x + 4, base - 12, x + 13, base - 22, lit ? '#fff8d8' : '#c0e0ec', 2); for (let i = 0; i < 4; i++) p.ell(x + 5 + i * 5, base - 11, 2, 2, ['#e0604a', '#f0c04a', '#6ab07a', '#b08ae0'][(i + K.s) % 4]); p.rect(x, base - 9, 26, 2, HW.b); } else wn(x + 1, base - 26, 11, 14, lit && hash(x, 3) > .4, 2, 0);
     part(p, dx - 4, base - 34, 24, 36, q => { q.rect(2, 9, 20, 23, K.t); q.ell(11.5, 10, 9.5, 8, K.t, 1); q.rect(4, 11, 16, 21, B.door[1]); q.ell(11.5, 11, 7.5, 6, B.door[1], 1); for (const x of [8, 12, 16]) q.rect(x, 8, 1, 24, sh(B.door[1], -.24)); q.rect(4, 11, 1, 21, sh(B.door[1], .35)); q.ell(11.5, 13, 3.5, 3.5, INK, 1); q.ell(11.5, 13, 2.5, 2.5, lit ? '#ffe49a' : '#a8d8e8', 1); q.rect(17, 22, 2, 2, '#ffd45a'); q.rect(1, 31, 22, 4, '#b8acb8'); q.rect(1, 31, 22, 1, '#e8dce4'); });
-    if (!K.shop) farolP(p, dx + (B.door[0] < B.w - 1 ? 21 : -14), base - 33, lit, IRON.a);
+    if (!K.shop && !K.tb) farolP(p, dx + (B.door[0] < B.w - 1 ? 21 : -14), base - 33, lit, IRON.a);
     if (K.shop) lay(q => { for (let x = x0 - 3; x < x0 + ww + 3; x++) { const s = Math.floor(x / 9) & 1, e = x % 9, sag = Math.round(Math.sin((x - x0) / ww * Math.PI) * 2), c = s ? K.shop : '#fff4e2'; for (let y = 0; y < 12 + (e > 0 && e < 8 ? 2 : 0); y++) q.set(x, gy + y + sag, y < 2 ? sh(c, .3) : y > 9 ? sh(c, -.2) : c); } });
     // tejados
     lay(q => {
@@ -76,7 +85,7 @@ function casaB(b, sea, lit) {
     for (const d of K.dor || []) { const cx = Math.round(x0 + ww * d), y = wy - 34; lay(q => { q.rect(cx - 8, y + 6, 17, 16, K.c); pinon(q, cx, 12, y - 5, y + 8, sh(rc, .06), K.c, K.t, K.s + 3); atras(q, Math.min(18, y - y0 - 11), rc, shingle, K.s, 1); snow(q); }); wn(cx - 4, y + 7, 9, 11, lit, 0, 0); }
     if (K.gab) { const cx = Math.round(x0 + ww * K.gab[0]), hw = Math.min(ww * .33, 40), gh = Math.min(K.gab[1], RH - 14), y = wy + 4 - gh; lay(q => { pinon(q, cx, hw, y, wy + 5, sh(rc, .05), K.c, K.t, K.s + 4); atras(q, Math.min(Math.round(gh * .72), y - y0 - 7), sh(rc, .05), shingle, K.s, 1); snow(q, 7); }); if (K.gab[1] > 26) { const cy = wy - 8; p.ell(cx, cy, 6, 6, INK, 1); p.ell(cx, cy, 5, 5, '#fff2dc', 1); p.ell(cx, cy, 3.5, 3.5, lit ? '#ffdc82' : '#6f9cc0', 1); p.rect(cx, cy - 4, 1, 9, '#fff2dc'); p.rect(cx - 4, cy, 9, 1, '#fff2dc'); } }
     // torreón con capirote
-    if (K.tor) {
+    if (K.tb) torreB(p, K, lay, wn, snow, { cx: Math.round(x0 + ww * K.tor[0]), wy, gy, base, rc, lit }); else if (K.tor) {
       const cx = Math.round(x0 + ww * K.tor[0]), ty = Math.min(wy - 14, gy - 40); lay(q => { cil(q, cx, gy + 3, gy + 13, 14, 3, 4, () => sh(K.t, -.2)); cil(q, cx, ty, gy + 3, 14, 14, 4, (a, v) => v > ty + 29 && v < ty + 32 || v > gy ? K.t : muroV(a * 14 + 60, v, K.c, K.w || '', K.s)); });
       lay(q => { const a = Math.max(3, ty - K.tor[1]); for (let y = a; y < ty + 4; y++) { const v = (y - a) / (ty + 4 - a), h = 18 * Math.pow(v, 1.25) + 1; for (let x = Math.ceil(cx - h); x <= cx + h; x++) { const u = clamp((x - cx) / h, -1, 1), al = Math.asin(u); for (const e of [0, 1]) q.set(x + (1 - v) * 3, y + e + 5 * v * Math.sqrt(1 - u * u), sh(shingle(Math.round(al * 16) + 50, y, rc, K.s + 8), luzC(al))); } } q.rect(cx + 2, a - 3, 2, 5, '#ffd45a'); snow(q); });
       if (K.tor[2]) { p.ell(cx, ty + 15, 10, 10, INK, 1); p.ell(cx, ty + 15, 9, 9, '#c8903a', 1); p.ell(cx, ty + 15, 7, 7, lit ? '#fff0b0' : '#fff8e8', 1); p.line(cx, ty + 15, cx, ty + 10, INK); p.line(cx, ty + 15, cx + 4, ty + 17, INK); for (const [a, c] of [[0, -6], [6, 0], [0, 6], [-6, 0]]) p.set(cx + a, ty + 15 + c, INK); } else wn(cx - 5, ty + 9, 10, 15, lit, 2, 0);
@@ -241,7 +250,8 @@ const interZ = interiors; interiors = function () { const Q = interZ(); for (con
 
 /* ---- comprar, visitar y vivir ---- */
 const TASA = 'Inmobiliaria Tres Llaves';
-function comprar(q) { const p = P(); payTo(q.p, `${q.n} · ${TASA}`, () => { (p.casas = p.casas || {})[q.id] = {}; suya(G.maps['vc_' + q.id]); G.banner = { s: q.n, u: '¡Es tuya! Las llaves están en tu bolsillo', t: 5 }; G.ui = null; sfx('level'); stat('casa'); }); if (miCasa(q)) save(); }
+function sinCartel() { const v = G.maps.valle; if (v) for (const o of v.objs.filter(o => o.t === 'vende' && has('casas', o.cid))) { v.del(o); v.ch = {}; } } // casa comprada: fuera el cartel
+function comprar(q) { if (!G.ui || !G.ui.ay) return; const p = P(); payTo(q.p, `${q.n} · ${ayA}`, () => { (p.casas = p.casas || {})[q.id] = {}; suya(G.maps['vc_' + q.id]); sinCartel(); G.banner = { s: q.n, u: '¡Es tuya! Las llaves están en tu bolsillo', t: 5 }; G.ui = null; sfx('level'); stat('casa'); }); if (miCasa(q)) save(); }
 function suya(m) { for (const o of m.objs) if (o.fix && (ITEMS[o.t] && ITEMS[o.t].place || o.t === 'chest')) { delete o.fix; o.pl = 1; } }
 function visitar(q) { G.ui = null; G.tour = 1; goMap('vc_' + q.id, q.ex, q.h + 2); G.tour = 0; sfx('door'); msg('Estás de visita. Mirar es gratis.'); }
 const goMapZ = goMap; goMap = function (id, x, y) {
@@ -254,7 +264,7 @@ const canPZ = canPlace; canPlace = function (id, x, y) {
   if (!m.free(x, y, w, h)) return false; const a = P().x >> 4, b = P().y - 3 >> 4; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (!WALKO.has(id) && (x + i === a && y + j === b || x + i === q.ex && y + j >= q.h + 2)) return false; return true;
 };
 const toolZ = toolHit; toolHit = function (id, tx, ty) { if (deVisita()) return msg('Todavía no es tu casa'); return toolZ(id, tx, ty); };
-const interaZ = interact; interact = function (...a) { if (deVisita()) return msg('Todavía no es tu casa: se compra en el cartel de la entrada'); return interaZ(...a); };
+const interaZ = interact; interact = function (...a) { if (deVisita()) return msg('Todavía no es tu casa: se compra en el Ayuntamiento de Puerto Áurea'); return interaZ(...a); };
 const nextZ = nextDay; nextDay = function (f) { const p = P(); if (enMiCasa() && !f) p.duerme = G.map.id; else delete p.duerme; nextZ(f); };
 const saveZ = save; save = function () { const p = P(); for (const q of CASAS) if (miCasa(q) && G.maps['vc_' + q.id]) p.casas[q.id].o = G.maps['vc_' + q.id].objs.map(({ sk, tr, ...o }) => o); return saveZ(); };
 const newZ = newGame; newGame = function (a, b) { newZ(a, b); tenderos(G.maps.valle); };
@@ -267,19 +277,22 @@ const loadZ = load; load = function () {
 const dailyZ = dailySpawn; dailySpawn = function (b) { const v = G.maps.valle, S = new Set(v.objs); dailyZ(b); for (const o of v.objs.slice()) if (!S.has(o) && !o.pl && !o.fix && o.x > 142 && o.x < 215 && o.y > 64 && o.y < 97) v.del(o); };
 
 W.casas = function (u) {
-  const w = 320, h = 206, x = VW - w >> 1, y = (VH - h >> 1) - 6, p = P(), i = u.i = clamp(u.i || 0, 0, CASAS.length - 1), q = CASAS[i], own = miCasa(q), s = bldSprite(q.b, G.sea, 0); panel(x, y, w, h, TASA, 'coin2');
+  const w = 320, h = 206, x = VW - w >> 1, y = (VH - h >> 1) - 6, p = P(), i = u.i = clamp(u.i || 0, 0, CASAS.length - 1), q = CASAS[i], own = miCasa(q), s = bldSprite(q.b, G.sea, 0); panel(x, y, w, h, u.ay ? 'Casas en venta · ' + ayA : 'Casas en venta', 'coin2');
   rr(x + 7, y + 22, 164, 176, '#bfe6ee', '#8a6a7a'); F(x + 8, y + 172, 162, 25, '#a8d890'); F(x + 8, y + 172, 162, 1, '#7ab070'); F(x + 8, y + 184, 162, 6, '#d8ccd4'); X.drawImage(s, x + 89 - (s.width >> 1), y + 186 - s.height);
-  const a = x + 180; T(q.n, a, y + 26, UI.ink); F(a, y + 37, w - 188, 1, '#d8b0c0'); q.d.join(' ').split(' ').reduce((L, t) => { const k = L[L.length - 1]; if (textW(k + ' ' + t) > w - 192) L.push(t); else L[L.length - 1] = k ? k + ' ' + t : t; return L; }, ['']).forEach((t, j) => T(t, a, y + 42 + j * 10, UI.soft)); T(`Interior de ${q.w}×${q.h}`, a, y + 90, '#8a6a4a'); T('Amueblada, con cama,', a, y + 101, UI.soft); T('cocina y cofre', a, y + 111, UI.soft);
-  if (own) { T('Es tuya', a, y + 128, '#2f8a4a'); T('Entra cuando quieras', a, y + 139, UI.soft); } else { T(`${q.p} de oro`, a, y + 125, '#a8701a'); if (btn(a, y + 136, w - 188, 17, 'Comprar', { off: p.gold < q.p, c: '#ffe08a' })) comprar(q); if (btn(a, y + 156, w - 188, 15, 'Ver por dentro')) visitar(q); }
+  const a = x + 180; T(q.n, a, y + 26, UI.ink); F(a, y + 37, w - 188, 1, '#d8b0c0'); q.d.join(' ').split(' ').reduce((L, t) => { const k = L[L.length - 1]; if (textW(k + ' ' + t) > w - 192) L.push(t); else L[L.length - 1] = k ? k + ' ' + t : t; return L; }, ['']).forEach((t, j) => T(t, a, y + 42 + j * 10, UI.soft)); T(`Interior de ${q.w}×${q.h}`, a, y + 90, '#8a6a4a'); T('Dos plantas', a, y + 101, UI.soft); if (!own) T('Se entrega vacía', a, y + 111, UI.soft);
+  if (own) { T('Es tuya', a, y + 128, '#2f8a4a'); T('Entra cuando quieras', a, y + 139, UI.soft); } else { T(`${q.p} de oro`, a, y + 125, '#a8701a'); if (!u.ay) { T('Se compra en el', a, y + 136, UI.ink); T('Ayuntamiento de Áurea', a, y + 145, UI.ink); } else if (btn(a, y + 136, w - 188, 17, 'Comprar', { off: p.gold < q.p, c: '#ffe08a' })) comprar(q); if (btn(a, y + 156, w - 188, 15, 'Ver por dentro')) visitar(q); }
   if (btn(a, y + 178, 20, 17, '<')) { u.i = (i + CASAS.length - 1) % CASAS.length; sfx('click'); } T(`${i + 1}/${CASAS.length}`, a + (w - 188 >> 1), y + 183, UI.soft, { al: 'c' }); if (btn(x + w - 28, y + 178, 20, 17, '>')) { u.i = (i + 1) % CASAS.length; sfx('click'); }
 };
+// el mostrador del Ayuntamiento de Áurea y Fermín: huertos o casas
+const ventanilla = () => ask('', ayA, '¿Qué trámite necesitas?', [['Comprar una casa', () => { sfx('open'); G.ui = { k: 'casas', i: 0, ay: 1 }; }], ['Alquilar un huerto', () => { sfx('open'); G.ui = { k: 'huer' }; }], ['Nada', () => { }]]);
+TALKX.fermin = ['Casas y huertos', ventanilla]; NPCS.fermin.say.push('Las casas en venta se firman aquí, en este mostrador. Se entregan vacías: el gusto lo pones tú.');
 const mostrZ = XACT.mostr; Object.assign(XACT, {
-  mostr(o) { if (o.sh === 'casas') { sfx('open'); G.ui = { k: 'casas', i: 0 }; } else mostrZ(o); },
+  mostr(o) { if (o.sh === 'casas' || o.sh === 'terr') { sfx('open'); G.ui = { k: 'casas', i: 0 }; } else if (o.sh === 'huer') ventanilla(); else mostrZ(o); },
   mstall(o) { sfx('open'); G.ui = { k: 'shop', shop: MK[o.v || 0].id, o }; }, vende(o) { sfx('open'); G.ui = { k: 'casas', i: CASAS.findIndex(q => q.id === o.cid) }; },
   kiosco() { [1, 1.25, 1.5, 1.25, 2].forEach((f, i) => setTimeout(() => sfx('magic', f), i * 150)); msg('La partitura dice: «Vals para una niebla». Falta la última página.'); },
   estatua() { say('Placa', ['«A Áurea Lucerna, que encendió el primer farol del puerto y nunca explicó con qué».']); },
   relojc() { msg(`Marca las ${Math.floor(G.min / 60) % 24}. Más o menos.`); }, globero() { msg('Un cartel: «Vuelvo enseguida». El globo blanco tira hacia la sierra.'); },
   macizo() { msg('No pisar. Las flores toman nota.'); }, paloma() { msg('Te mira como si le debieras pan.'); },
 });
-Object.assign(NPCS, { amadeo: { name: 'Amadeo', job: 'Inmobiliaria', look: { hair: '#c8903a', hs: 'short', shirt: '#3f8a6a', pants: '#4a3a34', skin: 1, hat: 'cap' }, love: ['d_key', 'coffee', 'a_cup'], like: ['croiss', 'tea', 'gold'], h: [[0, 'cinmo', 4, 4]], say: ['Cinco casas, cinco joyas. Una está torcida. Lo llamamos carácter.', 'Todas vienen amuebladas. Si cambias algo de sitio, no pienso enterarme.', 'Si duermes en tu casa de la ciudad, despiertas en la ciudad. Revolucionario.', 'Tres llaves: una abre, otra cierra y la tercera no sabemos.'] } });
+Object.assign(NPCS, { amadeo: { name: 'Amadeo', job: 'Inmobiliaria', look: { hair: '#c8903a', hs: 'short', shirt: '#3f8a6a', pants: '#4a3a34', skin: 1, hat: 'cap' }, love: ['d_key', 'coffee', 'a_cup'], like: ['croiss', 'tea', 'gold'], h: [[0, 'cinmo', 4, 4]], say: ['Cinco casas, cinco joyas. Una está torcida. Lo llamamos carácter.', 'Yo las enseño. Comprarlas, en el Ayuntamiento, con Fermín.', 'Se entregan vacías. Así no discutimos por las cortinas.', 'Si duermes en tu casa de la ciudad, despiertas en la ciudad. Revolucionario.', 'Tres llaves: una abre, otra cierra y la tercera no sabemos.'] } });
 for (const f of ['love', 'like']) NPCS.amadeo[f] = NPCS.amadeo[f].filter(i => ITEMS[i]); TALKX.amadeo = ['Ver casas en venta', () => G.ui = { k: 'casas', i: 0 }];

@@ -420,15 +420,110 @@
   const arrima = o => { const m = G.map; if (!m || !m.indoor || o.x == null) return 0; const v = (x, y) => (m.at(x, y) || {}).t; if (o.t === 'flamp') return v(o.x - 1, o.y) === 'sofab' ? 5 : 0; if (o.t !== 'sofal' && o.t !== 'armch') return 0; if (o.f) return v(o.x - 1, o.y) === 'mredo' ? (o.t === 'armch' ? 8 : 5) : o.x === m.w - 2 ? -6 : 0; return v(o.x + 1, o.y) === 'mredo' ? (o.t === 'armch' ? -8 : -5) : o.x === 1 ? 6 : 0; };
   const objP = objSprite; objSprite = function (o) { const r = objP(o); if (r && (o.t === 'sofal' || o.t === 'armch' || o.t === 'flamp')) r.dx = arrima(o); return r; };
 
+  /* ---- parque: colmena, setas, jardinera y quiosco ---- */
+  OS.beehive = o => {
+    const p = new Pix(32, 38), A = '#f2bc48', B = '#e0a034';
+    for (const x of [4, 22]) part(p, x, 29, 7, 9, q => { q.rect(1, 1, 5, 6, HW.b); q.rect(1, 1, 1, 6, HW.l); });
+    part(p, 2, 10, 28, 24, q => {
+      for (const [y, h, c] of [[1, 9, A], [11, 11, B]]) { q.rect(2, y, 24, h, c); q.rect(2, y, 24, 1, sh(c, .5)); q.rect(2, y, 2, h, sh(c, .28)); q.rect(23, y, 3, h, sh(c, -.24)); q.rect(2, y + h - 1, 24, 1, sh(c, -.36)); q.rect(11, y + 3, 6, 2, sh(c, -.45)); q.rect(11, y + 5, 6, 1, sh(c, .4)); for (const x of [5, 21]) q.set(x, y + 2, '#8a5a24'); }
+      q.rect(2, 10, 24, 1, '#7a4a20'); q.rect(6, 17, 16, 4, sh(B, -.5)); q.rect(7, 18, 14, 3, INK); });
+    part(p, 7, 29, 18, 7, q => { q.poly([[3, 1], [14, 1], [16, 5], [1, 5]], HW.l); q.rect(3, 1, 12, 1, HW.hi); q.rect(1, 5, 16, 1, HW.b); });
+    part(p, 0, 0, 32, 15, q => { q.poly([[4, 1], [27, 1], [30, 9], [1, 9]], HW.l); for (const [y, k] of [[1, .5], [3, -.12], [6, -.16]]) q.rect(4 - (y >> 1), y, 24 + (y >> 1) * 2, 1, sh(HW.l, k)); q.poly([[24, 1], [27, 1], [30, 9], [26, 9]], HW.a); q.rect(1, 9, 30, 4, HW.b); q.rect(1, 9, 30, 1, HW.hi); q.rect(1, 12, 30, 1, HW.c); });
+    if (o.ready) for (const [x, h] of [[8, 5], [12, 8], [20, 4]]) { p.rect(x, 14, 3, h, '#ffae2a'); p.rect(x, 14, 1, h, '#ffe08a'); p.set(x + 1, 14 + h, '#e07a1a'); }
+    return p;
+  };
+  OS.taseta = () => {
+    const p = new Pix(28, 30), c = '#e2445c';
+    part(p, 4, 12, 20, 18, q => { tubo(q, 9, 3, 13, 5, 2.4, '#f8ead2'); tubo(q, 9, 12, 13, 7, 2.8, '#ead4b6'); });
+    part(p, 0, 0, 28, 22, q => {
+      q.ell(13.5, 14.5, 10.5, 5, '#e8c4b0', 1); for (let x = 5; x < 23; x += 3) q.line(x, 18 - Math.abs(x - 13.5) * .18, 13 + (x - 13) * .5, 15, '#c89a8c');
+      for (let y = 1; y < 17; y++) for (let x = 1; x < 27; x++) { const u = (x - 13.5) / 12.4, v = (y - 9.5) / (y < 9.5 ? 8.2 : 6.6), d = u * u + v * v; if (d > 1) continue; const k = (u + .32) ** 2 + (v + .4) ** 2; q.set(x, y, sh(c, k < .12 ? .34 : k < .5 ? .14 : k < 1.15 ? 0 : k < 1.7 ? -.18 : -.34)); }
+      for (const [x, y, a, b] of [[13, 7, 3.4, 2.3], [6, 10, 2.2, 1.9], [20, 9.6, 2.5, 2], [12.6, 13.6, 2.2, 1.3], [8, 4.8, 1.6, 1], [18.6, 4.6, 1.8, 1]]) { q.ell(x, y + .6, a, b, '#e8b8b8', 1); q.ell(x, y, a, b, '#fff8f0', 1); } });
+    for (const [x, y] of [[4, 27], [23, 26]]) { p.rect(x, y - 2, 1, 3, '#3f9a5a'); p.rect(x + 1, y - 3, 1, 4, '#66c06a'); p.rect(x + 2, y - 1, 1, 2, '#3f9a5a'); }
+    return p;
+  };
+  OS.jard = o => {
+    const p = new Pix(40, 36), g = PALS[o.sea || 0], v = o.v || 0, c = [HW.a, '#7aa49c', '#c8785e', '#9484b0'][v % 4], nv = o.sea === 3, F0 = ['#ff7aa8', '#ffd04a', '#ffffff', '#ac84f0', '#ff7a5a'];
+    for (const x of [3, 31]) part(p, x, 29, 7, 7, q => { q.rect(1, 1, 5, 4, sh(c, -.4)); });
+    part(p, 0, 8, 40, 25, q => { // cajón: borde, tierra y frente de tablas
+      q.poly([[3, 1], [36, 1], [38, 12], [1, 12]], sh(c, .34)); q.rect(3, 1, 34, 1, sh(c, .6)); q.poly([[5, 3], [34, 3], [36, 10], [3, 10]], '#5a3830'); q.rect(5, 3, 30, 1, '#3f2626');
+      q.rect(1, 12, 38, 11, c); for (const [y, k] of [[12, .5], [13, .1], [17, -.3], [18, .24], [22, -.36]]) q.rect(1, y, 38, 1, sh(c, k)); for (const x of [1, 35]) { q.rect(x, 12, 4, 11, sh(c, x > 9 ? -.16 : .2)); q.rect(x + 1, 15, 1, 1, INK); q.rect(x + 1, 20, 1, 1, INK); } q.rect(14, 15, 1, 1, sh(c, -.4)); q.rect(26, 20, 1, 1, sh(c, -.4)); });
+    part(p, 1, 0, 38, 24, q => { for (const [y, n, r] of [[8, 7, 3.6], [13, 8, 3.7], [17, 7, 3.2]]) for (let i = 0; i < n; i++) { const x = 5 + i * 27 / (n - 1) + (hash(i, y, v) - .5) * 2, Y = y + (hash(i, y, 4) - .5) * 2; q.ell(x, Y + 1, r, r * .8, sh(g.e1, -.2), 1); q.ell(x, Y, r, r * .72, i & 1 ? g.e1 : g.tuft, 1); } });
+    for (const [y, n, s] of [[7, 5, 0], [11, 6, 2], [16, 5, 4]]) for (let i = 0; i < n; i++) { const x = Math.round(7 + i * 25 / (n - 1) + (y === 11 ? 0 : hash(i, y, 9) * 2)), Y = Math.round(y + (hash(i, s, 8) - .5) * 2), k = F0[(i * 2 + s + v) % 5]; if (nv && (i + s) % 3) { p.ell(x, Y, 2.4, 1.4, '#f4faff', 1); continue; } p.ell(x, Y + 1, 2.7, 2, sh(k, -.3), 1); p.ell(x, Y, 2.7, 2.1, k, 1); p.rect(x - 1, Y, 2, 1, k === '#ffd04a' ? '#c8662a' : '#ffb03a'); }
+    return p;
+  };
+  // quiosco: el toldo cónico se ve entero desde arriba, con todos sus gajos
+  OS.kiosco = o => {
+    const p = new Pix(108, 126), cx = 53, L = o.on, st = '#c4b6c4';
+    part(p, 0, 70, 108, 56, q => {
+      tubo(q, cx, 24, 32, 50, 21, st, (u, y, x) => { const k = Math.round(y), a = Math.floor((Math.asin(clamp(u, -1, 1)) + 2) * 9 + (k > 27 ? .5 : 0)); return k === 27 || k === 24 ? sh(st, k === 24 ? .4 : -.34) : sh(st, (hash(a, k > 27 ? 1 : 0, 6) - .5) * .3); });
+      q.ell(cx, 23, 50, 21, '#efe4ea', 1); q.ell(cx, 23.4, 47.4, 19.4, HW.c, 1);
+      for (let y = 4; y < 44; y++) for (let x = 5; x < 102; x++) { const u = (x - cx) / 46.6, v = (y - 23.6) / 18.8; if (u * u + v * v > 1) continue; const f = Math.floor(y / 4), t = Math.floor((x + f * 17) / 26); q.set(x, y, y % 4 === 3 || (x + f * 17) % 26 === 0 ? HW.b : sh(HW.l, (hash(t, f, 12) - .5) * .22 + (y % 4 === 0 ? .14 : 0) + (v < -.35 ? -.2 : 0))); }
+      for (let i = 0; i < 3; i++) { const w = 26 + i * 4, y = 42 + i * 4; q.rect(cx - w / 2, y, w, 3, '#f4ecf0'); q.rect(cx - w / 2, y, w, 1, '#ffffff'); q.rect(cx - w / 2, y + 3, w, 1, '#9484a0'); } });
+    const col = (x, y1, y0) => part(p, x - 4, y0, 9, y1 - y0 + 3, q => { const h = y1 - y0; tubo(q, 4, 1, h - 1, 2, 1, '#fff2de'); q.rect(1, h - 4, 7, 4, '#ead4c4'); q.rect(1, h - 4, 7, 1, '#ffffff'); q.rect(1, 6, 7, 2, '#e8b84a'); });
+    const baran = (x0, y0, x1, y1) => { const q = new Pix(108, 126), n = Math.round(Math.abs(x1 - x0) / 4); q.line(x0, y0 - 12, x1, y1 - 12, '#fff2de', 2); q.line(x0, y0 - 3, x1, y1 - 3, '#ead4c4', 1); for (let i = 1; i < n; i++) { const t = i / n; q.rect(Math.round(lerp(x0, x1, t)), Math.round(lerp(y0, y1, t)) - 11, 2, 9, i & 1 ? '#fff2de' : '#ead4c4'); } q.outline(INK); p.blit(q, 0, 0); };
+    baran(33, 79, 73, 79); baran(12, 90, 33, 79); baran(73, 79, 94, 90); col(33, 81, 46); col(73, 81, 46);
+    part(p, 42, 76, 24, 28, q => { q.ell(11, 24, 6, 2.2, IRON.b, 1); q.rect(10, 11, 3, 13, IRON.a); q.rect(10, 11, 1, 13, IRON.hi); q.poly([[3, 1], [20, 1], [22, 11], [1, 11]], '#fffaf0'); q.rect(11, 1, 1, 10, '#d8c4c8'); for (const y of [3, 5, 7]) { q.rect(5, y, 5, 1, '#8a6a7a'); q.rect(13, y, 6, 1, '#8a6a7a'); } q.rect(1, 11, 22, 2, HW.b); });
+    baran(9, 97, 31, 108); baran(75, 108, 97, 97); for (const [x, y] of [[9, 97], [97, 97], [31, 110], [75, 110]]) col(x, y, 50);
+    part(p, 0, 0, 108, 72, q => {
+      const rx = 52, ry = 25, ay = 17, cy = 36, H = cy - ay, gajo = a => ((a / TAU + 1.5) * 16) % 16;
+      for (let x = -rx; x <= rx; x++) { const e = Math.sqrt(Math.max(0, 1 - x * x / ((rx + .4) * (rx + .4)))) * ry, k = Math.floor(gajo(Math.atan2(e / ry, x / rx))) & 1, b = k ? '#fff0da' : '#3f938c', n = 5 + Math.round(Math.abs(Math.sin((x + rx) * .3)) * 4); for (let j = 1; j <= n; j++) q.set(cx + x, cy + e + j, j === 1 ? '#ffdc7a' : j === n ? '#e8b84a' : sh(b, -.2)); }
+      for (let y = 8; y < 64; y++) for (let x = -rx; x <= rx; x++) {
+        const X2 = x / rx, Y = y - ay, a = ry * ry - H * H, s = (-H * Y + Math.sqrt(H * H * Y * Y + a * (Y * Y + X2 * X2 * ry * ry))) / a; if (s > 1) continue;
+        const t = Math.atan2((Y - H * s) / ry, X2), g = gajo(t), f = g % 1, luzT = Math.cos(t + 2.3), c = Math.floor(g) & 1 ? '#fff0da' : '#3f938c'; q.set(cx + x, y, s > .955 ? '#ffdc7a' : s > .9 ? sh(c, -.26) : f * s * 20 < 1 ? sh(c, -.3) : sh(c, luzT * .2 - (Math.abs(s - .5) < .02 ? .12 : 0))); }
+      q.ell(cx, 16, 5, 3.4, '#c8902e', 1); q.ell(cx, 14.6, 4.2, 2.8, '#ffd45a', 1); q.rect(cx - 1, 7, 3, 7, '#e8b84a'); q.ell(cx, 5, 4, 4, L ? '#fff0a0' : '#ffcf4a', 1); q.rect(cx - 2, 3, 2, 2, '#fffbe0'); });
+    if (L) for (const x of [20, 36, 53, 70, 86]) { const y = 36 + Math.sqrt(1 - ((x - cx) / 52) ** 2) * 25 + 10; p.rect(x - 1, y, 3, 4, '#ffe48a'); p.set(x, y + 1, '#ffffff'); }
+    return p;
+  };
+
+  /* ---- telescopio de latón sobre trípode, apuntando al cielo ---- */
+  OS.telescope = () => {
+    const p = new Pix(38, 48), pata = (x0, y0, x1, y1) => { const q = new Pix(38, 48); q.line(x0, y0, x1, y1, HW.b, 3); q.line(x0, y0, x1, y1, HW.l, 1); q.rect(x1 - 1, y1 - 1, 4, 2, IRON.b); q.outline(INK); p.blit(q, 0, 0); };
+    pata(17, 25, 29, 37); pata(16, 25, 4, 38); pata(16, 26, 17, 44);
+    part(p, 9, 20, 16, 11, q => { tubo(q, 7, 4, 7, 5, 2.4, '#8a7a96'); disco(q, 7, 4, 5, 2.4, '#b8a8c4'); });
+    part(p, 0, 0, 38, 32, q => {
+      const ax = 4, ay = 26, bx = 29, by = 8, L = Math.hypot(bx - ax, by - ay), dx = (bx - ax) / L, dy = (by - ay) / L;
+      for (let y = 0; y < 32; y++) for (let x = 0; x < 38; x++) { const t = (x - ax) * dx + (y - ay) * dy, n = -(x - ax) * dy + (y - ay) * dx, r = t < 4 ? 2.4 : t < 11 ? 3.3 : t < 20 ? 4.6 : 5.8; if (t < 0 || t > L || Math.abs(n) > r) continue; const u = n / r, aro = t < 2 || t > 10 && t < 12.5 || t > 19 && t < 22 || t > L - 3; q.set(x, y, sh(aro ? '#9a5e28' : '#dc9e38', u < -.55 ? .3 : u < -.1 ? .52 : u < .4 ? 0 : u < .75 ? -.2 : -.4)); }
+      for (let y = 0; y < 20; y++) for (let x = 20; x < 38; x++) { const t = (x - bx) * dx + (y - by) * dy, n = -(x - bx) * dy + (y - by) * dx, k = t * t / 9 + n * n / 44; if (k <= 1) q.set(x, y, k > .6 ? '#ffe08a' : n < -1.5 ? '#eafcff' : n < 1.5 ? '#8ad4f0' : '#4a86c0'); } });
+    p.rect(14, 12, 9, 2, INK); p.rect(14, 11, 8, 2, '#c08434'); p.rect(14, 11, 8, 1, '#ffe08a'); // buscador
+    return p;
+  };
+
+  /* ---- cueva helada: boca, puerta de las tres luces y cristales ---- */
+  const nieveP = (p, L) => part(p, 0, 0, p.w, p.h, q => { for (const [x, y, r, h] of L) q.ell(x, y, r, h, '#a4bce6', 1); for (const [x, y, r, h] of L) q.ell(x - .4, y - h * .3, r - .8, h * .66, '#eef6ff', 1); for (const [x, y, r, h] of L) q.ell(x - r * .25, y - h * .5, r * .4, h * .24, '#ffffff', 1); }, '#3a4a80');
+  OS.boca = o => {
+    const p = new Pix(64, 62), cx = 31, cy = 28, n = o.lk ? '#0a0e20' : '#0e142e';
+    prisma(p, 9, 56, 5, 36, -5, '#6fb0e4'); prisma(p, 54, 56, 5, 39, 5, '#6fb0e4'); prisma(p, 4, 57, 3, 20, -3, '#8ed2f0'); prisma(p, 59, 57, 3, 22, 3, '#8ed2f0');
+    part(p, 0, 0, 64, 62, q => { // dovelas de hielo con canto
+      for (let y = 5; y < 59; y++) for (let x = 8; x < 55; x++) { const X1 = x - cx, Y = Math.min(0, y - cy), d = Math.hypot(X1, Y * .98); if (d > 22) continue; const k = y < cy ? Math.floor((Math.atan2(Y, X1) + Math.PI) / Math.PI * 7) : (X1 < 0 ? 10 : 20) + Math.floor((y - cy) / 8), f = y < cy ? ((Math.atan2(Y, X1) + Math.PI) / Math.PI * 7) % 1 : ((y - cy) % 8) / 8; let c = sh(ICEC.a, (hash(k, 3, 7) - .5) * .3); if (d > 19.6) c = X1 > 8 ? C(ICEC.b) : C(ICEC.hi); else if (f < .13) c = C(ICEC.c); else if (f < .28) c = sh(c, .4); else if (X1 > 9) c = sh(c, -.2); if (d < 14.6) c = sh(ICEC.c, X1 < 0 ? -.1 : .2); q.set(x, y, c); } }, ICEINK);
+    for (let y = 14; y < 60; y++) for (let x = 17; x < 46; x++) { const Y = Math.min(0, y - cy), d = Math.hypot(x - cx, Y); if (d > 13) continue; const f = y - 41; p.set(x, y, d > 12 ? ICEINK : f >= 0 && Math.abs(x - cx) < 8 + f * .26 ? f % 6 === 0 ? sh('#7ab4e4', -.62 + f * .028) : sh('#3f6aa8', -.66 + f * .03) : n); }
+    for (const [x, h] of [[20, 7], [24, 11], [28, 6], [32, 9], [36, 13], [41, 8]]) { const t = Math.round(cy - Math.sqrt(Math.max(0, 169 - (x - cx) ** 2))) ; p.poly([[x - 2, t], [x + 2, t], [x, t + h]], ICEC.l); p.line(x - 1, t, x - 1, t + h * .5, ICEC.hi); p.set(x + 1, t + 2, ICEC.b); }
+    nieveP(p, [[22, 9, 8, 3.4], [31, 6, 10, 3.8], [40, 9, 8, 3.2]]); nieveP(p, [[7, 57, 6.5, 3.6], [14, 58, 5, 2.8], [49, 58, 5, 2.8], [57, 57, 6, 3.6]]); return p;
+  };
+  OS.puertah = () => {
+    const p = new Pix(38, 52), cx = 18, cy = 21;
+    part(p, 0, 0, 38, 52, q => { for (let y = 3; y < 48; y++) for (let x = 2; x < 36; x++) { const X1 = x - cx, Y = Math.min(0, y - cy), d = Math.hypot(X1, Y); if (d > 15.5) continue; const m = X1 < 0 ? -X1 : X1 - 1, borde = d > 13.2 || y > 45; let c = borde ? X1 < -4 ? ICEC.hi : X1 > 6 ? ICEC.b : ICEC.l : m < 1 ? ICEC.d : m < 2 ? ICEC.hi : null; if (!c) { const f = (X1 < 0 ? x : x + 5) + y * .5, z = ((f % 17) + 17) % 17; c = sh(ICEC.a, z < 4 ? .46 : z < 6 ? .22 : y > 36 ? -.24 : X1 > 0 ? -.12 : 0); if (y === 33 || y === 44) c = C(ICEC.c); if (y === 34) c = C(ICEC.hi); } q.set(x, y, c); } q.poly([[2, 47], [34, 47], [36, 50], [0, 50]], ICEC.l); q.rect(1, 50, 35, 1, ICEC.c); }, ICEINK);
+    for (const [x, y] of [[10, 26], [18, 14], [26, 26]]) { p.ell(x, y, 4.8, 4.8, ICEINK, 1); p.ell(x, y, 4, 4, '#c8903a', 1); p.ell(x - .4, y - .5, 3.2, 3.2, '#ffd870', 1); p.ell(x, y, 2.4, 2.4, '#ff9a3a', 1); p.rect(x - 1, y - 1, 2, 2, '#fff6c0'); }
+    for (const x of [11, 25]) for (const [a, b] of [[0, -3], [0, 3], [-3, 0], [3, 0], [-2, -2], [2, 2], [-2, 2], [2, -2]]) p.line(x, 39, x + a, 39 + b, '#e8fbff');
+    for (const x of [15, 20]) { p.rect(x, 34, 2, 5, ICEINK); p.set(x, 35, '#ffe08a'); }
+    return p;
+  };
+  OS.carambano = o => {
+    const p = new Pix(38, 52), v = (o.v || 0) % 3, S = [[[30, 3, 15, 4], [7, 4, 25, -4], [26, 4, 28, 3], [17, 6, 42, 1], [12, 3, 12, -2]], [[32, 3, 19, 4], [12, 5, 31, -3], [24, 6, 39, 2], [5, 3, 14, -4], [18, 3, 13, 0]], [[6, 4, 20, -4], [27, 6, 35, 3], [16, 5, 29, -1], [34, 3, 14, 3], [22, 3, 11, 1]]][v];
+    S.forEach(([x, w, h, t], i) => prisma(p, x, 47, w, h, t, ['#5f92d6', '#6fa8e4', '#7cc0ee', '#98dcf6', '#c4f0fc'][(i + v) % 5]));
+    nieveP(p, [[[6, 47, 5.6, 3.4], [16, 48, 6.6, 3], [27, 47.4, 6, 3.4], [33, 48, 4, 2.6]], [[5, 48, 4.4, 2.6], [13, 47, 6.4, 3.6], [24, 48, 6, 2.8], [32, 47.4, 4.8, 3.2]], [[7, 47.6, 5.8, 3], [18, 48, 5.6, 2.8], [28, 47, 7, 3.6]]][v]);
+    const [bx, , bh, bt] = S.reduce((a, b) => b[2] > a[2] ? b : a), X1 = bx + bt - 2, Y = 47 - bh + 9; for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) p.set(X1 + a, Y + b, '#ffffff'); return p;
+  };
+
   /* ---- fuera los carteles de madera: ni en mapas nuevos ni en partidas guardadas ---- */
   let obra = 0; const addP = GMap.prototype.add; GMap.prototype.add = function (o) { return o.t === 'carte' && !obra ? o : addP.call(this, o); };
-  // sin cartel, el secreto «Aquí no hay nada» lo guarda una rana, y los cristales cantores dan la pista al desafinar
-  const limpia = m => { if (!m) return; for (const o of m.objs.filter(q => q.t === 'carte')) m.del(o); if (!m.objs.some(q => q.nada) && m.free(240, 81)) m.add({ t: 'frog', x: 240, y: 81, fix: 1, nada: 1 }); };
-  const ranaP = XACT.frog; XACT.frog = function (o) { if (!o.nada) return ranaP(o); const n = stat('nada'); say('Rana', [n < 3 ? 'Croac. (Aquí no hay nada.)' : n === 3 ? 'Croac. (Bueno, vale. Algo hay. Pero no se lo digas a nadie.)' : 'Croac. (Ya no queda nada. Esta vez de verdad.)'], () => { if (n >= 3 && secret('nada')) giveL('onyx:1,gold:404'); }); };
+  // sin cartel, el secreto «Aquí no hay nada» está en la partitura del quiosco, y los cristales cantores dan la pista al desafinar
+  const limpia = m => { if (!m) return; for (const o of m.objs.filter(q => q.t === 'carte')) m.del(o); for (const o of m.objs.filter(q => q.nada)) m.del(o); }; // la rana de los huertos ya no está
+  const kioP = XACT.kiosco; XACT.kiosco = function (o) { kioP(o); if (P().egg && P().egg.nada) return; const n = stat('nada'); say('Partitura', [n < 3 ? '«Vals para una niebla». La última página está en blanco. Aquí no hay nada.' : 'Miras la última página otra vez. Bueno, vale: algo hay, pegado por detrás. No se lo digas a nadie.'], () => { if (n >= 3 && secret('nada')) giveL('onyx:1,gold:404'); }); };
   const cantaP = XACT.cantor; XACT.cantor = function (o) { const s = G.map.song || 0; cantaP(o); if (!G.map.song && !(s === 3 && o.q === 3)) msg('Primero canta el cielo, luego la hierba y la flor. El sol, siempre el último.'); };
   // lo que ocupa cada pieza en el suelo [ancho, fondo]: se puede pasar por detrás de lo que es alto, y entonces se transparenta
-  const PIE = { grua: [66, 28], bolardo: [18, 10], carrito: [54, 22], pinom: [24, 14], catal: [18, 10], ancla: [50, 24], nasas: [50, 24], clamp: [20, 11], macizo: [48, 20], estatua: [44, 26], parasol: [46, 16], seat: [36, 16], relojc: [22, 12], buzonc: [16, 10], bush: [20, 12], sofal: [28, 32], armch: [30, 25], sofab: [50, 18], sofag: [52, 16], mredo: [46, 28], flamp: [14, 8], pshelf: [34, 12], waterwheel: [50, 12], hidra: [18, 9] };
-  const PIES = { fuenteg: [[5, 6, 91, 44]], tronco: [[-12, -34, 92, 24]] }; // los que necesitan medidas propias, desde la esquina de su casilla
+  const PIE = { grua: [66, 28], bolardo: [18, 10], carrito: [54, 22], pinom: [24, 14], catal: [18, 10], ancla: [50, 24], nasas: [50, 24], clamp: [20, 11], macizo: [48, 20], estatua: [44, 26], parasol: [46, 16], seat: [36, 16], relojc: [22, 12], buzonc: [16, 10], bush: [20, 12], sofal: [28, 32], armch: [30, 25], sofab: [50, 18], sofag: [52, 16], mredo: [46, 28], flamp: [14, 8], pshelf: [34, 12], waterwheel: [50, 12], hidra: [18, 9], beehive: [24, 13], taseta: [16, 9], jard: [36, 14], telescope: [24, 12] };
+  const PIES = { fuenteg: [[5, 6, 91, 44]], tronco: [[-12, -34, 92, 24]], carambano: [[-8, 0, 24, 16]], boca: [[-17, 14, 33, 30]], puertah: [[-6, -1, 22, 15]] }; // los que necesitan medidas propias, desde la esquina de su casilla
   const cuerpoP = cuerpo; cuerpo = function (o) { if (PIES[o.t]) return PIES[o.t]; if (o.b === 'cteat') return [[0, -30, 144, 64]]; const q = PIE[o.t]; if (!q) return cuerpoP(o); const [w, h] = footOf(o), c = w * 8 + arrima(o); return [[c - q[0] / 2, h * 16 - q[1], c + q[0] / 2, h * 16]]; };
   const cuerposP = cuerpos; cuerpos = function (m) { if (!m.pen || !m.pen.size) return; const g = G.map; G.map = m; try { cuerposP(m); } finally { G.map = g; } }; // los muebles arrimados miran a sus vecinos del mismo mapa
   for (const t of ['carrito', 'ancla', 'parasol', 'pinom']) TALL.add(t);
@@ -438,7 +533,7 @@
   const genP = genValle; genValle = function (s) { let m; obra = 1; try { m = genP(s); } finally { obra = 0; } hueco(m); seta(m); limpia(m); return m; };
   const loadP = load; load = function () { const r = loadP.apply(this, arguments); if (r && G.maps) { hueco(G.maps.valle); seta(G.maps.valle); limpia(G.maps.valle); } return r; };
 
-  for (const t of ['clamp', 'grua']) wOn(t, () => ({ on: portLit() }));
+  for (const t of ['clamp', 'grua', 'kiosco']) wOn(t, () => ({ on: portLit() }));
   wOn('relojc', () => ({ on: portLit(), hh: Math.floor(G.min / 30) / 2 % 24 })); wOn('tronco', () => ({ sea: G.sea, lit: G.night > .45 }));
-  for (const t of ['macizo', 'pinom']) wOn(t, () => ({ sea: G.sea }));
+  for (const t of ['macizo', 'pinom', 'jard']) wOn(t, () => ({ sea: G.sea }));
 }

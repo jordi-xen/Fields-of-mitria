@@ -205,3 +205,14 @@ for (const t of ['sofag', 'sofab', 'sofal', 'silla', 'cojin']) XACT[t] = () => m
 const NUEVO_M = [['camag', 'Cama con guirnalda', 780], ['silla', 'Silla de respaldo', 95], ['comod', 'Cómoda', 340], ['mesac', 'Mesa baja', 210], ['cojin', 'Cojín redondo', 65], ['arcon', 'Baúl de mantas', 260], ['pilal', 'Pila de libros', 60], ['encim', 'Encimera', 380], ['fogon', 'Fogón', 720], ['estuf', 'Estufa de tubo', 640], ['nevera', 'Nevera', 560], ['biomb', 'Biombo', 240]];
 const NUEVO_C = [['pianc', 'Piano de cola', 9500], ['sofag', 'Sofá de tres plazas', 1700], ['sofal', 'Sofá de lado', 1300], ['sofab', 'Sofá de espaldas', 1500], ['mredo', 'Mesa redonda tallada', 1400], ['comed', 'Gran mesa vestida', 1900], ['libr', 'Librería de arcos', 1200], ['escrit', 'Escritorio de despacho', 2100], ['tocad', 'Tocador', 1350], ['chimen', 'Chimenea de piedra', 4200], ['banera', 'Bañera con patas', 3800], ['lavab', 'Lavabo con espejo', 1600], ['wcc', 'Inodoro de porcelana', 900], ['candel', 'Candelabro', 750], ['bola', 'Bola de cristal', 980]];
 for (const [L, D, d] of [[NUEVO_M, DECO_M, 'De la tienda de Pía, en Mitria.'], [NUEVO_C, DECO_C, 'De la Maison Octavio, en Puerto Áurea.']]) for (const [id, n, pr] of L) { mkIt(id, n, pr, d); D.push([id, pr]); }
+
+/* ---- casas en venta: vacías, solo con paredes, suelos, ventanas y escalera; los muebles los pone quien la compra ---- */
+const VENT = { vc_atico: [2, 4, 10], vc_atico_2: [1.5, 4, 10], vc_hiedra: [2, 5, 12.5], vc_hiedra_2: [2, 5, 11.5], vc_canal: [1.5, 4.5, 11, 14], vc_canal_2: [2.5, 10.5, 13.5], vc_torre: [2, 4.8, 11, 14], vc_torre_2: [2, 5, 12.5], vc_mirador: [2, 6, 13.5, 17.5], vc_mirador_2: [2, 5, 10.2, 15] };
+const VACIAS = {}; for (const id in VENT) VACIAS[id] = { con: [EST[id].L, EST[id].ch], sin: [[...EST[id].L.filter(q => q[0] === 'tabiq'), ...VENT[id].map(x => Pa('ventl', x))], undefined] };
+function amuebla(k) { for (const id in VACIAS) { const e = EST[id]; [e.L, e.ch] = VACIAS[id][k ? 'con' : 'sin']; LAY[id] = e.L; } } amuebla(0);
+// una casa comprada hace mucho, cuando venían amuebladas, conserva sus muebles; las que siguen en venta quedan vacías
+const loadVacia = load; load = function () {
+  let r; amuebla(1); try { r = loadVacia.apply(this, arguments); } finally { amuebla(0); }
+  if (G.maps) sinCartel(); if (G.maps) for (const q of CASAS) if (!miCasa(q)) for (const id of ['vc_' + q.id, 'vc_' + q.id + '_2']) { const m = G.maps[id]; if (m) G.maps[id] = haz(id, m.warps.find(w => w.to === 'valle')); }
+  return r;
+};
