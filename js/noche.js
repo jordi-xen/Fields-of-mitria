@@ -2,7 +2,7 @@
 /* ===== De noche: las tiendas cierran, sus dueños se van a casa y las farolas alumbran de verdad. También la noria y la boca de riego ===== */
 
 /* ---- horario: de 8:00 a 20:00 ---- */
-const ABRE = 8, CIERRA = 20, NEGOCIO = { shop: 'La tienda de Brisa', smith: 'La herrería', museum: 'El museo', gmuseum: 'El Gran Museo', cbib: 'La biblioteca', ccafe: 'La Gaviota', cbaz: 'El bazar', clon: 'La lonja', cluxe: 'Maison Octavio', cinmo: 'La inmobiliaria', cobra: 'Ladrillo & Hijas', cayt: 'El ayuntamiento', mayt: 'El ayuntamiento', mdeco: 'El Rincón de Pía' };
+const ABRE = 8, CIERRA = 20, NEGOCIO = { shop: 'La tienda de Brisa', smith: 'La herrería', museum: 'El museo', gmuseum: 'El Gran Museo', cbib: 'La biblioteca', ccafe: 'La Gaviota', cbaz: 'El bazar', clon: 'La lonja', cluxe: 'Maison Octavio', cinmo: 'Correos', cobra: 'Ladrillo & Hijas', cayt: 'El ayuntamiento', mayt: 'El ayuntamiento', mdeco: 'El Rincón de Pía' };
 const deNoche = () => { const h = G.min / 60; return h < ABRE || h >= CIERRA; };
 // una misión en marcha dentro de un local, o contrarreloj con su dueño, mantiene la puerta abierta
 const pasoCon = id => Object.keys(P().qa).some(q => { const s = qStepOf(q); return s && s.T && (s.n === id || s.c && s.c[id]); });

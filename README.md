@@ -66,7 +66,8 @@ La partida se guarda al dormir y desde Ajustes, en el almacenamiento local del n
 | `js/centro.js` | Plaza de Puerto Áurea: estatua central, reloj y terreno del mercadillo |
 | `js/noche.js` | Cierre nocturno de las tiendas, casas de los tenderos, luz de las farolas, noria y boca de riego |
 | `js/parque.js` | Zonas comunes donde antes se vendían parcelas: parque, quiosco, huerta de frutales y merendero del Faro. Devuelve el dinero de parcelas vacías y piezas de obra |
-| `js/huertos.js` | Huertos municipales de alquiler: tierra y vallas, tamaño pequeño o grande, unir los cuatro y cultivos de Fermín en los libres. Se carga el último |
+| `js/huertos.js` | Huertos municipales de alquiler: tierra y vallas, tamaño pequeño o grande, unir los cuatro y cultivos de Fermín en los libres. |
+| `js/correos.js` | Oficina de correos del puerto (el correo se muda allí con la primera casa), casa prestada por Candela y muebles de Maison Octavio. Se carga el último |
 | `js/orden.js` | Distribución ordenada de plaza, puerto, Mitria y huertos, mercadillo de los jueves, puentes con barandilla y limpieza de lo que tapa |
 | `js/muebles.js` | Muebles, paredes y suelos de los interiores |
 | `js/estancias.js` | Reparto de las salas, segundos pisos, escaleras y paso de partidas antiguas |
