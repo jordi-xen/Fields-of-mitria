@@ -70,7 +70,7 @@ function drawChunk(m, cx, cy) {
           if (ed) { const d = ed(x, y), k = (X + Y) % 7; if ((k > 1 && k < 5 && d < .6) || (k === 3 && d < 1.6)) v = c.e1; }
           else if (h1 > .965) { const q = x - 7, w = y - 7; if (Math.abs(q) + Math.abs(w) === 1) v = c.fl; else if (!q && !w) v = C('#ffcf5a'); }
           if (hi) { // borde lateral de meseta
-            const l = m.in(tx - 1, ty) && !m.hi[m.i(tx - 1, ty)], r = m.in(tx + 1, ty) && !m.hi[m.i(tx + 1, ty)], e = Math.min(l ? x : 99, r ? 15 - x : 99); if (e < 1) v = out; else if (e < 5) v = cl[(Y >> 2) % 8]; else if (e < 6 + TEETH[Y & 3]) v = c.e1;
+            const l = m.in(tx - 1, ty) && !m.hi[m.i(tx - 1, ty)], r = m.in(tx + 1, ty) && !m.hi[m.i(tx + 1, ty)], e = Math.min(l ? x : 99, r ? 15 - x : 99); const an = 9 + ((Y >> 2) * 5 & 3); if (e < 1) v = out; else if (e < an) v = Y % 8 === 7 || (e + (Y >> 3) * 5) % 9 === 0 ? ck[2] : cl[((Y >> 3) * 3 + (e >> 2)) % 8]; else if (e === an) v = out; else if (e < an + 2 + TEETH[Y & 3]) v = c.e1; // pared de roca bien visible: por ahí no se pasa
           } break;
         }
         case DIRT: v = dt; if (h1 > .9) for (const [a, b, r] of h2 > .5 ? [[5, 6, 2.6], [11, 10, 1.8]] : [[8, 8, 2.2]]) { const q = Math.hypot(x - a, (y - b) * 1.25); if (q > r - 1 && q < r) v = dt2; else if (q <= r - 1) v = sh(dt, .12); } break;

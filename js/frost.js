@@ -109,10 +109,12 @@ const WILD = [
 const MITS = ['¡Han abierto ayuntamiento! Ya nos podemos quejar por escrito.', 'Me he comprado media parcela. La otra media la mira mi cuñado.', 'En Áurea venden paredes al por mayor. ¡Paredes!', 'Pía dice que un hogar sin farolillos es solo un tejado.', 'Dicen que en la Caverna Helada hay un pueblo entero de pingüinos.', 'Remedios firma con pluma de ganso. El ganso firma también.', 'Sin abrigo no subas a la cumbre. Mi tío subió en camisa. Volvió en manta.', 'Antes aquí solo había árboles. Ahora hay árboles y vecinos.', 'El impuesto del pan no existe. Todavía.'];
 function wild(dt) {
   const m = G.map, p = P(); if (m.id !== 'valle') return; const tx = p.x >> 4, ty = p.y >> 4, inZ = (z, x, y) => x >= z.r[0] && y >= z.r[1] && x <= z.r[2] && y <= z.r[3];
-  m.ents = m.ents.filter(e => !(e.k === 'fau' || e.k === 'gente') || dist(e.x, e.y, p.x, p.y) < 520); if (R() > dt * 4) return; const z = WILD.find(q => inZ(q, tx, ty)); if (!z) return;
-  const spot = f => { for (let k = 0; k < 16; k++) { const x = tx + ri(-20, 20), y = ty + ri(-13, 13); if (inZ(z, x, y) && !m.solid(x, y) && !m.at(x, y) && f(m.gt(x, y)) && dist(x, y, tx, ty) > (G.fade > 0 ? 3 : 9)) return [x, y]; } };
+  m.ents = m.ents.filter(e => !(e.k === 'fau' || e.k === 'gente') || dist(e.x, e.y, p.x, p.y) < Math.max(520, VW * .8)); const z = WILD.find(q => inZ(q, tx, ty)); if (!z) return;
+  const spot = f => { for (let k = 0; k < 16; k++) { const rx = (VW >> 5) + 5, ry = (VH >> 5) + 5, x = tx + ri(-rx, rx), y = ty + ri(-ry, ry); if (inZ(z, x, y) && !m.solid(x, y) && !m.at(x, y) && f(m.gt(x, y)) && (G.fade > .8 ? dist(x, y, tx, ty) > 3 : fueraVista(x, y))) return [x, y]; } };
+  for (let q = G.fade > .8 ? 30 : R() < dt * 4 ? 1 : 0; q--;) {
   if (m.ents.filter(e => e.k === 'fau').length < z.n && G.night < .8) { const s = spot(g => [0, 1, 5, 20, 26].includes(g)); if (s) { const t = pick(z.L); m.ents.push(mkFau(t, ...s, { c: t === 'perro' ? pick(['#c98c54', '#6a5a5a', '#e8c890', '#a8583a']) : '' })); } }
   if (tx > 78 && tx < 147 && ty < 47 && m.ents.filter(e => e.k === 'gente').length < (G.night > .7 ? 2 : 9)) { const s = spot(g => g === 1 || g === 5); if (s) m.ents.push({ k: 'gente', x: s[0] * 16 + 8, y: s[1] * 16 + 12, dir: ri(0, 3), tt: R() * 2, an: R() * 9, who: 'Vecindad de Mitria', say: pick(MITS), look: { hair: pick(CWL.hair), hs: pick(CWL.hs), shirt: pick(CWL.shirt), pants: pick(CWL.pants), skin: ri(0, 3), kid: R() < .22 ? 1 : 0, hat: pick([0, 0, 0, 'straw', 'bow', 'cap']) || undefined } }); }
+  }
 }
 const updateF = update; update = function (dt) { updateF(dt); if (G.mode === 'play' && G.map && !G.ui && !G.dlg && !G.cs) wild(dt); };
 

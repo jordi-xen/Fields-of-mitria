@@ -5,7 +5,7 @@ const LG = { lab: '', ic: '', it: '', pops: [] }, LOGMAX = 240;
 /* Dónde está quien juega, dicho en cristiano */
 function placeN() {
   const m = G.map, p = P(); if (!m) return 'Mitria'; if (m.id !== 'valle') return m.name || { house: 'casa', cave: `la cueva, nivel ${m.lv}`, linde: 'la Linde' }[m.id] || (Object.values(BLD).find(b => b.in === m.id) || {}).name || 'Mitria';
-  const x = p.x >> 4, y = p.y >> 4, r = regAt(x, y); if (r) return r[1]; return x < 66 && y < 46 ? 'la granja' : y > 78 ? 'la playa' : isTown(p.x, p.y) || x > 78 && y < 46 ? 'Mitria' : x < 66 ? 'el bosque' : 'el valle';
+  const x = p.x >> 4, y = p.y >> 4, r = regAt(x, y); if (r) return r[1]; return x < 66 && y < 57 ? 'la granja' : y > 78 ? 'la playa' : isTown(p.x, p.y) || x > 78 && y < 46 ? 'Mitria' : x < 66 ? 'el bosque' : 'el valle';
 }
 /* Ejecuta fn y atribuye a «lab» el oro que se mueva mientras tanto */
 function withLab(lab, fn, ic = '') { const a = LG.lab, b = LG.ic; LG.lab = lab; LG.ic = ic; try { return fn(); } finally { LG.lab = a; LG.ic = b; } }
