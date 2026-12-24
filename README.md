@@ -56,7 +56,7 @@ La partida se guarda al dormir y desde Ajustes, en el almacenamiento local del n
 | `js/mapa.js` | Mapa del libro: se dibuja al andar, con carta propia para la ciudad y cada isla |
 | `js/retoque.js` | Animales, yeti, casa del árbol, cordillera, pozo, guardianes y caminos que rodean las casas |
 | `js/volumen.js` | Perspectiva de los edificios: de frente y desde arriba (`techoV`, `atras` y `vigaV` dibujan los tejados), porches, torre, Faro, molino y cartel de misión que se aparta |
-| `js/piezas.js` | Grúa, noray, carrito, pino, catalejo, ancla, nasas, farola, macizo, estatua, sombrilla, banco, fuente de la plaza, reloj, buzón, arbustos y casa del árbol vistos desde arriba, con su choque. Se carga el último |
+| `js/piezas.js` | Grúa, noray, carrito, pino, catalejo, ancla, nasas, farola, macizo, estatua, sombrilla, banco, fuente de la plaza, reloj, buzón, arbustos, casa del árbol, Teatro Lucerna, veleros, barca de Roque y muebles de salón (sofás, sillón, mesa redonda, lámpara y estante de macetas) vistos desde arriba, con su choque. También retira los carteles de madera (`carte`) de todos los mapas. Se carga el último |
 | `js/orden.js` | Distribución ordenada de plaza, puerto, Mitria y huertos, mercadillo de los jueves, puentes con barandilla y limpieza de lo que tapa |
 | `js/muebles.js` | Muebles, paredes y suelos de los interiores |
 | `js/estancias.js` | Reparto de las salas, segundos pisos, escaleras y paso de partidas antiguas |
