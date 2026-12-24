@@ -9,7 +9,7 @@ const CASAS = [
   { id: 'torre', b: 'vtorr', n: 'Casa del Relojero', p: 48000, w: 13, h: 9, ex: 7, d: ['Torre, telescopio y cuatro relojes.', 'Ninguno marca la misma hora.'] },
   { id: 'mirador', b: 'vmira', n: 'Villa Mirador', p: 85000, w: 19, h: 11, ex: 10, d: ['La mejor casa de la ciudad: gran salón,', 'piano, biblioteca y jardín a la entrada.'] },
 ];
-const casaDe = id => typeof id === 'string' && id.startsWith('vc_') ? CASAS.find(q => 'vc_' + q.id === id) : null;
+const casaDe = id => typeof id === 'string' && id.startsWith('vc_') ? CASAS.find(q => 'vc_' + q.id === id.replace(/_2$/, '')) : null;
 const miCasa = q => !!q && has('casas', q.id), enMiCasa = () => !!G.map && miCasa(casaDe(G.map.id)), deVisita = () => !!G.map && !!casaDe(G.map.id) && !enMiCasa();
 
 /* ---- edificios ---- */
@@ -110,7 +110,7 @@ const CALLES = [
   [[146.6, 62], [146.8, 69], [148.5, 72.6], [155, 73.6], [161, 74.6], [168, 74.4], [176, 75.6], [184, 75.4], [191, 73.4], [200, 75.6]], [[168.5, 71], [168, 77]], [[154.5, 70], [154, 74]], [[180.5, 74], [181, 76]],
   [[203, 75.6], [207, 75.4], [211, 77.5], [217, 79]], [[158, 84], [153, 83.6], [149.6, 83], [149.4, 90], [150, 97]], [[177, 85], [179, 90], [188, 90.4], [196, 90], [200, 87.6]], [[187.5, 90], [187.5, 81], [188.5, 75]], [[203, 87.6], [209, 87.2], [212.6, 88.6]], [[204.6, 87], [204.8, 97]], [[170, 88], [170.5, 98]], [[198, 74], [198, 90]],
 ].flatMap(L => L.slice(1).map((b, i) => [...L[i], ...b].map(v => v * 16)));
-const ALC = [[164.5, 77.5, 17], [173.5, 77.4, 17], [161.5, 86.4, 18], [176.5, 82.6, 18], [213.5, 76.6, 15], [191.5, 73.6, 13]].map(q => q.map((v, i) => i < 2 ? v * 16 : v)); // alcorques redondos
+const ALC = [[161.5, 77.5, 18], [174.5, 77.5, 18]].map(q => q.map((v, i) => i < 2 ? v * 16 : v)); // alcorques redondos
 const enMerc = (X, Y) => { const u = (X - 170.5 * 16) / 150, v = (Y - 93 * 16) / 70; return Math.pow(Math.abs(u), 3) + Math.pow(Math.abs(v), 3); };
 function pave(X, Y, sea) {
   for (const [cx, cy, r] of ALC) { const d = Math.hypot(X - cx, (Y - cy) * 1.25); if (d < r) { if (d > r - 1.2) return '#6a5e74'; if (d > r - 4) return Math.floor(Math.atan2(Y - cy, X - cx) * 5 + 20) & 1 ? '#e4d8dc' : '#cabcc6'; const g = PALS[sea], n = hash(X >> 1, Y >> 1, 91); return n > .95 ? ['#ff9ac0', '#fff4c8', '#c8a0ff'][X % 3] : n > .7 ? g.tuft : n > .4 ? g.e1 : g.g2; } }
