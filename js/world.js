@@ -118,8 +118,8 @@ function genValle(seed) {
   // lago del bosque
   for (let y = 58; y < 80; y++) for (let x = 14; x < 42; x++) if (Math.pow((x - 27) / 8, 2) + Math.pow((y - 71) / 5, 2) + noise(x / 3, y / 3, 9) * .4 < 1.1) m.g[m.i(x, y)] = GR.WATER;
   // caminos
-  m.path(6, 31, 66, 31, 3); m.path(66, 31, 82, 31, 3); m.path(82, 31, 112, 31, 3); m.path(52, 11, 52, 31, 2); m.path(98, 18, 98, 78, 3); m.path(80, 19, 119, 19, 2); m.path(80, 43, 112, 43, 2); m.path(98, 62, 106, 62, 2); m.path(16, 31, 16, 66, 2); m.path(16, 58, 46, 58, 2); m.path(46, 58, 46, 31, 2); m.path(98, 78, 86, 80, 2); m.path(117, 19, 117, 32, 2); m.path(108, 78, 98, 78, 2);
-  m.area(92, 26, 13, 10, GR.COB); for (const y of [30, 31, 32]) for (let x = 66; x < 79; x++) if (m.gt(x, y) === GR.WATER) m.g[m.i(x, y)] = GR.BRIDGE; for (let y = 73; y < 75; y++) for (let x = 64; x < 80; x++) if (m.gt(x, y) === GR.WATER) m.g[m.i(x, y)] = GR.BRIDGE; m.path(46, 58, 60, 74, 2); m.path(60, 74, 98, 74, 2);
+  m.path(6, 31, 66, 31, 3); m.path(66, 31, 82, 31, 3); m.path(82, 31, 112, 31, 3); m.path(52, 11, 52, 31, 2); m.path(98, 18, 98, 78, 3); m.path(80, 19, 119, 19, 2); m.path(80, 43, 112, 43, 2); m.path(98, 62, 106, 62, 2); m.path(16, 31, 16, 66, 2); m.path(16, 58, 46, 58, 2); m.path(46, 58, 46, 31, 2); m.path(98, 80, 86, 80, 2); m.path(117, 19, 117, 32, 2); m.path(108, 78, 98, 78, 2);
+  m.area(92, 26, 13, 10, GR.COB); for (const y of [30, 31, 32]) for (let x = 66; x < 79; x++) if (m.gt(x, y) === GR.WATER) m.g[m.i(x, y)] = GR.BRIDGE; for (let y = 73; y < 75; y++) for (let x = 64; x < 80; x++) if (m.gt(x, y) === GR.WATER) m.g[m.i(x, y)] = GR.BRIDGE; m.path(46, 58, 46, 74, 2); m.path(46, 74, 98, 74, 2);
   // muelle
   m.area(86, 85, 2, 8, GR.BRIDGE);
   // campo inicial y excavación

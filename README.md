@@ -69,11 +69,13 @@ La partida se guarda al dormir y desde Ajustes, en el almacenamiento local del n
 | `js/parque.js` | Zonas comunes donde antes se vendían parcelas: parque, quiosco, huerta de frutales y merendero del Faro. Devuelve el dinero de parcelas vacías y piezas de obra |
 | `js/huertos.js` | Huertos municipales de alquiler: tierra y vallas, tamaño pequeño o grande, unir los cuatro y cultivos de Fermín en los libres. |
 | `js/correos.js` | Oficina de correos del puerto (el correo se muda allí con la primera casa), casa prestada por Candela y muebles de Maison Octavio. |
-| `js/mundo_arte.js` | Dibujos del mundo grande: castillo, pirámide, invernadero, caballo, criaturas y muebles de flores. |
+| `js/mundo_arte.js` | Dibujos del mundo grande: castillos, piezas de mazmorra, peñascos, invernadero, caballo, criaturas y muebles de flores. |
 | `js/mundo.js` | Mapa de 512×320: siete regiones nuevas alrededor del valle, caminos, vegetación, paso de partidas de 256×160 y carta del mundo. |
-| `js/mundo_vida.js` | Equipo, frío por alturas y ventiscas, criaturas y jefes, caballo (H), faroles guía, invernadero, globos, castillo y pirámide. |
+| `js/mundo_vida.js` | Equipo, frío por alturas y ventiscas, criaturas y jefes, caballo (H), faroles guía, invernadero, globos, castillo y sala de los signos. |
+| `js/mazmorra.js` | Castillo Olvidado de la Marca Sombría: planos, rejas, palanca, pinchos, criaturas, cripta del Rey Hueco y muros de ladrillo. |
 | `js/suelos.js` | Lava que se funde con la ceniza, escalones de piedra con pretil y puentes de piedra sobre lava. |
 | `js/ajustes.js` | Puentes en ángulo recto, arco, monolito, fuente, banco, cajón e invernadero con la cámara alta, y recogida automática de lo que cae. |
+| `js/relieve.js` | Tapa y grosor de muebles altos, lápidas, columnas, trono y cuadra. |
 | `js/repaso.js` | Decoración solo dentro de casa, encargos de la reina en el libro de misiones y puesta al día del terreno en partidas guardadas. Se carga el último. |
 | `js/orden.js` | Distribución ordenada de plaza, puerto, Mitria y huertos, mercadillo de los jueves, puentes con barandilla y limpieza de lo que tapa |
 | `js/muebles.js` | Muebles, paredes y suelos de los interiores |

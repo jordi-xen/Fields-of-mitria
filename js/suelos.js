@@ -2,6 +2,7 @@
 /* ===== Suelos: la lava se funde con la ceniza y los escalones son de piedra con pretil ===== */
 ZCL[2] = ['#c0cce2', '#aebcd6', '#93a4c6', '#7f90b4', '#a2b2ce', '#b4c2da', '#8a9bbe', '#7485aa'].map(C);
 ZCL[5] = ['#66565f', '#5a4c55', '#4a3d47', '#3e323c', '#54464f', '#5f505a', '#453943', '#382d36'].map(C);
+ZCL[8] = ['#837d98', '#756f8a', '#625c78', '#524c66', '#6b6580', '#7b7590', '#5a5470', '#4a455e'].map(C);
 ZCL[6] = ['#8a8a68', '#7c7c5e', '#686c50', '#565a44', '#74765a', '#828462', '#5e624a', '#4c503e'].map(C);
 
 /* piedra para los puentes que cruzan lava: se cambia la madera mientras se pinta */

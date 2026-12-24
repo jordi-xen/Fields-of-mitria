@@ -199,7 +199,7 @@ function harvest(o) { const c = CROPS[o.c]; if (!o.ripe) return false; const n =
 /* ---- interacción ---- */
 function near(e, d = 26) { return dist(e.x, e.y, P().x, P().y) < d; }
 function interact(soft) {
-  const p = P(), m = G.map, [tx, ty] = tileT(), mx = mouse.x + G.cam.x, my = mouse.y + G.cam.y, hov = e => G.kb || dist(e.x, e.y - 10, mx, my) < 18; if (qoUse()) return; const el = eliaAt(); if (el && el.map === m.id && near(el, 34)) return csRun([pick(ELIA_SAY)]);
+  const p = P(), m = G.map, [tx, ty] = tileT(), mx = mouse.x + G.cam.x, my = mouse.y + G.cam.y, hov = e => G.kb || dist(e.x, e.y - 10, mx, my) < 18; if (qoUse()) return; const el = eliaAt(); const esp = G.npcs.some(q => q.map === m.id && near(q, 34) && hov(q) && qMark(q.id) === '!'); if (el && el.map === m.id && near(el, 34) && !esp) return csRun([pick(ELIA_SAY)]);
   const n = G.npcs.filter(q => q.map === m.id && near(q, 34) && hov(q)).sort((a, b) => dist(a.x, a.y, p.x, p.y) - dist(b.x, b.y, p.x, p.y))[0]; if (n) return talk(n);
   if (m.id === 'valle') { const a = G.animals.find(q => near(q, 28) && hov(q)); if (a) return petAn(a); if (near(G.cat, 24) && hov(G.cat)) { sfx('talk'); G.cat.love = 2; G.fx.push({ k: 't', s: '♥', x: G.cat.x, y: G.cat.y - 16, c: '#ff5a8a', l: 1.2 }); stat('cat'); return; } }
   let o = m.at(tx, ty); if (!o && G.kb) { const d = DV[p.dir]; o = m.at(tx + d[0], ty + d[1]); if (o && !['counter', 'board', 'well', 'guardian'].includes(o.t)) o = null; } if (!o && !G.kb) { const ax = Math.floor(mx / 16), ay = Math.floor(my / 16); for (const k of [0, 1, 2]) { const q = m.at(ax, ay + k); if (q && !['tree', 'bld', 'crop'].includes(q.t) && dist(ax, ay + k, p.x / 16, p.y / 16) < 3.4) { o = q; break; } } }
