@@ -20,6 +20,7 @@ Llegas al valle sin nada, siguiendo una carta de tu abuela Elia, la última faro
 | WASD / flechas · Shift | Moverse · correr |
 | Clic izquierdo / Espacio | Usar lo que llevas en la mano |
 | Clic derecho / E | Hablar, abrir, beber, cosechar, acariciar |
+| Q | Comer o beber lo que llevas en la mano (también con otro clic en su casilla de la barra) |
 | 1-0 / rueda · Tab | Elegir ranura · cambiar de fila A/B/C |
 | F | Farol |
 | C · M · G · J · L · N · I / Esc | Fabricar · mapa · magia · misiones · vecinos · bloc de notas · mochila |
@@ -58,5 +59,6 @@ La partida se guarda al dormir y desde Ajustes, en el almacenamiento local del n
 | `js/orden.js` | Distribución ordenada de plaza, puerto, Mitria y huertos, mercadillo de los jueves, puentes con barandilla y limpieza de lo que tapa |
 | `js/muebles.js` | Muebles, paredes y suelos de los interiores |
 | `js/estancias.js` | Reparto de las salas, segundos pisos, escaleras y paso de partidas antiguas |
+| `js/arreglos.js` | Choques según el contorno de cada dibujo, escaleras, comer con Q, recoger al pasar y caminos despejados |
 
 Para añadir contenido suele bastar una línea en `js/data.js`: objetos en `RAW`, cultivos en `CROPS`, recetas en `RECIPES` y `COOK`. Las misiones se añaden en `js/story.js`.

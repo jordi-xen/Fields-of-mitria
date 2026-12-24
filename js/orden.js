@@ -89,7 +89,7 @@ function despeja(m, solo) {
 const dailyO = dailySpawn; dailySpawn = function (b) { const v = G.maps.valle, S = new Set(v.objs); dailyO(b); despeja(v, v.objs.filter(o => !S.has(o))); };
 
 /* ---- distribución nueva; una sola vez por partida ---- */
-const ORDV = 1, jueves = () => (G.day - 1) % 7 === 3;
+const ORDV = 3, jueves = () => (G.day - 1) % 7 === 3;
 function ordenar(m) {
   if (!m || m.w < AW) return; barandas(m); if (m.objs.some(o => o.or === ORDV)) return;
   const borra = f => m.objs.filter(o => !o.pl && f(o)).forEach(o => m.del(o)), no = new Set(['170,96', '171,96', '194,90', '194,91']);
@@ -105,26 +105,29 @@ function ordenar(m) {
     A('fuenteg', 165, 81); arb(A, 161, 77, 'sakura'); arb(A, 174, 77, 'sakura'); A('relojc', 161, 83); A('estatua', 174, 83); A('seat', 164, 79); A('seat', 170, 79); A('seat', 165, 85); A('seat', 169, 85); A('macizo', 161, 85, { v: 1 }); A('macizo', 172, 85, { v: 1 });
     for (const [x, y, n] of [[164, 84, 0], [171, 84, 1], [163, 81, 2], [172, 81, 0]]) A('paloma', x, y, { n });
     // plaza del mercadillo
-    A('carte', 161, 89, { s: 'MERCADILLO DE ÁUREA. Todos los JUEVES: fruta, pan, queso, pescado, verdura y un puesto sorpresa. El resto de la semana, palomas.' });
-    // calles: farolas a la entrada de cada una, jardineras a los lados de las puertas grandes
-    for (const [x, y] of [[158, 76], [177, 76], [158, 88], [180, 89], [188, 75], [204, 74], [204, 89], [212, 80]]) A('clamp', x, y);
-    for (const [x, y, v] of [[149, 71, 0], [157, 71, 0], [178, 75, 1], [184, 75, 1], [205, 74, 2], [209, 74, 2]]) A('jard', x, y, { v }); A('seat', 161, 73); A('seat', 173, 73);
-    for (const [x, y, c] of [[151, 83, '#e8604a'], [155, 83, '#e8604a'], [206, 87, '#e0a02e'], [211, 87, '#e0a02e']]) A('parasol', x, y, { c });
-    for (const [x, y, k] of [[143, 67, 'oak'], [159, 69, 'oak'], [175, 70, 'teal'], [204, 67, 'oak'], [213, 70, 'oak'], [143, 89, 'sakura'], [197, 94, 'teal'], [212, 94, 'oak']]) arb(A, x, y, k);
-    A('hidra', 187, 77); A('hidra', 159, 73); A('colada', 145, 79, { w: 5, over: 1, v: 4 }); }
+    A('carte', 161, 95, { s: 'MERCADILLO DE ÁUREA. Todos los JUEVES: fruta, pan, queso, pescado, verdura y un puesto sorpresa. El resto de la semana, palomas.' });
+    // farolas: dos en la entrada de la plaza y las demás en los huecos entre fachadas, fuera de la calzada
+    for (const [x, y] of [[164, 76], [171, 76], [159, 72], [176, 72], [198, 72], [148, 83], [188, 83], [198, 83], [212, 83]]) A('clamp', x, y);
+    // cada cartel de venta, pegado a su casa y a la altura de la fachada
+    for (const [id, x, y] of [['atico', 141, 82], ['hiedra', 141, 95], ['canal', 188, 71], ['torre', 150, 95], ['mirador', 213, 71]]) { const o = m.objs.find(q => q.t === 'vende' && q.cid === id); if (!o || o.x === x && o.y === y) continue; m.del(o); m.objs.filter(q => q.x === x && q.y === y && !q.over && !q.pl).forEach(q => m.del(q)); m.add({ ...o, x, y }); }
+    for (const o of m.objs.filter(q => q.t === 'buzonc' && q.cz === CITV && q.y === 84)) { m.del(o); if (m.free(o.x, 83)) m.add({ ...o, y: 83 }); }
+    for (const [x, y, v] of [[150, 72, 0], [155, 72, 0], [163, 72, 1], [171, 72, 1], [183, 72, 2]]) A('jard', x, y, { v }); arb(A, 143, 67, 'oak');
+    A('hidra', 186, 83); }
 
-  for (const [x0, y0, x1, y1] of [[153, 93, 155, 94], [197, 80, 198, 84]]) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (!m.gt(x, y)) m.g[m.i(x, y)] = GR.COB; // parterres vacíos
 
+  borra(o => o.t === 'buzonc' && o.x === 158 && o.y === 97);
   // puerto: cada cosa en su sitio y paseo libre por delante
   borra(o => o.pv === PORTV && o.y < 106 && !['arco', 'caseta', 'bolardo'].includes(o.t) && o.x > 141 && o.x < 216);
-  { const A = pon({ pv: PORTV }); for (const x of [145, 160, 171, 184, 198, 212]) A('clamp', x, 98); A('guirn', 160, 98, { w: 12, over: 1 }); A('guirn', 171, 98, { w: 14, over: 1 });
-    A('redes', 143, 101); A('nasas', 147, 101); // pescadores
-    A('grua', 151, 99); A('cajas', 157, 101, { v: 5 }); // carga
-    A('pinom', 162, 101); A('pinom', 167, 101); A('catal', 160, 104); // tienda de rarezas
-    A('carrito', 175, 99); A('ancla', 180, 100); // centro
-    A('cajas', 189, 99, { v: 3 }); A('cajas', 192, 99, { v: 0 }); A('cajas', 195, 99, { v: 1 }); A('barrel', 194, 101, { v: 0 }); A('barrel', 195, 101, { v: 3 }); // almacén
-    A('varado', 205, 101); A('cajas', 210, 99, { v: 5 }); A('nasas', 211, 102); A('cuerda', 183, 104); A('cuerda', 146, 103); // astillero
-    for (const [x, y] of [[150, 103], [176, 104], [197, 103], [208, 104]]) A('gaviota', x, y); }
+  { const A = pon({ pv: PORTV }), k = m.objs.find(o => o.t === 'caseta'); if (k && k.y !== 101) { m.del(k); m.objs.filter(o => o.x + footOf(o)[0] > k.x && o.x < k.x + 4 && o.y > 99 && o.y < 104 && !o.over).forEach(o => { m.del(o); if (o.pl) for (let r = 1; r < 14; r++) if (m.free(k.x - r, 104, ...footOf(o))) { m.add({ ...o, x: k.x - r, y: 104 }); break; } }); m.add({ ...k, y: 101 }); } // la tienda se separa del mercadillo
+    // todo en línea junto a las fachadas (y = 98-99) o al borde del agua: el paseo del medio queda libre
+    for (const x of [160, 170, 189, 212]) A('clamp', x, 98);
+    A('redes', 142, 99); A('nasas', 146, 99); A('cuerda', 146, 104); // pescadores
+    A('ancla', 150, 99); A('carrito', 155, 99); // paseo
+    A('pinom', 162, 102); A('pinom', 167, 102); A('catal', 160, 104); // tienda de rarezas
+    A('grua', 178, 103); A('cajas', 174, 104, { v: 5 }); // carga, al borde del muelle
+    A('cajas', 186, 99, { v: 3 }); A('cajas', 191, 99, { v: 0 }); A('cajas', 196, 99, { v: 1 }); // almacén
+    A('varado', 206, 104); A('nasas', 204, 99); A('cajas', 210, 99, { v: 5 }); A('cuerda', 183, 104); // astillero
+    for (const [x, y] of [[150, 103], [197, 103], [203, 104]]) A('gaviota', x, y); }
 
   // plaza nueva de Mitria
   borra(o => o.mt === MTV && (o.x > 122 && o.x < 146 && o.y > 21 && o.y < 31 && !['fountain', 'bld'].includes(o.t) || o.t === 'tree' && o.y === 16));
@@ -145,10 +148,10 @@ function ordenar(m) {
 
 function mercadillo(m) {
   if (!m || m.w < AW) return; m.objs.filter(o => o.t === 'mstall' || o.mk).forEach(o => m.del(o)); m.ents = m.ents.filter(e => e.k !== 'vend'); const A = (t, x, y, o = {}) => m.free(x, y, ...footOf({ t, ...o })) && m.add({ t, x, y, fix: 1, mk: 1, cz: CITV, ...o });
-  if (!jueves()) { A('macizo', 170, 92, { v: 0 }); A('seat', 167, 92); A('seat', 174, 92); return; }
+  if (!jueves()) { A('macizo', 170, 92, { v: 0 }); A('seat', 167, 92); A('seat', 174, 92); A('parasol', 163, 92, { c: '#e8604a' }); A('parasol', 177, 92, { c: '#e8604a' }); return; }
   const sem = Math.floor((G.day - 1) / 7) + G.sea * 4, id = k => MK.findIndex(q => q.id === k), sor = ['m_flor', 'm_joya', 'm_raro'][sem % 3];
-  [['m_fruta', 162, 90], ['m_pan', 167, 90], ['m_queso', 172, 90], ['m_verd', 177, 90], ['m_pez', 169, 95], [sor, 174, 95]].forEach(([k, x, y]) => A('mstall', x, y, { v: id(k) }));
-  A('globero', 177, 84); m.add({ t: 'guirn', x: 162, y: 88, w: 18, over: 1, fix: 1, mk: 1, cz: CITV }); tenderos(m);
+  [['m_fruta', 162, 90], ['m_pan', 167, 90], ['m_queso', 172, 90], ['m_verd', 177, 90], ['m_pez', 167, 95], [sor, 172, 95]].forEach(([k, x, y]) => A('mstall', x, y, { v: id(k) }));
+  A('globero', 177, 84); tenderos(m);
 }
 const nextO = nextDay; nextDay = function (f) { nextO(f); mercadillo(G.maps.valle); const d = (G.day - 1) % 7; if (d === 3) msg('Hoy es jueves: hay mercadillo en Puerto Áurea'); else if (d === 2) msg('Mañana, jueves, hay mercadillo en Puerto Áurea'); };
 
