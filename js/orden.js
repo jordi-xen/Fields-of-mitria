@@ -149,9 +149,9 @@ function ordenar(m) {
 
 function mercadillo(m) {
   if (!m || m.w < AW) return; m.objs.filter(o => o.t === 'mstall' || o.mk).forEach(o => m.del(o)); m.ents = m.ents.filter(e => e.k !== 'vend'); const A = (t, x, y, o = {}) => m.free(x, y, ...footOf({ t, ...o })) && m.add({ t, x, y, fix: 1, mk: 1, cz: CITV, ...o });
-  if (!jueves()) { A('macizo', 170, 92, { v: 0 }); A('seat', 167, 92); A('seat', 174, 92); A('parasol', 163, 92, { c: '#e8604a' }); A('parasol', 177, 92, { c: '#e8604a' }); return; }
+  if (!jueves()) return; // el resto de la semana el terreno queda vacío
   const sem = Math.floor((G.day - 1) / 7) + G.sea * 4, id = k => MK.findIndex(q => q.id === k), sor = ['m_flor', 'm_joya', 'm_raro'][sem % 3];
-  [['m_fruta', 162, 90], ['m_pan', 167, 90], ['m_queso', 172, 90], ['m_verd', 177, 90], ['m_pez', 167, 95], [sor, 172, 95]].forEach(([k, x, y]) => A('mstall', x, y, { v: id(k) }));
+  [['m_fruta', 162, 90], ['m_pan', 166, 90], ['m_queso', 170, 90], ['m_verd', 178, 90], ['m_pez', 170, 95], [sor, 178, 95]].forEach(([k, x, y]) => A('mstall', x, y, { v: id(k) }));
   A('globero', 177, 84); tenderos(m);
 }
 const nextO = nextDay; nextDay = function (f) { nextO(f); mercadillo(G.maps.valle); const d = (G.day - 1) % 7; if (d === 3) msg('Hoy es jueves: hay mercadillo en Puerto Áurea'); else if (d === 2) msg('Mañana, jueves, hay mercadillo en Puerto Áurea'); };

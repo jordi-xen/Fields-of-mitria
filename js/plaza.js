@@ -104,10 +104,9 @@ const doorOf = ([b, x, y]) => [x + BLD[b].door[0], y + 3];
 const PLZ = { x: 168 * 16, y: 82 * 16, rx: 168, ry: 104 };
 const CALLES = [
   [[146.6, 62], [146.7, 69], [147.6, 73.8]], [[142, 74], [150, 73.7], [168, 73.6], [180, 73.9], [192, 73.8], [198, 75], [204, 74.6], [211, 73.8], [213.4, 75.4], [214.2, 78], [217, 78.4]], [[168.5, 72], [168, 77]],
-  [[142, 85.4], [150, 85.4], [159, 85.8]], [[177.5, 85], [184, 85.4], [193, 85.8], [199, 87.4], [204, 87], [209, 85.6], [213.6, 84.6], [213.8, 78]], [[159.6, 85], [159.8, 91], [159.6, 97]], [[174.5, 95], [174.5, 98]], [[159.4, 86], [159.4, 74]], [[178.6, 74], [178.4, 86]], [[201.4, 87], [201.6, 97]],
+  [[142, 85.4], [150, 85.4], [159, 85.8]], [[177.5, 85], [184, 85.4], [193, 85.8], [199, 87.4], [204, 87], [209, 85.6], [213.6, 84.6], [213.8, 78]], [[159.6, 85], [159.8, 91], [159.6, 97]], [[177.6, 85.4], [176.6, 88], [175.2, 90.6], [174.5, 93.4], [174.5, 98]], [[159.4, 86], [159.4, 74]], [[178.6, 74], [178.4, 86]], [[201.4, 87], [201.6, 97]],
 ].flatMap(L => L.slice(1).map((b, i) => [...L[i], ...b].map(v => v * 16)));
 const ALC = [[161.5, 77.5, 18], [174.5, 77.5, 18]].map(q => q.map((v, i) => i < 2 ? v * 16 : v)); // alcorques redondos
-const enMerc = (X, Y) => { const u = (X - 170.5 * 16) / 150, v = (Y - 92 * 16) / 58; return Math.pow(Math.abs(u), 3) + Math.pow(Math.abs(v), 3); };
 function pave(X, Y, sea) {
   for (const [cx, cy, r] of ALC) { const d = Math.hypot(X - cx, (Y - cy) * 1.25); if (d < r) { if (d > r - 1.2) return '#6a5e74'; if (d > r - 4) return Math.floor(Math.atan2(Y - cy, X - cx) * 5 + 20) & 1 ? '#e4d8dc' : '#cabcc6'; const g = PALS[sea], n = hash(X >> 1, Y >> 1, 91); return n > .95 ? ['#ff9ac0', '#fff4c8', '#c8a0ff'][X % 3] : n > .7 ? g.tuft : n > .4 ? g.e1 : g.g2; } }
   const dx = X - PLZ.x, dy = Y - PLZ.y, e = Math.hypot(dx / PLZ.rx, dy / PLZ.ry);
@@ -117,7 +116,6 @@ function pave(X, Y, sea) {
     if (e > .62) { const R0 = Math.floor((r - 99) / 11.6), n = 34 + R0 * 6, q = a / TAU * n + (R0 & 1) * .5, f = q - Math.floor(q), k = hash(Math.floor(q) % n, R0, 92); if ((r - 99) % 11.6 < 1.1 || f < .05) return '#a08890'; const c = k > .86 ? '#dba090' : k > .74 ? '#b8a0b8' : '#e6d6c4'; return sh(c, (k * 7 % 1 - .5) * .12 + ((r - 99) % 11.6 < 2.2 ? .14 : 0)); }
     const s = a / TAU * 8, w = Math.abs(s - Math.round(s)) * 2, big = Math.round(s) % 2 === 0, len = big ? .57 : .42, on = w < (1 - e / len) * .95 && e < len; if (on) { const lf = s - Math.round(s) > 0; return w < .03 ? '#8a5a4a' : big ? lf ? '#d8705a' : '#f09a78' : lf ? '#d8a040' : '#f4cc70'; } return Math.abs(e - .47) < .012 ? '#4f938e' : hash(X >> 2, Y >> 2, 93) > .8 ? '#ddccc0' : (X + Y) % 9 === 0 ? '#d4c0b8' : '#ecdecd';
   }
-  const m = enMerc(X, Y); if (m < 1 && Y < 97 * 16) { if (m > .93) return '#6a4a4a'; if (m > .84) return (X >> 3) + (Y >> 3) & 1 ? '#f0d0a0' : '#d8a878'; const A = X + Y, D = X - Y + 4096, v = (A >> 3 & 1) ^ (D >> 3 & 1), k = hash(A >> 3, D >> 3, 94); return A % 8 === 0 || D % 8 === 0 ? '#a4685a' : sh(v ? '#d89478' : '#c88068', (k - .5) * .24); }
   if (Y >= 97 * 16) return 0; let d = 1e9; for (const [a, b, c, f] of CALLES) { const ux = c - a, uy = f - b, t = clamp(((X - a) * ux + (Y - b) * uy) / (ux * ux + uy * uy), 0, 1), q = Math.hypot(X - a - ux * t, Y - b - uy * t); if (q < d) d = q; } d += (noise(X / 14, Y / 14, 95) - .5) * 5;
   if (d < 25) { if (d > 23.6) return '#746880'; if (d > 20) return hash((X + Y) >> 3, 1, 96) > .5 ? '#e0d4dc' : '#c8bac8'; const yy = Y + Math.round(Math.sin(X / 9) * 2), r = Math.floor(yy / 6), xx = X + (r & 1) * 5, k = hash(Math.floor(xx / 10), r, 97); return yy % 6 === 0 || xx % 10 === 0 ? '#857890' : sh(k > .85 ? '#c8a8b0' : k > .7 ? '#a8a4c0' : '#b8acbc', (k - .4) * .26 + (yy % 6 === 1 ? .16 : 0)); } return 0;
 }
@@ -190,7 +188,7 @@ wOn('fuenteg', () => ({ on: portLit() })); wOn('kiosco', () => ({ on: portLit() 
 Object.assign(DKEY, { fuenteg: () => '', kiosco: litK, estatua: () => '', macizo: o => seaK() + (o.v || 0), globero: () => '', colada: o => (o.w || 5) + ',' + (o.v || 0), paloma: o => (o.n || 0) % 3, mstall: o => (o.v || 0) + ',' + litK(), relojc: () => Math.floor(G.min / 30) + ',' + litK(), vende: o => o.cid + (has('casas', o.cid) ? 1 : 0) });
 Object.assign(ANIMR, { globero: () => (G.t * 2 | 0) % 4, paloma: () => (G.t * 3 | 0) % 7 < 2 ? 1 : 0 });
 Object.assign(LIGHTS, { fuenteg: [96, '#ffd890'], kiosco: [92, '#ffd8a0'], mstall: [52, '#ffc880'], relojc: [40, '#ffeab0'] });
-const lightZ = lightOf; lightOf = function (o) { return ['fuenteg', 'kiosco', 'mstall', 'relojc'].includes(o.t) && !portLit() ? null : lightZ(o); };
+const lightZ = lightOf; lightOf = function (o) { return ['fuenteg', 'kiosco', 'mstall', 'relojc', 'estatua'].includes(o.t) && !portLit() ? null : lightZ(o); };
 WALKO.add('paloma'); NOSH.add('colada'); for (const t of ['kiosco', 'estatua']) TALL.add(t); for (const t of ['mstall', 'kiosco', 'vende', 'estatua', 'globero']) WAYS.add(t);
 
 /* ---- montar la ciudad ---- */
@@ -203,7 +201,7 @@ function dressCity(m) {
   if (m.objs.some(o => o.cz === CITV)) return;
   const keepT = new Set(['seto', 'bolardo', 'tapa', 'gnomo', 'xchest']), pl = []; for (const o of m.objs.slice()) if ((inC(o) || o.cz) && !o.pv && !(keepT.has(o.t) && !o.pl)) { m.del(o); if (o.pl) pl.push(o); }
   // suelo
-  for (let y = 65; y < 97; y++) for (let x = 143; x < 214; x++) { const i = m.i(x, y), g = m.g[i]; if (![0, 1, 5, 15].includes(g) || m.hi[i]) continue; const e = Math.hypot((x * 16 + 8 - PLZ.x) / PLZ.rx, (y * 16 + 8 - PLZ.y) / PLZ.ry); m.g[i] = e < 1.03 || enMerc(x * 16 + 8, y * 16 + 8) < 1 ? GR.SLAB : GR.COB; }
+  for (let y = 65; y < 97; y++) for (let x = 143; x < 214; x++) { const i = m.i(x, y), g = m.g[i]; if (![0, 1, 5, 15].includes(g) || m.hi[i]) continue; const e = Math.hypot((x * 16 + 8 - PLZ.x) / PLZ.rx, (y * 16 + 8 - PLZ.y) / PLZ.ry); m.g[i] = e < 1.03 ? GR.SLAB : GR.COB; }
   for (const [x, y, w, h] of [[143, 65, 2, 8], [158, 65, 3, 6], [175, 65, 3, 6], [187, 65, 3, 6], [196, 65, 2, 6], [202, 65, 2, 7], [212, 65, 2, 7], [147, 78, 2, 5], [187, 78, 3, 4], [196, 78, 2, 5], [149, 90, 3, 5], [190, 90, 2, 5], [211, 90, 3, 6]]) for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) if ([5, 15].includes(m.gt(x + a, y + b))) m.g[m.i(x + a, y + b)] = 0;
   for (const [b, x, y] of CITS) m.add({ t: 'bld', x, y, b, fix: 1, cz: CITV });
   const no = new Set(['194,90', '194,91', '170,96', '171,96']); for (const q of CITS) { const [x, y] = doorOf(q); for (let i = 0; i < (q[0] === 'cmus' ? 2 : 1); i++) for (const d of [1, 2]) no.add((x + i) + ',' + (y + d)); } for (const n of Object.values(NPCS)) for (const h of n.h) if (h[1] === 'valle') no.add(h[2] + ',' + h[3]);

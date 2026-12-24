@@ -343,7 +343,15 @@
     return p;
   };
   OS.sofal = o => { const p = deLado(54, 2, o.c || '#e8b84c', o.q || '#e8707a'); return o.f ? p.flip() : p; };
-  OS.armch = o => { const p = deLado(39, 1, o.c || '#3f8a7a'); return o.f ? p.flip() : p; };
+  OS.armch = o => { // sillón de una plaza, de lado: respaldo alto, cojín claro que asoma y el brazo de delante más corto
+    const c = o.c || '#3f8a7a', d = sh(c, -.22), k = sh(c, .42), p = new Pix(36, 46), b = 41; patas(p, [3, 24], b - 2);
+    part(p, 8, 12, 22, 12, q => brazo(q, 1, 1, 18, 8, sh(c, -.06)));
+    part(p, 8, 17, 27, 18, q => { q.rect(1, 9, 22, 8, d); for (let y = 1; y < 14; y++) { const e = y < 2 || y > 12 ? 3 : y < 3 || y > 11 ? 1 : 0; q.rect(1, y, 25 - e, 1, y > 9 ? sh(c, .12) : k); } q.rect(3, 2, 18, 1, sh(c, .66)); q.rect(1, 10, 25, 1, sh(c, -.1)); });
+    part(p, 0, 0, 14, b + 1, q => { lomo(q, 1, 1, 12, b - 2, c); q.rect(2, 3, 9, 1, sh(c, .6)); q.rect(1, b - 9, 12, 8, d); for (const y of [11, 19]) { q.set(8, y, sh(c, -.55)); q.set(7, y - 1, sh(c, .5)); } });
+    part(p, 11, 10, 13, 15, q => { q.poly([[2, 2], [8, 1], [11, 11], [4, 13]], '#f4dcae'); q.line(3, 2, 8, 1, '#fff6dc'); q.line(4, 12, 10, 11, '#c89a5c'); q.line(5, 4, 8, 10, '#e0785a'); });
+    part(p, 3, b - 15, 26, 16, q => { brazo(q, 1, 1, 23, 7, c); q.rect(1, 7, 22, 8, d); q.rect(1, 7, 22, 1, sh(c, -.45)); q.rect(3, 9, 14, 4, sh(c, -.12)); q.rect(1, 14, 22, 1, sh(c, -.45)); voluta(q, 20, 6, 4, c); });
+    return o.f ? p.flip() : p;
+  };
 
   // de espaldas: el respaldo delante y, al otro lado, los cojines del asiento
   OS.sofab = o => {
@@ -409,7 +417,7 @@
     balda(17); tiesto(8, 22, '#d8604a', A, 0, 1); tiesto(18, 22, '#f4e8dc', B, '#ff9ab8'); tiesto(27, 22, '#6a8fc4', A, '#ffcf5a'); return p;
   };
   // se arriman o se apartan unos píxeles para no pisar la pared ni al mueble de al lado
-  const arrima = o => { const m = G.map; if (!m || !m.indoor || o.x == null) return 0; const v = (x, y) => (m.at(x, y) || {}).t; if (o.t === 'flamp') return v(o.x - 1, o.y) === 'sofab' ? 5 : 0; if (o.t !== 'sofal' && o.t !== 'armch') return 0; if (o.f) return v(o.x - 1, o.y) === 'mredo' ? 5 : o.x === m.w - 2 ? -6 : 0; return v(o.x + 1, o.y) === 'mredo' ? -5 : o.x === 1 ? 6 : 0; };
+  const arrima = o => { const m = G.map; if (!m || !m.indoor || o.x == null) return 0; const v = (x, y) => (m.at(x, y) || {}).t; if (o.t === 'flamp') return v(o.x - 1, o.y) === 'sofab' ? 5 : 0; if (o.t !== 'sofal' && o.t !== 'armch') return 0; if (o.f) return v(o.x - 1, o.y) === 'mredo' ? (o.t === 'armch' ? 8 : 5) : o.x === m.w - 2 ? -6 : 0; return v(o.x + 1, o.y) === 'mredo' ? (o.t === 'armch' ? -8 : -5) : o.x === 1 ? 6 : 0; };
   const objP = objSprite; objSprite = function (o) { const r = objP(o); if (r && (o.t === 'sofal' || o.t === 'armch' || o.t === 'flamp')) r.dx = arrima(o); return r; };
 
   /* ---- fuera los carteles de madera: ni en mapas nuevos ni en partidas guardadas ---- */
@@ -419,9 +427,10 @@
   const ranaP = XACT.frog; XACT.frog = function (o) { if (!o.nada) return ranaP(o); const n = stat('nada'); say('Rana', [n < 3 ? 'Croac. (Aquí no hay nada.)' : n === 3 ? 'Croac. (Bueno, vale. Algo hay. Pero no se lo digas a nadie.)' : 'Croac. (Ya no queda nada. Esta vez de verdad.)'], () => { if (n >= 3 && secret('nada')) giveL('onyx:1,gold:404'); }); };
   const cantaP = XACT.cantor; XACT.cantor = function (o) { const s = G.map.song || 0; cantaP(o); if (!G.map.song && !(s === 3 && o.q === 3)) msg('Primero canta el cielo, luego la hierba y la flor. El sol, siempre el último.'); };
   // lo que ocupa cada pieza en el suelo [ancho, fondo]: se puede pasar por detrás de lo que es alto, y entonces se transparenta
-  const PIE = { grua: [66, 28], bolardo: [18, 10], carrito: [54, 22], pinom: [24, 14], catal: [18, 10], ancla: [50, 24], nasas: [50, 24], clamp: [20, 11], macizo: [48, 20], estatua: [44, 26], parasol: [46, 16], seat: [36, 16], relojc: [22, 12], buzonc: [16, 10], bush: [20, 12], sofal: [28, 32], armch: [28, 14], sofab: [50, 18], sofag: [52, 16], mredo: [46, 28], flamp: [14, 8], pshelf: [34, 12] };
-  const PIES = { fuenteg: [[5, 6, 91, 44], [30, -28, 66, 6]], tronco: [[-12, -34, 92, 24]] }; // los que necesitan medidas propias, desde la esquina de su casilla
-  const cuerpoP = cuerpo; cuerpo = function (o) { if (PIES[o.t]) return PIES[o.t]; if (o.b === 'cteat') return [[0, -30, 144, 64]]; const q = PIE[o.t]; if (!q) return cuerpoP(o); const [w, h] = footOf(o); return [[w * 8 - q[0] / 2, h * 16 - q[1], w * 8 + q[0] / 2, h * 16]]; };
+  const PIE = { grua: [66, 28], bolardo: [18, 10], carrito: [54, 22], pinom: [24, 14], catal: [18, 10], ancla: [50, 24], nasas: [50, 24], clamp: [20, 11], macizo: [48, 20], estatua: [44, 26], parasol: [46, 16], seat: [36, 16], relojc: [22, 12], buzonc: [16, 10], bush: [20, 12], sofal: [28, 32], armch: [30, 25], sofab: [50, 18], sofag: [52, 16], mredo: [46, 28], flamp: [14, 8], pshelf: [34, 12], waterwheel: [50, 12], hidra: [18, 9] };
+  const PIES = { fuenteg: [[5, 6, 91, 44]], tronco: [[-12, -34, 92, 24]] }; // los que necesitan medidas propias, desde la esquina de su casilla
+  const cuerpoP = cuerpo; cuerpo = function (o) { if (PIES[o.t]) return PIES[o.t]; if (o.b === 'cteat') return [[0, -30, 144, 64]]; const q = PIE[o.t]; if (!q) return cuerpoP(o); const [w, h] = footOf(o), c = w * 8 + arrima(o); return [[c - q[0] / 2, h * 16 - q[1], c + q[0] / 2, h * 16]]; };
+  const cuerposP = cuerpos; cuerpos = function (m) { if (!m.pen || !m.pen.size) return; const g = G.map; G.map = m; try { cuerposP(m); } finally { G.map = g; } }; // los muebles arrimados miran a sus vecinos del mismo mapa
   for (const t of ['carrito', 'ancla', 'parasol', 'pinom']) TALL.add(t);
   // el catalejo quedaba detrás de un noray: se pone en el hueco de al lado, también en partidas guardadas
   const hueco = m => { const o = m && m.objs.find(q => q.t === 'catal' && q.x === 160 && q.y === 104 && !q.pl); if (!o || !m.free(162, 104)) return; m.del(o); m.add({ ...o, x: 162 }); };
