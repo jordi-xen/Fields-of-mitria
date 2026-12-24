@@ -28,12 +28,12 @@ const FLOORS = {
     return u === 1 || v === 1 ? sh(c, .18) : u === 17 || v === 11 ? sh(c, -.12) : c;
   },
 };
-// sombra lateral: silueta del mueble desplazada a la derecha
+// sombra de contacto: silueta del mueble desplazada hacia abajo
 const SILH = new WeakMap();
 function roomShadow(o, w, h, c) {
   if (o.over || o.t === 'rug' || FLAT.has(o.t)) return; const s = objSprite(o); if (!s) return; let q = SILH.get(s.c); const bh = Math.min(s.c.height, h * 16 + 8);
   if (!q) { q = mk(s.c.width, s.c.height); const g = q.getContext('2d'); g.drawImage(s.c, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#3a1c38'; g.fillRect(0, 0, q.width, q.height); SILH.set(s.c, q); }
-  const x = o.x * 16 + w * 8 - Math.floor(q.width / 2) - c.x + 5, y = (o.y + h) * 16 - bh - c.y + (s.dy || 0); X.globalAlpha = .26; X.drawImage(q, 0, q.height - bh, q.width, bh, Math.round(x), Math.round(y), q.width, bh); X.globalAlpha = 1;
+  const x = o.x * 16 + w * 8 - Math.floor(q.width / 2) - c.x + (s.dx || 0), y = (o.y + h) * 16 - bh - c.y + (s.dy || 0) + 3; X.globalAlpha = .26; X.drawImage(q, 0, q.height - bh, q.width, bh, Math.round(x), Math.round(y), q.width, bh); X.globalAlpha = 1;
 }
 
 /* ---- piezas ---- */

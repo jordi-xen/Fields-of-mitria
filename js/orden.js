@@ -2,34 +2,35 @@
 /* ===== Orden: menos cosas y mejor colocadas, mercadillo de los jueves, puentes con barandilla ===== */
 
 /* ---- dibujos ---- */
-// tienda de campaña: frente abierto, lona del costado y vientos
+// tienda de campaña: de frente, con la lona que se aleja hacia arriba, y vientos
 OS.tent = () => {
-  const p = new Pix(62, 50), c = '#ecd2a0', d = '#c49a6c', B = '#b5563a';
-  part(p, 0, 0, 62, 48, q => {
-    q.poly([[20, 7], [39, 2], [57, 37], [36, 44]], d);
-    for (let y = 2; y < 45; y++) for (let x = 20; x < 58; x++) if (q.get(x, y)) { const k = (x - 20) - (y - 7) * .45; q.set(x, y, k % 9 < 1 && k > 1 ? sh(d, -.24) : y > 36 - (x - 36) * .3 ? sh(d, -.2) : k < 4 ? sh(d, .16) : d); }
-    q.poly([[20, 7], [36, 44], [4, 44]], c); q.poly([[20, 7], [12, 44], [4, 44]], sh(c, .22));
-    q.poly([[20, 17], [29, 44], [11, 44]], '#3a2438'); q.poly([[20, 19], [14, 44], [10, 44]], sh(c, -.12)); q.poly([[20, 19], [30, 44], [26, 44]], sh(c, -.24));
-    q.line(20, 7, 4, 44, B, 2); q.line(20, 7, 36, 44, sh(B, -.16), 2); q.line(20, 6, 39, 1, sh(B, .3), 2); q.rect(19, 3, 3, 5, HW.l);
+  const p = new Pix(62, 52), c = '#ecd2a0', d = '#cfa878', B = '#b5563a';
+  part(p, 0, 0, 62, 50, q => {
+    q.poly([[30, 1], [31, 14], [5, 47], [5, 33]], sh(c, .1)); q.poly([[31, 1], [31, 14], [57, 47], [57, 33]], d);
+    for (let y = 1; y < 48; y++) for (let x = 5; x < 58; x++) if (q.get(x, y) && Math.abs(x - 31) % 9 === 8) q.set(x, y, sh(q.get(x, y), -.18)); // costuras de la lona
+    q.poly([[31, 14], [56, 47], [6, 47]], c); q.poly([[31, 14], [56, 47], [47, 47]], sh(c, -.14)); q.poly([[31, 14], [15, 47], [6, 47]], sh(c, .24));
+    q.poly([[31, 21], [42, 47], [20, 47]], '#3a2438'); q.poly([[31, 21], [24, 47], [18, 47]], sh(c, -.1)); q.poly([[31, 21], [44, 47], [38, 47]], sh(c, -.26));
+    q.line(31, 14, 5, 47, B, 2); q.line(31, 14, 56, 47, sh(B, -.16), 2); q.line(31, 1, 31, 13, sh(B, .3), 2); q.rect(30, 10, 3, 6, HW.l);
   });
-  p.rect(15, 41, 11, 4, '#4a86b8'); p.rect(15, 41, 11, 1, '#8ac0e0'); p.rect(15, 45, 11, 1, INK);
-  part(p, 40, 20, 10, 11, q => { q.poly([[1, 2], [7, 1], [8, 7], [2, 9]], '#7ab0a0'); q.line(2, 4, 7, 3, '#fff4e0'); });
-  p.line(2, 47, 5, 41, HW.hi); p.line(58, 41, 55, 34, HW.hi); p.rect(0, 46, 3, 3, INK); p.rect(57, 40, 3, 3, INK); return p;
+  p.rect(25, 44, 13, 4, '#4a86b8'); p.rect(25, 44, 13, 1, '#8ac0e0'); p.rect(25, 48, 13, 1, INK);
+  p.line(1, 49, 5, 40, HW.hi); p.line(60, 49, 57, 40, HW.hi); p.rect(0, 48, 3, 3, INK); p.rect(59, 48, 3, 3, INK); return p;
 };
 // campana del pueblo: tejadillo a dos aguas, postes con tornapuntas y zócalo de piedra
 OS.bell = () => {
-  const p = new Pix(46, 54);
-  part(p, 2, 40, 42, 14, q => { q.poly([[2, 5], [7, 1], [39, 1], [34, 5]], '#e4d8dc'); q.rect(2, 5, 33, 7, '#b0a2b0'); for (const x of [10, 19, 28]) q.rect(x, 5, 1, 7, '#8a7c92'); q.rect(2, 5, 33, 1, '#cfc2cc'); q.poly([[35, 5], [40, 1], [40, 7], [35, 12]], '#85768c'); });
-  p.rect(12, 18, 23, 24, AL(INK, 40)); for (const x of [6, 32]) part(p, x, 13, 8, 32, q => { q.rect(1, 1, 5, 30, HW.a); q.rect(1, 1, 1, 30, HW.hi); q.rect(5, 1, 1, 30, HW.c); });
-  p.line(12, 25, 17, 19, HW.b, 2); p.line(33, 25, 28, 19, HW.b, 2);
-  part(p, 11, 15, 24, 6, q => { q.rect(1, 1, 21, 3, HW.l); q.rect(1, 3, 21, 1, HW.b); });
-  part(p, 13, 19, 20, 20, q => { q.rect(8, 0, 3, 3, IRON.a); q.poly([[6, 3], [13, 3], [15, 12], [18, 16], [1, 16], [4, 12]], '#f4b838'); q.poly([[6, 3], [8, 3], [7, 12], [4, 16], [1, 16], [4, 12]], '#ffe68a'); q.poly([[12, 3], [13, 3], [15, 12], [18, 16], [14, 16], [12, 12]], '#c47e1e'); q.rect(1, 15, 18, 1, '#a8641a'); q.ell(9.5, 17, 2, 1.6, '#8a4a1a', 1); });
-  p.line(23, 38, 24, 44, '#f0dcb0'); p.rect(23, 44, 3, 2, '#d8485a');
-  part(p, 0, 0, 46, 20, q => { q.poly([[18, 2], [28, 0], [45, 13], [35, 17]], '#7a4038'); q.poly([[18, 2], [36, 17], [1, 17]], '#b05c48'); for (let y = 2; y < 18; y++) for (let x = 0; x < 45; x++) if (q.get(x, y)) q.set(x, y, shingle(x, y, x > 18 + (y - 2) * 1.15 ? '#7a4038' : '#b05c48', 3)); q.line(18, 2, 28, 0, '#e09a7c'); q.poly([[18, 8], [26, 16], [10, 16]], HW.l); q.ell(18, 13, 2, 2, HW.d, 1); });
+  const p = new Pix(46, 58);
+  part(p, 1, 44, 44, 14, q => { q.rect(2, 1, 39, 5, '#e4d8dc'); q.rect(2, 6, 39, 7, '#b0a2b0'); for (const x of [11, 21, 31]) q.rect(x, 6, 1, 7, '#8a7c92'); q.rect(2, 6, 39, 1, '#cfc2cc'); });
+  p.rect(12, 22, 22, 23, AL(INK, 40)); for (const x of [5, 33]) part(p, x, 17, 8, 32, q => { q.rect(1, 1, 5, 30, HW.a); q.rect(1, 1, 1, 30, HW.hi); q.rect(5, 1, 1, 30, HW.c); });
+  p.line(11, 29, 16, 23, HW.b, 2); p.line(34, 29, 29, 23, HW.b, 2);
+  part(p, 11, 19, 24, 6, q => { q.rect(1, 1, 21, 3, HW.l); q.rect(1, 3, 21, 1, HW.b); });
+  part(p, 13, 23, 20, 20, q => { q.rect(8, 0, 3, 3, IRON.a); q.poly([[6, 3], [13, 3], [15, 12], [18, 16], [1, 16], [4, 12]], '#f4b838'); q.poly([[6, 3], [8, 3], [7, 12], [4, 16], [1, 16], [4, 12]], '#ffe68a'); q.poly([[12, 3], [13, 3], [15, 12], [18, 16], [14, 16], [12, 12]], '#c47e1e'); q.rect(1, 15, 18, 1, '#a8641a'); q.ell(9.5, 17, 2, 1.6, '#8a4a1a', 1); });
+  p.line(23, 42, 23, 48, '#f0dcb0'); p.rect(22, 48, 3, 2, '#d8485a');
+  part(p, 0, 0, 46, 24, q => { pinon(q, 22.5, 20, 9, 21, '#b05c48', HW.l, HW.b, 3); atras(q, 8, C('#b05c48'), shingle, 3); });
   return p;
 };
 DKEY.tent = () => ''; DKEY.bell = () => '';
-{ const c0 = OS.cobert; OS.cobert = o => { const p = extr(c0(o), 14, { up: 7, pad: 14, techo: [2, 21, C('#4f9672')] }); ventL(p, 61, 38, 9, HW.l, 0); return p; }; }
+{ const c0 = OS.cobert; OS.cobert = o => { const p = new Pix(54, 78).blit(c0(o), 0, 26); part(p, 0, 0, 54, 51, q => faldon(q, 2, 51, 1, 48, C('#4f9672'), shingle, 4)); somb(p, 6, 50, 42, 3); return p; }; }
+// la tienda de rarezas también enseña su tejado por arriba
+{ const c0 = OS.caseta, E = 40; OS.caseta = o => { const p = new Pix(116, 118 + E), q = new Pix(116, 118 + E); for (let y = 12; y < 72; y++) { const h = (y - 10) * .86 + 2; for (let x = Math.round(57 - h); x <= 57 + h; x++) q.set(x, y + E, '#4f7f78'); } atras(q, E, C('#4f7f78'), shingle, 7); q.outline(INK); p.blit(q, 0, 0); const f = c0(o); for (let y = 0; y < 118; y++) for (let x = 0; x < 116; x++) { const c = f.get(x, y), pez = x > 33 && x < 81 && y < 13; if (c && !(pez || x > 75 && x < 91 && y < 40)) p.set(x, y + E, c); } vigaV(p, 57, 14, 14 + E - 4, HW.b); for (let y = 0; y < 18; y++) for (let x = 34; x < 80; x++) { const c = f.get(x, y); if (c && y < 13) p.set(x, y, c); } return p; }; }
 
 /* ---- puentes: tablones, viga, sombra en el agua y barandillas ---- */
 const PUEN = new WeakMap(), BAR = { l: '#dd9c5c', a: '#b8743e', d: '#7c4a2c' };

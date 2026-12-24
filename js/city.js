@@ -130,12 +130,12 @@ const LIFE0 = roomLife; roomLife = function (c, t) {
 /* ---- edificios de ciudad ---- */
 Object.assign(BLD, {
   cmus: { w: 14, h: 4, roof: '#4a8f96', door: [6, '#3f5a8a'], win: [1], name: 'Gran Museo de Áurea', city: { k: 'mus' } },
-  cayt: { w: 9, h: 4, roof: '#47698c', door: [4, '#8a3a4a'], win: [1], name: 'Ayuntamiento', city: { fl: 2, c: '#f0dcc0', t: '#fff6e8', rf: 'mans', x: 'reloj', rh: 58 } },
+  cayt: { w: 9, h: 4, roof: '#47698c', door: [4, '#8a3a4a'], win: [1], name: 'Ayuntamiento', city: { fl: 1, c: '#f0dcc0', t: '#fff6e8', rf: 'mans', x: 'reloj', rh: 92 } },
   cbib: { w: 8, h: 4, roof: '#7c4a62', door: [3, '#4a7a5a'], win: [1], name: 'Biblioteca Municipal', city: { fl: 2, c: '#c87a62', t: '#f8e8d4', w: 'brick', rf: 'gable', sign: 'd_scroll', rh: 46 } },
   ccafe: { w: 7, h: 4, roof: '#5a7a68', door: [2, '#d8604a'], win: [1], name: 'Café La Gaviota', city: { fl: 1, c: '#f8e6c8', t: '#fffaf0', rf: 'mans', shop: '#e0604a', sign: 'coffee', rh: 34 } },
   cbaz: { w: 7, h: 4, roof: '#8a5a9a', door: [4, '#5a4aa8'], win: [1], name: 'Bazar de Zoe', city: { fl: 1, c: '#a8d0c8', t: '#fff6e8', rf: 'step', shop: '#8a5ad0', sign: 'd_cube', rh: 36 } },
   clon: { w: 8, h: 4, roof: '#4a86b8', door: [3, '#e8f0f4'], win: [1], name: 'La Lonja', city: { fl: 1, c: '#e8eef0', t: '#5a98c0', w: 'plank', rf: 'gable', shop: '#4a90c0', sign: 'f_tuna', rh: 40 } },
-  cteat: { w: 9, h: 4, roof: '#a83a4a', door: [4, '#c8a03a'], win: [1], name: 'Teatro Lucerna', city: { fl: 1, c: '#f0c8b0', t: '#ffe8a8', rf: 'dome', x: 'marq', rh: 56 } },
+  cteat: { w: 9, h: 4, roof: '#a83a4a', door: [4, '#c8a03a'], win: [1], name: 'Teatro Lucerna', city: { fl: 0, c: '#f0c8b0', t: '#ffe8a8', rf: 'dome', x: 'marq', rh: 76 } },
   cpa: { w: 6, h: 4, roof: '#586a86', door: [2, '#3f7a6a'], win: [1], name: 'Bloque Alondra', city: { fl: 3, c: '#e8a088', t: '#fff0dc', rf: 'mans', rh: 28 } },
   cpb: { w: 7, h: 4, roof: '#a8604a', door: [3, '#4a5a9a'], win: [1], name: 'Bloque Martinete', city: { fl: 2, c: '#f0d088', t: '#fff8e4', rf: 'step', rh: 34 } },
   cpc: { w: 6, h: 4, roof: '#4a7a72', door: [3, '#a84a5a'], win: [1], name: 'Bloque Vencejo', city: { fl: 2, c: '#a8b8dc', t: '#f8f4ff', w: 'brick', rf: 'mans', rh: 32 } },
@@ -146,15 +146,15 @@ function cwin(p, x, y, w, h, t, on, bal) { p.rect(x - 2, y - 3, w + 4, h + 5, OU
 function cwall(p, x, y, w, h, c, k) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let v = C(c); if (k === 'brick') { const r = j >> 2, u = (i + (r & 1) * 5) % 10; v = j % 4 === 3 || u === 9 ? sh(c, -.16) : hash((i + (r & 1) * 5) / 10 | 0, r, 7) > .72 ? sh(c, .12) : v; } else if (k === 'plank') v = j % 6 === 5 ? sh(c, -.18) : j % 6 === 0 ? sh(c, .2) : v; else if (hash(i >> 2, j >> 1, 5) > .965) v = sh(c, -.08); if (i < 2) v = sh(v, .16); else if (i > w - 6) v = sh(v, -.13); p.set(x + i, y + j, v); } }
 function croof(q, k, W, RH, r, trim, wc) {
   const row = (x, y) => (y % 5 === 0 ? sh(r, -.3) : (x + ((y / 5 | 0) & 1) * 4) % 8 === 0 ? sh(r, -.16) : y % 5 === 1 ? sh(r, .2) : C(r));
-  if (k === 'mans') { for (let y = 5; y < RH + 2; y++) { const o = Math.round((1 - (y - 5) / (RH - 3)) * 9); for (let x = 2 + o; x < W - 2 - o; x++) q.set(x, y, x > W - 12 - o ? sh(row(x, y), -.15) : row(x, y)); } q.rect(10, 3, W - 20, 3, sh(r, .3)); const n = Math.max(1, (W - 40) / 34 | 0); for (let i = 0; i < n; i++) { const x = Math.round(W / 2 + (i - (n - 1) / 2) * 34) - 8; q.obox(x, RH - 21, 16, 19, trim); q.rect(x + 3, RH - 16, 10, 11, '#51688a'); q.rect(x + 3, RH - 16, 10, 5, '#6f8cb0'); q.rect(x + 7, RH - 16, 1, 11, trim); q.poly([[x - 2, RH - 20], [x + 7.5, RH - 27], [x + 17, RH - 20]], sh(r, .1)); } }
+  if (k === 'mans') { faldon(q, 2, W - 3, 3, RH + 1, r, shingle, 5, {}); const n = Math.max(1, (W - 40) / 34 | 0); for (let i = 0; i < n; i++) { const x = Math.round(W / 2 + (i - (n - 1) / 2) * 34) - 8; q.obox(x, RH - 21, 16, 19, trim); q.rect(x + 3, RH - 16, 10, 11, '#51688a'); q.rect(x + 3, RH - 16, 10, 5, '#6f8cb0'); q.rect(x + 7, RH - 16, 1, 11, trim); q.poly([[x - 2, RH - 20], [x + 7.5, RH - 27], [x + 17, RH - 20]], sh(r, .1)); } }
   else if (k === 'gable') { for (let y = 3; y < RH + 2; y++) { const h = (y - 2) / RH * (W / 2 - 2); for (let x = Math.round(W / 2 - h); x < W / 2 + h; x++) { const e = Math.min(x - (W / 2 - h), W / 2 + h - x); q.set(x, y, e < 6 ? (e < 1.5 ? sh(r, .3) : row(x, y)) : sh(wc, y > RH - 2 ? -.2 : 0)); } } const cy = Math.round(RH * .62); q.ell(W / 2 - .5, cy, 7, 7, trim, 1); q.ell(W / 2 - .5, cy, 5, 5, '#51688a', 1); q.rect(W / 2 - 1, cy - 5, 1, 10, trim); q.rect(W / 2 - 6, cy, 11, 1, trim); }
   else if (k === 'step') { const s = 6, st = (W / 2 - 14) / s; for (let i = 0; i < s; i++) { const y = 3 + i * (RH - 3) / s | 0, a = Math.round(W / 2 - 12 - i * st); q.rect(a, y, W - a * 2, RH + 2 - y, wc); q.rect(a - 1, y, W - a * 2 + 2, 3, trim); q.rect(W - a - 5, y + 3, 4, RH - y, sh(wc, -.14)); } q.ell(W / 2 - .5, RH * .6, 6, 6, trim, 1); q.ell(W / 2 - .5, RH * .6, 4, 4, sh(r, -.1), 1); }
-  else if (k === 'dome') { q.rect(4, RH - 12, W - 8, 14, trim); q.rect(4, RH - 12, W - 8, 2, sh(trim, .4)); q.rect(4, RH - 1, W - 8, 2, sh(trim, -.25)); for (let y = 8; y < RH - 12; y++) { const h = Math.sqrt(Math.max(0, 1 - Math.pow((RH - 12 - y) / (RH - 20), 2))) * W * .3; for (let x = Math.round(W / 2 - h); x < W / 2 + h; x++) { const u = (x - W / 2) / (h || 1); q.set(x, y, Math.abs(Math.sin(u * 7)) < .16 ? sh(r, .3) : u > .5 ? sh(r, -.25) : u < -.45 ? sh(r, .14) : r); } } q.rect(W / 2 - 2, 1, 4, 8, '#ffd45a'); }
+  else if (k === 'dome') { q.rect(7, RH - 60, W - 14, 48, sh(trim, -.3)); q.rect(7, RH - 60, W - 14, 3, sh(trim, .2)); q.rect(7, RH - 60, 3, 48, trim); q.rect(W - 10, RH - 60, 3, 48, sh(trim, -.15)); q.ell(W / 2, RH - 21, W * .31, 7, sh(trim, -.5), 1); q.rect(4, RH - 12, W - 8, 14, trim); q.rect(4, RH - 12, W - 8, 2, sh(trim, .4)); q.rect(4, RH - 1, W - 8, 2, sh(trim, -.25)); for (let y = 8; y < RH - 12; y++) { const h = Math.sqrt(Math.max(0, 1 - Math.pow((RH - 12 - y) / (RH - 20), 2))) * W * .3; for (let x = Math.round(W / 2 - h); x < W / 2 + h; x++) { const u = (x - W / 2) / (h || 1); q.set(x, y, Math.abs(Math.sin(u * 7)) < .16 ? sh(r, .3) : u > .5 ? sh(r, -.25) : u < -.45 ? sh(r, .14) : r); } } q.rect(W / 2 - 2, 1, 4, 8, '#ffd45a'); }
 }
 function cityB(b, sea, lit) {
   return memo(['cb', b, sea, lit].join(), () => {
     const B = BLD[b], K = B.city, W = B.w * 16 + 12; if (K.k === 'mus') return museumB(B, W, sea, lit);
-    const RH = K.rh, H = RH + K.fl * 26 + 44, p = new Pix(W, H), base = H - 4, gy = base - 38, dx = 6 + B.door[0] * 16, x0 = 6, ww = W - 26, rc = sea === 3 ? mix(B.roof, '#ffffff', .15) : B.roof;
+    const RH = K.rh, H = RH + K.fl * 26 + 44, p = new Pix(W, H), base = H - 4, gy = base - 38, dx = 6 + B.door[0] * 16, x0 = 6, ww = W - 12, rc = sea === 3 ? mix(B.roof, '#ffffff', .15) : B.roof;
     p.rect(x0 - 1, RH, ww + 2, base - RH + 1, OUT); cwall(p, x0, RH, ww, base - RH, K.c, K.w); for (let y = RH + 3; y < base; y += 8) for (const x of [x0, x0 + ww - 5]) { p.rect(x, y, 5, 5, K.t); p.rect(x, y + 4, 5, 1, sh(K.t, -.25)); }
     for (let f = 0; f < K.fl; f++) { const y = RH + 5 + f * 26, n = Math.max(2, (ww - 14) / 24 | 0); for (let i = 0; i < n; i++) { const x = Math.round(x0 + ww * (i + .5) / n) - 5, q = hash(i, f, b.length * 7 + b.charCodeAt(2)); cwin(p, x, y, 10, 15, K.t, lit && q > .3, q > .75 ? 1 : q < .32 ? 2 : 0); } p.rect(x0 - 1, y + 21, ww + 2, 1, OUT); }
     p.obox(x0 - 3, gy - 4, ww + 6, 6, K.t);
@@ -164,12 +164,12 @@ function cityB(b, sea, lit) {
     for (const x of spots) if (K.shop) { p.rect(x - 1, base - 27, 28, 20, OUT); p.rect(x, base - 26, 26, 18, K.t); p.rect(x + 2, base - 24, 22, 14, lit ? '#ffe49a' : '#7fa4c4'); p.line(x + 4, base - 12, x + 14, base - 23, lit ? '#fff6d0' : '#b4d0e4', 2); for (let i = 0; i < 4; i++) p.ell(x + 5 + i * 5, base - 11, 2, 2, ['#e0604a', '#f0c04a', '#6ab07a', '#b08ae0'][i]); } else cwin(p, x + 1, base - 26, 11, 14, K.t, lit && hash(x, 3) > .4, 2);
     if (K.shop) for (let x = x0 - 2; x < x0 + ww + 2; x++) { const s = (x >> 3) & 1; for (let y = gy + 1; y < gy + 11 + ((x & 7) > 1 && (x & 7) < 7 ? 2 : 0); y++) p.set(x, y, y > gy + 9 ? sh(s ? K.shop : '#fff6ea', -.2) : s ? K.shop : '#fff6ea'); p.set(x, gy + 13, OUT); }
     if (K.x === 'marq') { p.obox(dx - 26, gy - 2, 68, 13, '#5a2a3a'); for (let i = 0; i < 16; i++) p.rect(dx - 23 + i * 4, gy, 2, 1, lit ? '#fff0a0' : '#d8a83a'); p.rect(dx - 20, gy + 3, 56, 6, '#fff4dc'); for (let i = 0; i < 9; i++) p.rect(dx - 16 + i * 6, gy + 5, 4, 2, '#a83a4a'); }
-    const q = new Pix(W, H); croof(q, K.rf, W - 14, RH, rc, K.t, K.c);
-    if (K.x === 'reloj') { const cx = W - 14 >> 1; q.obox(cx - 14, 14, 28, RH - 12, K.c); q.rect(cx - 13, 14, 3, RH - 14, sh(K.c, .3)); q.rect(cx + 9, 14, 4, RH - 14, sh(K.c, -.18)); q.poly([[cx - 18, 15], [cx - .5, 0], [cx + 17, 15]], rc); q.ell(cx - .5, 29, 10, 10, '#8a6a3a', 1); q.ell(cx - .5, 29, 8, 8, lit ? '#fff2b8' : '#fffaf0', 1); q.line(cx, 29, cx, 23, OUT); q.line(cx, 29, cx + 4, 31, OUT); q.rect(cx - 15, 43, 30, 3, K.t); q.rect(cx - 5, 48, 10, 10, '#51688a'); }
+    const q = new Pix(W, H); croof(q, K.rf, W, RH, rc, K.t, K.c);
+    if (K.x === 'reloj') { const cx = W >> 1; q.obox(cx - 14, 14, 28, 58, K.c); q.rect(cx - 13, 14, 3, 56, sh(K.c, .3)); q.rect(cx + 9, 14, 4, 56, sh(K.c, -.18)); q.poly([[cx - 18, 15], [cx - .5, 0], [cx + 17, 15]], rc); q.ell(cx - .5, 29, 10, 10, '#8a6a3a', 1); q.ell(cx - .5, 29, 8, 8, lit ? '#fff2b8' : '#fffaf0', 1); q.line(cx, 29, cx, 23, OUT); q.line(cx, 29, cx + 4, 31, OUT); q.rect(cx - 15, 43, 30, 3, K.t); q.rect(cx - 5, 48, 10, 10, '#51688a'); }
     if (sea === 3) for (let x = 0; x < W; x++) for (let y = 0, n = 0; y < RH && n < 5; y++) if (q.get(x, y)) { q.set(x, y, n > 3 ? '#c4d6ec' : '#f8fcff'); n++; }
     q.outline(); p.blit(q, 0, 0);
     if (K.sign) { p.obox(dx - 3, gy - 14, 22, 18, MW.c); p.rect(dx - 1, gy - 12, 18, 14, '#f8e8c8'); p.blit(iconPix(K.sign), dx, gy - 13); }
-    return extr(p, 14, { y0: K.rf === 'dome' ? RH - 12 : 5, up: 8, m: 5, techo: K.rf === 'dome' ? 0 : [0, RH + 1, rc] }).cv();
+    return p.cv();
   });
 }
 function museumB(B, W, sea, lit) {
@@ -182,11 +182,11 @@ function museumB(B, W, sea, lit) {
   p.rect(cx - 13, base - 46, 26, 40, OUT); p.rect(cx - 11, base - 44, 22, 38, B.door[1]); p.rect(cx - 11, base - 44, 10, 38, sh(B.door[1], .15)); p.rect(cx - 1, base - 44, 1, 38, OUT); for (const x of [-9, 2]) p.rect(cx + x, base - 40, 7, 16, lit ? '#ffe49a' : '#8ab4d0'); for (const x of [-4, 2]) p.rect(cx + x, base - 20, 2, 4, '#ffd45a');
   for (let i = 0; i < 6; i++) { const x = fx + [2, 16, 30, 57, 71, 85][i]; p.rect(x - 1, wy, 11, base - wy - 6, OUT); p.rect(x, wy, 9, base - wy - 6, '#fbf2e6'); p.rect(x, wy, 2, base - wy - 6, '#ffffff'); p.rect(x + 4, wy, 1, base - wy - 6, '#dccdbd'); p.rect(x + 7, wy, 2, base - wy - 6, '#cbb8a8'); p.obox(x - 2, wy, 13, 5, '#fff8ee'); p.obox(x - 2, base - 11, 13, 5, '#e8dccc'); }
   for (let i = 0; i < 3; i++) p.obox(fx - 5 + i * 3, base - 7 + i * 0 + (2 - i) * 2 - 2, 106 - i * 6, 5, ['#d8ccc4', '#e8dcd2', '#f4eae0'][i]);
-  const q = new Pix(W, H); q.rect(8, wy - 18, W - 16, 11, rc); for (let x = 8; x < W - 8; x += 6) q.rect(x, wy - 18, 1, 11, sh(rc, -.2)); q.rect(8, wy - 18, W - 16, 2, sh(rc, .3));
+  const q = new Pix(W, H); faldon(q, 5, W - 6, wy - 64, wy - 8, rc, shingle, 3, { p: .1 });
   for (let y = 6; y < 46; y++) { const h = Math.sqrt(1 - Math.pow((46 - y) / 41, 2)) * 34; for (let x = Math.round(cx - h); x < cx + h; x++) { const u = (x - cx) / h, m2 = Math.abs(Math.sin(u * 5.2)) < .12 || y % 13 === 0; q.set(x, y, m2 ? '#fff6e8' : u > .5 ? sh(rc, -.18) : u < -.3 && u > -.6 ? sh(lit ? '#ffe8a0' : '#a8dce4', .3) : lit ? '#f0cc78' : mix(rc, '#a8e0e8', .5)); } } q.rect(cx - 37, 45, 74, 5, '#fff6e8'); q.rect(cx - 1, 0, 3, 8, '#ffd45a'); q.rect(cx - 33, 50, 66, 16, s); for (let x = cx - 30; x < cx + 30; x += 10) q.rect(x, 53, 5, 10, lit ? '#ffe49a' : '#6f8cb0');
   if (sea === 3) for (let x = 0; x < W; x++) for (let y = 0, n = 0; y < wy && n < 5; y++) if (q.get(x, y)) { q.set(x, y, '#f8fcff'); n++; } q.outline();
   p.blit(q, 0, 0); const t = new Pix(W, H); t.poly([[cx - 52, wy + 1], [cx, wy - 25], [cx + 52, wy + 1]], '#fff6e8'); t.poly([[cx - 40, wy - 2], [cx, wy - 20], [cx + 40, wy - 2]], sh(s, -.14)); t.outline(); p.blit(t, 0, 0); p.blit(iconPix('d_draco'), cx - 8, wy - 18);
-  return extr(p, 16, { y0: wy - 18, pad: 16, m: 5, techo: [0, wy - 8, rc] }).cv();
+  return p.cv();
 }
 const bldCity = bldSprite; bldSprite = function (b, sea, lit) { return BLD[b].city ? cityB(b, sea, lit) : bldCity(b, sea, lit); };
 
