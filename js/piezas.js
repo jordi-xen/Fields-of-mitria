@@ -1,0 +1,260 @@
+'use strict';
+/* ===== Piezas de calle y de puerto vistas desde arriba: enseñan la tapa, el asiento o el borde, además del frente ===== */
+{
+  const luz = u => u < -.78 ? -.04 : u < -.3 ? .26 : u < .28 ? 0 : u < .7 ? -.18 : -.36;
+  // cilindro: r radio, ry fondo de la tapa, y0 e y1 centros de la tapa y de la base
+  const tubo = (q, cx, y0, y1, r, ry, c, f) => { for (let x = -r; x <= r; x++) { const u = x / (r + .3), e = Math.sqrt(1 - u * u) * ry; for (let y = y0; y <= y1 + e; y++) q.set(cx + x, y, sh(f ? f(u, y - e, x) : c, luz(u))); } };
+  const disco = (q, cx, cy, r, ry, c) => { q.ell(cx, cy, r, ry, sh(c, .5), 1); q.ell(cx + .4, cy + .5, r - 1, ry - .6, c, 1); };
+  // farol con tejadillo a cuatro aguas
+  const farol = (q, x, y, on, c) => { for (let j = 0; j < 6; j++) for (let i = 5 - j; i <= 5 + j; i++) q.set(x + i, y + j, sh(c, i < 5 ? .36 - j * .03 : i === 5 ? .1 : -.22)); q.rect(x, y + 6, 11, 1, sh(c, -.45)); q.rect(x + 1, y + 7, 9, 9, on ? '#ffd870' : '#f4dca4'); q.rect(x + 2, y + 8, 3, 7, on ? '#fffbe0' : '#fff6dc'); q.rect(x + 5, y + 10, 2, 5, on ? '#ff9a3a' : '#e8a860'); for (const i of [1, 9]) q.rect(x + i, y + 7, 1, 9, c); q.rect(x, y + 16, 11, 2, c); q.rect(x, y + 16, 11, 1, sh(c, .34)); q.rect(x + 3, y + 18, 5, 1, sh(c, -.3)); };
+  const cabo = (x, k) => (x + k + 300) % 3 ? '#e8cc90' : '#a87e4c';
+
+  OS.bolardo = () => {
+    const p = new Pix(24, 29), i = '#4f546e';
+    tubo(p, 11, 22, 24, 9, 3, sh(i, -.2)); disco(p, 11, 22, 9, 3.4, sh(i, -.05));
+    tubo(p, 11, 9, 21, 5, 2.4, i);
+    for (let k = 0; k < 3; k++) for (let x = -6; x <= 6; x++) { const y = 13 + k * 3 + Math.sqrt(1 - x * x / 40) * 2.4; p.set(11 + x, y, sh(cabo(x, k), x > 3 ? -.2 : 0)); p.set(11 + x, y + 1, sh(cabo(x, k), -.14)); p.set(11 + x, y + 2, '#7a5236'); }
+    tubo(p, 11, 7, 9, 9, 4.4, sh(i, -.08)); disco(p, 11, 6.5, 9, 4.6, sh(i, .2)); p.ell(9, 5.4, 4.5, 1.8, sh(i, .48), 1); p.rect(6, 5, 3, 1, '#e4ecf8');
+    p.line(16, 20, 20, 25, '#e8cc90', 2); p.set(20, 26, '#a87e4c'); return p.outline(INK);
+  };
+
+  // catalejo de paseo: apunta hacia el mar, que queda abajo
+  OS.catal = () => {
+    const p = new Pix(34, 45);
+    part(p, 5, 31, 23, 14, q => { tubo(q, 11, 5, 8, 9, 3.6, IRON.a); disco(q, 11, 5, 9, 3.8, IRON.l); });
+    part(p, 11, 14, 11, 25, q => { tubo(q, 5, 2, 20, 3, 1.6, IRON.a); q.rect(1, 9, 9, 8, '#e8573a'); q.rect(1, 9, 9, 2, '#ffa07c'); q.rect(8, 11, 2, 6, '#a83a34'); q.rect(4, 12, 3, 1, INK); });
+    part(p, 0, 0, 34, 31, q => {
+      const ax = 6, ay = 6, bx = 24, by = 18, L = Math.hypot(bx - ax, by - ay), dx = (bx - ax) / L, dy = (by - ay) / L;
+      for (let y = 0; y < 31; y++) for (let x = 0; x < 34; x++) { const t = (x - ax) * dx + (y - ay) * dy, n = -(x - ax) * dy + (y - ay) * dx, r = t < 7 ? 3.4 : 5; if (t < 0 || t > L || Math.abs(n) > r) continue; const u = n / r, aro = t < 2 || t > 6 && t < 9 || t > L - 3; q.set(x, y, sh(aro ? '#a86a2c' : '#dc9e38', u < -.5 ? .44 : u < 0 ? .16 : u < .5 ? -.12 : -.36)); }
+      for (let y = 8; y < 30; y++) for (let x = 14; x < 34; x++) { const t = (x - bx) * dx + (y - by) * dy, n = -(x - bx) * dy + (y - by) * dx, k = t * t / 10 + n * n / 36; if (k <= 1) q.set(x, y, k > .56 ? '#ffe08a' : n < -1 ? '#e8fbff' : '#7accec'); }
+    });
+    return p;
+  };
+
+  OS.pinom = o => {
+    const p = new Pix(40, 68), rp = RAMPS.pine[o.sea || 0].map(C);
+    part(p, 6, 43, 28, 25, q => {
+      tubo(q, 13, 7, 18, 11, 4.6, HW.a, (u, y, x) => { const k = Math.round(y); return k === 5 || k === 6 || k === 14 || k === 15 ? IRON.a : (x + 40) % 5 === 0 ? HW.c : sh(HW.a, (hash((x + 40) / 5 | 0, 3, 8) - .5) * .24); });
+      disco(q, 13, 6.5, 11, 4.8, HW.l); q.ell(13, 6.8, 9, 3.4, HW.d, 1); q.ell(13, 7.4, 8.4, 2.8, '#6a4438', 1); for (const [x, y] of [[6, 7], [10, 9], [17, 9], [20, 7]]) q.rect(x, y, 2, 1, '#94644a');
+    });
+    p.rect(17, 42, 5, 9, '#7c482c'); p.rect(17, 42, 2, 9, '#a8683e');
+    crown(p, 19, 2, [[8, 8], [17, 12], [26, 15], [35, 17], [43, 17]], rp, { sharp: 1, amp: 3, sd: 3, lw: 5, droop: 4 }); return p.outline(INK);
+  };
+
+  OS.ancla = () => {
+    const p = new Pix(54, 76);
+    part(p, 0, 42, 54, 34, q => { // pedestal: tapa, canto y frente
+      ashlar(q, 4, 17, 45, 14, '#b0a0a6', 4); q.poly([[4, 1], [49, 1], [52, 13], [1, 13]], '#e2d6d2'); q.rect(4, 1, 45, 1, '#fff6ea'); for (const x of [18, 35]) q.line(x, 2, x + (x < 26 ? -1 : 1), 12, '#c6b6b8'); q.rect(1, 13, 52, 4, '#cabbbe'); q.rect(1, 13, 52, 1, '#fbf0e4'); q.rect(4, 17, 45, 1, '#75667a'); q.rect(2, 30, 49, 2, '#8a7a84');
+      q.rect(17, 20, 20, 8, '#a87428'); q.rect(18, 20, 18, 7, '#e8b84a'); q.rect(18, 20, 18, 1, '#ffeaa8'); q.rect(21, 23, 12, 1, '#8a5a2a'); q.rect(23, 25, 8, 1, '#8a5a2a');
+    });
+    p.ell(26.5, 50, 16, 4, '#a898a4', 1);
+    part(p, 5, 0, 44, 54, q => {
+      const a = IRON.a, l = IRON.hi, d = IRON.b, cx = 21;
+      for (let i = 0; i <= 60; i++) { const t = Math.PI * (.04 + i / 60 * .92), x = cx + Math.cos(t) * 16, y = 29 + Math.sin(t) * 17, r = 2.4 + Math.sin(t) * 1.6; q.ell(x, y + 1, r, r, d, 1); } // brazos: canto oscuro, cara y brillo
+      for (let i = 0; i <= 60; i++) { const t = Math.PI * (.04 + i / 60 * .92), x = cx + Math.cos(t) * 16, y = 28 + Math.sin(t) * 17, r = 1.8 + Math.sin(t) * 1.5; q.ell(x, y - .5, r, r, a, 1); if (i > 24) q.set(x, y - r, l); }
+      q.poly([[cx - 17, 17], [cx - 20, 31], [cx - 9, 29]], IRON.l); q.line(cx - 17, 18, cx - 19, 30, l); q.poly([[cx + 17, 17], [cx + 20, 31], [cx + 9, 29]], a); q.line(cx + 17, 18, cx + 19, 30, d);
+      q.rect(cx - 3, 11, 7, 34, a); q.rect(cx - 3, 11, 2, 34, l); q.rect(cx + 2, 11, 2, 34, d);
+      q.ell(cx + .5, 6, 5.4, 5.4, a, 1); q.ell(cx, 5, 4.6, 4, IRON.l, 1); q.ell(cx + .5, 6, 2.4, 2.4, 0, 1);
+      q.rect(cx - 13, 14, 27, 3, HW.l); q.rect(cx - 13, 14, 27, 1, HW.hi); q.rect(cx - 13, 17, 27, 3, HW.b); q.rect(cx - 13, 19, 27, 1, HW.c); for (const x of [cx - 10, cx + 9]) q.rect(x, 14, 2, 6, IRON.l);
+    });
+    for (const y of [24, 30, 36]) for (let x = -5; x <= 5; x++) { const Y = y + x * .4; p.rect(26 + x, Y, 1, 2, cabo(x, y)); p.set(26 + x, Y + 2, '#7a5236'); }
+    for (let i = 0; i < 40; i++) { const t = i / 40 * TAU; p.rect(26.5 + Math.cos(t) * 10, 49 + Math.sin(t) * 2.6, 2, 1, i % 3 ? '#e8cc90' : '#a87e4c'); }
+    for (const [x, y, c] of [[6, 49, '#ff8aa8'], [11, 52, '#ffe07a'], [42, 52, '#ffffff'], [47, 49, '#ff8aa8']]) part(p, x - 5, y - 6, 11, 11, q => { q.ell(5, 7, 4, 2.6, '#3f9a68'); q.ell(5, 4, 2.4, 2.2, c, 1); q.set(5, 4, '#d8703a'); });
+    return p;
+  };
+
+  // nasa: medio tonel de listones; el lomo se aleja hacia arriba y delante queda la boca de red
+  OS.nasas = () => {
+    const p = new Pix(54, 52), pot = (x, y, c) => part(p, x, y, 27, 27, q => {
+      const alto = u => 11 * Math.sqrt(Math.max(0, 1 - u * u)), F = 9;
+      for (let i = 0; i <= 24; i++) { const u = (i - 12) / 12.4, a = 24 - alto(u) - 2; for (let y = a - F; y <= a; y++) { const k = Math.round(y - a + F), list = i % 4 !== 3; q.set(i + 1, y, k < 2 || k > F - 1 ? sh(c, .3 + luz(u) * .6) : list ? sh(c, luz(u) + .08) : HW.d); } for (let y = a; y <= 25; y++) { const aro = y < a + 2 || y > 23; q.set(i + 1, y, aro ? sh(c, aro && y < a + 1 ? .42 : -.1) : (i + Math.round(y)) % 4 === 0 || (i - Math.round(y) + 40) % 4 === 0 ? '#d8b888' : '#4a2a2c'); } }
+      q.ell(13, 18, 4.6, 4, '#f0d8a4', 1); q.ell(13, 18.4, 3.2, 2.8, '#2a1420', 1);
+    });
+    pot(13, 2, HW.a); pot(0, 23, HW.l); pot(26, 24, HW.a);
+    part(p, 39, 9, 15, 17, q => { q.rect(6, 1, 2, 4, HW.b); q.ell(6.5, 9, 5.5, 5.5, '#e8573a'); for (let x = 1; x < 13; x++) { const y = 9 + Math.sqrt(Math.max(0, 1 - (x - 6.5) * (x - 6.5) / 36)) * 2; q.rect(x, y, 1, 2, x > 9 ? '#d8c0b0' : '#fff4e0'); } q.rect(4, 5, 2, 1, '#ffd0b8'); });
+    return p;
+  };
+
+  OS.clamp = o => {
+    const p = new Pix(42, 74), i = '#3f5468', l = sh(i, .34), d = sh(i, -.34), cx = 20;
+    part(p, 8, 54, 26, 20, q => { tubo(q, 12, 12, 14, 11, 4, sh(i, -.1)); disco(q, 12, 11.5, 11, 4.2, sh(i, .16)); tubo(q, 12, 6, 10, 7, 2.8, i); disco(q, 12, 6, 7, 2.8, sh(i, .24)); });
+    part(p, 0, 18, 42, 46, q => {
+      for (let y = 8; y < 43; y++) { const r = y > 36 ? 3 + (y - 36) * .3 : 3; for (let x = -Math.round(r); x <= r; x++) q.set(cx + x, y, sh(i, luz(x / r))); } for (const y of [12, 30]) { tubo(q, cx, y, y + 2, 5, 1.6, i); disco(q, cx, y, 5, 1.6, l); }
+      q.rect(5, 3, 31, 2, l); q.rect(5, 5, 31, 2, i); q.rect(5, 6, 31, 1, d); for (const s of [-1, 1]) for (let a = 0; a < 12; a++) { const t = a / 11 * Math.PI; q.rect(cx + s * (8 + Math.cos(t) * 4), 7 + Math.sin(t) * 5, 2, 2, s < 0 ? l : i); }
+    });
+    for (const x of [1, 28]) part(p, x, 1, 13, 22, q => farol(q, 1, 1, o.on, i));
+    part(p, cx - 4, 10, 9, 13, q => { tubo(q, 4, 6, 10, 2, 1, i); q.ell(4, 4, 3, 3, '#e8b84a'); q.set(3, 2, '#fff6c8'); });
+    part(p, 23, 30, 15, 26, q => { const c = o.pc || '#c8485a'; q.rect(0, 1, 14, 1, HW.hi); q.rect(0, 2, 14, 1, HW.b); q.poly([[1, 3], [12, 3], [12, 23], [6.5, 18], [1, 23]], c); for (let y = 3; y < 24; y++) for (let x = 1; x < 13; x++) if (q.get(x, y)) q.set(x, y, sh(c, x < 3 ? .26 : x > 10 ? -.24 : y < 5 ? -.2 : 0)); stamp(q, 3, 7, MARK.farol, '#ffe8a8'); });
+    return p;
+  };
+
+  OS.macizo = o => {
+    const p = new Pix(54, 44), g = PALS[o.sea || 0], F0 = [['#ff8ab0', '#ffffff', '#ffd45a'], ['#b890f8', '#ffd45a', '#ffffff'], ['#ff7a5a', '#ffd45a', '#ffb0a0']][(o.v || 0) % 3], cx = 26, cy = 23, L = [];
+    part(p, 0, 0, 54, 44, q => {
+      tubo(q, cx, cy, cy + 7, 25, 12, '#b8a8b8', (u, y, x) => y > cy + 5 ? '#8f7f94' : (x + 60) % 12 === 0 ? '#94849a' : '#b8a8b8');
+      q.ell(cx, cy, 25, 12.4, '#fff8f4', 1); q.ell(cx, cy + .8, 24.4, 11.8, '#e0d4dc', 1); for (let k = 0; k < 14; k++) { const t = k / 14 * TAU; q.line(cx + Math.cos(t) * 22, cy + Math.sin(t) * 10.4, cx + Math.cos(t) * 25, cy + Math.sin(t) * 12, '#b8a8b8'); }
+      q.ell(cx, cy, 21, 9.6, '#94849a', 1); q.ell(cx, cy + 1, 20.4, 8.8, '#6a4438', 1); for (let k = 0; k < 16; k++) q.rect(cx - 18 + hash(k, 4, 9) * 36, cy + 4 + hash(k, 5, 9) * 4, 2, 1, '#8a5c48');
+    });
+    // plantas en coronas, de atrás hacia delante
+    for (const [n, r] of [[14, 1], [9, .58], [3, .16]]) for (let k = 0; k < n; k++) { const t = (k + (n & 1) * .5) / n * TAU; L.push([cx + Math.cos(t) * r * 17, cy - 1 + Math.sin(t) * r * 7, r > .8 ? 0 : r > .3 ? 1 : 2, k]); }
+    L.sort((a, b) => a[1] - b[1]); for (const [x, y, f, k] of L) part(p, Math.round(x) - 5, Math.round(y) - 9 - (f === 2 ? 2 : 0), 11, 13, q => { q.ell(5, 8.5, 3.8, 2.8, k & 1 ? g.e1 : g.tuft, 1); q.rect(3, 7, 2, 1, sh(g.tuft, .3)); if (o.sea === 3) { q.ell(5, 6.5, 3.4, 1.8, '#f4faff', 1); return; } const c = F0[f]; q.ell(5, 4.5, 2.7, 2.4, c, 1); q.rect(3, 6, 5, 1, sh(c, -.24)); q.rect(4, 3, 2, 1, sh(c, .5)); q.set(5, 4, c === '#ffd45a' ? '#c8642e' : '#ffb03a'); }, sh(g.e1, -.5));
+    return p;
+  };
+
+  // Áurea Lucerna, con su farol en alto
+  OS.estatua = () => {
+    const p = new Pix(52, 98), c = '#8ab8aa', l = '#cdeadc', d = '#5a8a80', cx = 24;
+    part(p, 0, 58, 50, 40, q => { q.rect(5, 20, 39, 16, '#c0b0c0'); q.rect(5, 20, 3, 16, '#dccfdc'); q.rect(40, 20, 4, 16, '#a090a6'); q.poly([[5, 1], [44, 1], [47, 15], [2, 15]], '#ece0e8'); q.rect(5, 1, 39, 1, '#ffffff'); q.rect(2, 15, 46, 4, '#cdbecc'); q.rect(2, 15, 46, 1, '#fff8fc'); q.rect(5, 19, 39, 2, '#8a7a90'); q.rect(2, 35, 46, 3, '#a898ac'); q.rect(2, 35, 46, 1, '#e4d8e4'); q.rect(13, 23, 23, 10, '#a87428'); q.rect(14, 23, 21, 9, '#e8b84a'); q.rect(14, 23, 21, 1, '#ffeaa8'); q.rect(17, 26, 15, 1, '#8a5a28'); q.rect(19, 29, 11, 1, '#8a5a28'); });
+    p.ell(cx + 1, 66, 17, 5, '#b8a8ba', 1); part(p, cx - 15, 58, 32, 14, q => { tubo(q, 15, 6, 8, 13, 4, d); disco(q, 15, 6, 13, 4, c); });
+    part(p, 0, 0, 52, 72, q => {
+      for (let y = 29; y < 68; y++) { const t = (y - 29) / 37, h = 6.5 + Math.pow(t, 1.3) * 5.5; for (let x = Math.round(cx - h); x <= cx + h; x++) { const u = (x - cx) / h; if (y > 63 + Math.sqrt(Math.max(0, 1 - u * u)) * 3) continue; const f = Math.sin(u * 7 + t * 1.2) * (.3 + t * .7), k = f + (u < -.35 ? .6 : u > .45 ? -.8 : 0); q.set(x, y, k > .55 ? l : k < -.6 ? d : c); } } // manto con pliegues
+      q.line(cx - 6, 33, cx - 8, 41, c, 4); q.line(cx - 8, 41, cx - 1, 44, c, 4); q.line(cx - 8, 32, cx - 10, 41, l); q.line(cx - 9, 44, cx - 1, 47, d); q.rect(cx - 3, 40, 8, 6, l); q.rect(cx - 3, 45, 8, 1, d); q.rect(cx + 1, 40, 1, 6, d); // libro
+      q.line(cx + 6, 33, cx + 15, 25, c, 5); q.line(cx + 5, 30, cx + 14, 23, l, 1); q.line(cx + 8, 35, cx + 16, 28, d, 1); q.rect(cx + 13, 21, 5, 4, l);
+      q.poly([[cx - 8, 34], [cx - 5, 27], [cx + 6, 27], [cx + 9, 34], [cx, 38]], c); q.line(cx - 7, 33, cx, 37, l); q.line(cx, 37, cx + 8, 33, d);
+      q.ell(cx, 20, 7.6, 8, d, 1); q.rect(cx - 7, 21, 3, 11, d); q.rect(cx + 5, 21, 3, 11, d); q.ell(cx, 21, 5.6, 6, l, 1); q.rect(cx + 3, 18, 2, 6, c); q.rect(cx - 2, 27, 4, 1, d); // melena y cara
+      for (const e of [-4, 1]) { q.rect(cx + e, 21, 3, 1, d); q.rect(cx + e, 22, 3, 1, '#2f5a58'); }
+      q.ell(cx, 15, 13, 4.8, sh(d, -.25), 1); q.ell(cx, 13.6, 13, 4.8, c, 1); q.ell(cx - 1, 13, 11, 3.6, l, 1); q.ell(cx, 12, 7.4, 3.6, d, 1); q.ell(cx, 8, 6.6, 6, c, 1); q.ell(cx - 1.5, 6, 4, 3.4, l, 1); q.rect(cx + 4, 6, 3, 5, d); // sombrero visto desde arriba
+    });
+    part(p, 34, 2, 13, 22, q => { farol(q, 1, 1, 1, '#c8902e'); });
+    for (const [x, y] of [[17, 53], [29, 50], [22, 59]]) p.rect(x, y, 2, 3, d); return p;
+  };
+
+  OS.parasol = o => {
+    const p = new Pix(58, 72), c = o.c || '#e8604a', cx = 28;
+    for (const s of [0, 1]) { const q0 = new Pix(17, 28); q0.rect(4, 17, 2, 9, HW.c); q0.rect(12, 17, 2, 9, HW.b); q0.rect(4, 9, 11, 7, HW.l); q0.rect(4, 9, 11, 1, HW.hi); q0.rect(4, 12, 11, 1, HW.a); q0.rect(4, 16, 11, 2, HW.b); q0.rect(1, 1, 3, 16, HW.a); q0.rect(1, 1, 3, 2, HW.hi); q0.rect(1, 1, 1, 24, HW.l); q0.rect(3, 4, 1, 13, HW.c); q0.rect(1, 17, 2, 9, HW.b); q0.outline(INK); p.blit(s ? q0.flip() : q0, s ? 37 : 3, 42); } // sillas: asiento visto desde arriba
+    part(p, cx - 9, 57, 20, 14, q => { tubo(q, 9, 8, 9, 7, 3, IRON.a); disco(q, 9, 8, 7, 3, IRON.l); q.rect(8, 0, 3, 9, IRON.b); q.rect(8, 0, 1, 9, IRON.hi); });
+    part(p, cx - 17, 39, 36, 23, q => { tubo(q, 17, 10, 12, 15, 8, HW.a); disco(q, 17, 10, 15, 8.2, '#fff0dc'); q.ell(17, 10.4, 11.6, 5.8, sh(c, .5), 1); q.ell(17, 10.6, 10.4, 5, '#fff8ec', 1); for (const [x, y] of [[9, 12], [22, 12]]) { q.ell(x + 1.5, y + 1, 3.6, 2, '#c8b0a8', 1); q.rect(x, y - 2, 4, 3, '#ffffff'); q.rect(x, y - 2, 4, 1, '#8a4a2a'); q.set(x + 4, y - 1, '#d8c8c8'); } });
+    p.rect(cx - 1, 28, 3, 21, HW.a); p.rect(cx - 1, 28, 1, 21, HW.hi); p.rect(cx + 1, 28, 1, 21, HW.c);
+    part(p, 0, 0, 58, 39, q => { // lona: los gajos salen de la punta
+      const rx = 26, ry = 14.5, cy = 18, ay = 11; for (let x = -rx; x <= rx; x++) { const e = Math.sqrt(1 - x * x / ((rx + .4) * (rx + .4))) * ry, gajo = y => Math.floor(((Math.atan2((y - ay) / ry, x / rx) / TAU + 1) * 10) % 10) & 1;
+        for (let y = Math.ceil(cy - e); y <= cy + e; y++) { const b = gajo(y) ? '#fff4e4' : c, u = x / rx, v = (y - ay) / ry; q.set(cx + x, y, sh(b, v < -.15 ? .22 : u < -.35 && v < .7 ? .14 : u > .5 ? -.18 : v > .85 ? -.08 : 0)); }
+        const b = gajo(cy + e) ? '#fff4e4' : c, n = 4 + Math.round(Math.abs(Math.sin((x + 26) * .42)) * 2); for (let k = 1; k <= n; k++) q.set(cx + x, cy + e + k, sh(b, k === 1 ? -.4 : -.22)); }
+      tubo(q, cx, 9, 10, 2, 1, '#c8902e'); q.ell(cx, 7.5, 2.4, 2.4, '#ffd45a', 1); q.set(cx - 1, 6, '#fffbe0'); });
+    return p;
+  };
+
+  OS.seat = () => {
+    const p = new Pix(42, 38);
+    for (const x of [4, 32]) part(p, x, 22, 6, 16, q => { q.rect(1, 1, 3, 12, IRON.a); q.rect(1, 1, 1, 12, IRON.hi); q.rect(0, 12, 5, 2, IRON.b); });
+    part(p, 1, 0, 40, 18, q => { for (const x of [5, 32]) { q.rect(x, 1, 3, 16, IRON.a); q.rect(x, 1, 1, 16, IRON.hi); } boards(q, 1, 2, 38, 5, HW.l, { s: 5, seed: 2 }); boards(q, 1, 9, 38, 5, HW.a, { s: 5, seed: 6 }); q.rect(1, 2, 38, 1, HW.hi); });
+    part(p, 0, 15, 42, 17, q => { boards(q, 1, 1, 40, 12, HW.l, { s: 4, seed: 3 }); for (let x = 1; x < 41; x++) q.set(x, 1, HW.c); q.rect(1, 13, 40, 3, HW.b); q.rect(1, 13, 40, 1, HW.hi); q.rect(1, 15, 40, 1, HW.c); });
+    for (const x of [0, 36]) part(p, x, 9, 6, 19, q => { q.rect(1, 1, 4, 13, IRON.l); q.rect(1, 1, 1, 13, IRON.hi); q.rect(4, 1, 1, 13, IRON.b); q.rect(1, 14, 4, 4, IRON.a); });
+    return p;
+  };
+
+  OS.carrito = () => {
+    const p = new Pix(62, 76), c = '#e0604a';
+    for (const x of [9, 50]) part(p, x - 1, 18, 5, 26, q => { q.rect(1, 1, 3, 24, HW.b); q.rect(1, 1, 1, 24, HW.hi); });
+    for (const x of [13, 48]) part(p, x - 9, 53, 20, 22, q => { q.ell(9, 8, 8, 7.5, HW.l, 1); q.ell(9, 12, 8, 8, HW.c, 1); q.ell(9, 12, 6, 6, '#fbdca0', 1); for (let a = 0; a < 4; a++) { const t = a / 4 * Math.PI; q.line(9 - Math.cos(t) * 6, 12 - Math.sin(t) * 6, 9 + Math.cos(t) * 6, 12 + Math.sin(t) * 6, HW.b); } q.ell(9, 12, 2, 2, '#e8b84a', 1); q.set(8, 11, '#fff0b0'); });
+    part(p, 3, 34, 56, 32, q => { // mostrador: cajón de hielo visto desde arriba y frente de tablas
+      q.poly([[4, 1], [51, 1], [54, 17], [1, 17]], '#4f8f9a'); q.rect(4, 1, 47, 1, '#a8dcd8'); q.poly([[6, 3], [49, 3], [51, 15], [4, 15]], '#c4e6f4'); for (let y = 4; y < 15; y++) for (let x = 5; x < 51; x++) { const h = hash(x >> 1, y >> 1, 12); if (q.get(x, y) && h > .62) q.set(x, y, h > .84 ? '#ffffff' : '#e8f8fe'); }
+      for (let i = 0; i < 9; i++) fishy(q, 9 + (i % 5) * 9 + (i > 4 ? 5 : 0), i > 4 ? 11 : 6, SILVER[i % 4], i & 1 ? 1 : -1);
+      boards(q, 1, 20, 54, 11, '#4f8f9a', { s: 5, seed: 4 }); q.rect(1, 17, 54, 3, '#8fc8c8'); q.rect(1, 17, 54, 1, '#d0f0ec'); q.rect(1, 20, 54, 1, '#2f5f6c'); });
+    part(p, 18, 53, 26, 14, q => { q.rect(1, 1, 24, 12, '#fbeac8'); q.rect(1, 1, 24, 1, '#ffffff'); q.rect(1, 12, 24, 1, '#c8a880'); const w = [...'PEZ'].reduce((a, ch) => a + GLY[ch].w + 1, 0) - 1; ptext(q, 'PEZ', 13 - (w >> 1), 3, '#a83a3a'); });
+    part(p, 0, 0, 62, 34, q => { for (let y = 2; y < 25; y++) { const t = (y - 2) / 22, h = 25 + Math.pow(t, .6) * 5; for (let x = Math.round(30.5 - h); x <= 30.5 + h; x++) { const u = (x - 30.5) / h, s = Math.floor((u + 1) * 4.5) & 1, k = s ? '#fff4e0' : c; q.set(x, y, sh(k, t < .1 ? .4 : t < .45 ? .14 : u > .72 ? -.16 : 0)); } } for (let x = 0; x < 61; x++) { const u = (x - 30) / 30.5, k = (u + 1) * 4.5, s = Math.floor(k) & 1, f = k - Math.floor(k), n = f > .12 && f < .88 ? 7 : 5; for (let y = 0; y < n; y++) q.set(x + 1, 25 + y, sh(s ? '#fff4e0' : c, y ? -.2 : -.42)); } });
+    return p;
+  };
+
+  OS.grua = o => {
+    const p = new Pix(136, 140);
+    part(p, 32, 104, 70, 36, q => { ashlar(q, 4, 20, 61, 14, '#a89aa4', 6); q.poly([[5, 1], [64, 1], [68, 15], [1, 15]], '#d4c6ca'); q.rect(5, 1, 59, 1, '#f4eae6'); for (let x = 14; x < 64; x += 12) q.line(x, 2, x + (x - 34) * .06, 14, '#b4a4ae'); q.rect(1, 15, 67, 4, '#bfb0b8'); q.rect(1, 15, 67, 1, '#f0e4e2'); q.rect(4, 19, 61, 2, '#75667a'); });
+    part(p, 38, 98, 58, 22, q => { tubo(q, 28, 9, 11, 27, 8, IRON.a, (u, y, x) => (x + 60) % 5 < 2 ? IRON.l : IRON.b); disco(q, 28, 9, 27, 8.4, IRON.l); q.ell(28, 9.4, 24, 6.8, IRON.a, 1); });
+    // contrapeso, vientos y mástil, que asoman por detrás del tejado
+    p.line(44, 66, 22, 72, HW.b, 6); p.line(44, 63, 22, 69, HW.hi, 1); p.line(64, 18, 22, 58, '#b08a54'); p.rect(60, 14, 9, 44, HW.a); p.rect(60, 14, 2, 44, HW.hi); p.rect(66, 14, 3, 44, HW.c); p.rect(59, 20, 11, 3, IRON.l); p.rect(59, 22, 11, 1, IRON.b); p.outline(INK);
+    p.blit(crateP(24, 11, 18, HW.b, { st: 'pino', ink: '#f4d8a0' }), 6, 55);
+    // cabina: pared baja y tejado grande
+    part(p, 42, 78, 50, 33, q => { boards(q, 2, 2, 45, 30, '#c8844a', { v: 1, s: 6, seed: 5 }); q.rect(2, 2, 45, 7, sh('#c8844a', -.45)); q.rect(5, 11, 17, 14, HW.d); q.rect(7, 13, 13, 10, o.on ? '#ffe28a' : '#8ad4e0'); q.rect(7, 13, 13, 3, o.on ? '#fff6c0' : '#d0f4f4'); q.rect(13, 13, 1, 10, HW.d); q.rect(7, 18, 13, 1, HW.d); q.rect(3, 25, 21, 2, HW.hi); q.rect(3, 27, 21, 1, HW.c); q.rect(28, 10, 14, 22, HW.d); q.rect(30, 12, 10, 20, '#4f8f9a'); q.rect(30, 12, 2, 20, '#8fc8c8'); q.rect(37, 21, 2, 2, '#ffe08a'); });
+    part(p, 34, 44, 66, 44, q => { techoV(q, 2, 63, 1, 40, C('#b8503c'), 4, { p: .15 }); q.rect(4, 41, 58, 2, sh('#b8503c', -.5)); for (const [x, y] of [[19, 13], [40, 22]]) { q.rect(x, y, 9, 6, HW.l); q.rect(x, y, 9, 1, HW.hi); q.rect(x, y + 5, 9, 1, HW.c); q.set(x + 1, y + 2, HW.d); q.set(x + 7, y + 3, HW.d); } });
+    p.line(68, 21, 118, 20, '#b08a54'); p.line(68, 27, 116, 25, '#7a5a4a');
+    // pluma articulada delante del mástil
+    part(p, 0, 0, 136, 80, q => { const ax = 72, ay = 66, bx = 119, by = 22, L = Math.hypot(bx - ax, by - ay), dx = (bx - ax) / L, dy = (by - ay) / L; for (let y = 10; y < 80; y++) for (let x = 60; x < 130; x++) { const t = (x - ax) * dx + (y - ay) * dy, n = -(x - ax) * dy + (y - ay) * dx; if (t < 0 || t > L || Math.abs(n) > 5) continue; const u = n / 5, z = t / L, fe = Math.abs(z - .28) < .045 || Math.abs(z - .62) < .045 || z < .05; q.set(x, y, sh(fe ? IRON.l : HW.a, u < -.55 ? .42 : u < 0 ? .16 : u < .5 ? -.12 : -.36)); } });
+    part(p, 63, 58, 18, 18, q => { q.ell(8, 7, 7, 6.6, IRON.l, 1); q.ell(8, 9, 7, 7, IRON.a, 1); q.ell(8, 9, 3, 3, IRON.hi, 1); q.ell(8, 9, 1.4, 1.4, IRON.c, 1); });
+    part(p, 109, 9, 22, 24, q => { q.ell(10, 8, 9, 7.4, IRON.hi, 1); q.ell(10, 12, 9, 9, IRON.a, 1); q.ell(10, 12, 6, 6, HW.l, 1); q.ell(10, 12, 4.6, 4.6, HW.a, 1); q.ell(10, 12, 2, 2, IRON.c, 1); });
+    // rueda del torno, con el canto visible por arriba
+    part(p, 87, 84, 32, 36, q => { q.ell(15, 12, 13.4, 11, HW.hi, 1); q.ell(15, 14, 13.4, 12, HW.l, 1); q.ell(15, 18, 13.4, 13.4, HW.b, 1); q.ell(15, 18, 10, 10, HW.d, 1); for (let a = 0; a < 4; a++) { const t = a / 4 * Math.PI + .2; q.line(15 - Math.cos(t) * 11, 18 - Math.sin(t) * 11, 15 + Math.cos(t) * 11, 18 + Math.sin(t) * 11, HW.a, 2); } for (let a = 0; a < 60; a++) q.set(15 + Math.cos(a / 60 * TAU) * 12.6, 18 + Math.sin(a / 60 * TAU) * 12.6, a > 28 && a < 50 ? HW.hi : HW.c); q.ell(15, 18, 3.6, 3.6, IRON.l, 1); q.ell(14.4, 17, 1.6, 1.4, IRON.hi, 1); });
+    part(p, 60, 0, 26, 17, q => { q.rect(3, 0, 2, 17, HW.b); q.poly([[5, 1], [22, 4], [5, 11]], '#e8b84a'); q.line(5, 2, 18, 4, '#fff0a8'); q.line(6, 10, 16, 6, '#b87a2a'); });
+    return p;
+  };
+  // la carga cuelga del extremo de la pluma
+  OVER.grua = (o, sx, sy, t) => { const a = Math.sin(t * .9 + o.x) * .1, L = 34 + Math.sin(t * .35 + o.x) * 7, x = sx + 119, y = sy + 30, ex = x + Math.sin(a) * L, ey = y + Math.cos(a) * L; X.globalAlpha = .3; X.drawImage(SH(28, 10), Math.round(ex - 14), sy + 128); X.globalAlpha = 1; X.fillStyle = INK; for (let i = 0; i <= L; i++) X.fillRect(Math.round(lerp(x, ex, i / L)), Math.round(y + i * Math.cos(a)), 1, 1); X.drawImage(o.x & 1 ? loadS(1) : memo('cargaP', () => { const p = new Pix(34, 42); p.rect(16, 0, 2, 5, IRON.a); for (const e of [5, 28]) p.line(17, 5, e, 16, '#e8cc90'); p.blit(crateP(24, 10, 16, '#c8844a', { st: 'farol' }), 4, 13); return p.outline(INK).cv(); }), Math.round(ex - 17), Math.round(ey)); };
+
+  // fuente de la plaza: tres vasos de agua, cada uno con su borde, y el farol que nunca se apaga
+  OS.fuenteg = () => {
+    const p = new Pix(96, 112), s = '#dccfd6', w = '#54bce8', cx = 47, cy = 83, vaso = (q, x, y, r, ry, h) => { tubo(q, x, y, y + h, r, ry, s); q.ell(x, y, r, ry, '#fff8fa', 1); q.ell(x, y + .8, r - .6, ry - .7, s, 1); q.ell(x, y, r - 3, ry - 2, '#7a6c88', 1); q.ell(x, y + 1.2, r - 3.6, ry - 2.6, w, 1); };
+    p.ell(cx + 4, cy + 9, 43, 17, AL('#173848', 100), 1);
+    part(p, 0, 58, 96, 54, q => { const y = 25; tubo(q, cx, y, y + 8, 43, 17, '#cbbcc8', (u, v, x) => v > y + 6 ? '#9c8ca2' : (x + 80) % 14 === 0 ? '#9c8ca2' : '#cbbcc8'); q.ell(cx, y, 43, 17.4, '#fff8fa', 1); q.ell(cx, y + .9, 42.4, 16.7, s, 1); for (let k = 0; k < 20; k++) { const a = k / 20 * TAU; q.line(cx + Math.cos(a) * 38, y + Math.sin(a) * 14, cx + Math.cos(a) * 42.6, y + Math.sin(a) * 16.8, '#b4a4b6'); } q.ell(cx, y, 37.6, 13.6, '#7a6c88', 1); q.ell(cx, y + 1.6, 37, 12.2, w, 1); q.ell(cx, y + 1, 25, 8, '#74d0f2', 1); q.ell(cx, y + .6, 17, 5.4, '#a4e8fa', 1); });
+    for (const [x, y] of [[18, 82], [28, 90], [40, 93], [62, 92], [75, 85], [70, 78]]) { p.ell(x, y, 2, 1, '#ffd860', 1); p.set(x - 1, y, '#fff4c0'); }
+    part(p, cx - 10, 60, 21, 28, q => { for (let y = 1; y < 26; y++) { const r = 5 + Math.pow(y / 25, 2) * 3; for (let x = -Math.round(r); x <= r; x++) { const u = x / r; if (y < 23 + Math.sqrt(Math.max(0, 1 - u * u)) * 3) q.set(10 + x, y, sh(s, luz(u))); } } });
+    part(p, cx - 27, 45, 55, 27, q => vaso(q, 27, 11, 25, 9, 4)); part(p, cx - 6, 36, 13, 18, q => tubo(q, 6, 2, 13, 4, 1.8, s));
+    part(p, cx - 17, 26, 35, 19, q => vaso(q, 17, 8, 15, 6, 3));
+    part(p, cx - 8, 25, 17, 12, q => { tubo(q, 8, 4, 6, 7, 3, '#c88a30'); disco(q, 8, 4, 7, 3, '#e8b040'); });
+    part(p, cx - 10, 0, 21, 31, q => { for (let j = 0; j < 11; j++) { const r = 1 + j * .85; for (let x = -Math.round(r); x <= r; x++) q.set(10 + x, 1 + j, sh('#d8982e', x < -r * .2 ? .42 : x < r * .3 ? .1 : -.3)); } q.rect(1, 12, 19, 2, '#a86c22'); q.rect(1, 12, 19, 1, '#ffd870'); q.rect(3, 14, 15, 14, '#ffd870'); q.rect(4, 14, 5, 14, '#fffbe0'); q.poly([[10.5, 16], [14, 25], [7, 25]], '#ff8a3a'); q.rect(10, 21, 2, 4, '#ffe08a'); for (const x of [3, 17]) q.rect(x, 14, 1, 14, '#8a5a28'); q.rect(2, 27, 17, 2, '#c88a30'); });
+    return p;
+  };
+  OVER.fuenteg = (o, sx, sy, t) => { for (let i = 0; i < 34; i++) { const k = (t * .9 + i / 34 * 3) % 1, e = i & 1 ? 1 : -1, a = i % 3; X.fillStyle = i % 4 ? '#c8f4ff' : '#ffffff'; if (a) X.fillRect(Math.round(sx + 47 + e * (13 + k * 6)), Math.round(sy + 36 + k * k * 20), 2, 3); else X.fillRect(Math.round(sx + 47 + e * (23 + k * 8)), Math.round(sy + 58 + k * k * 25), 2, 4); } };
+  NOSH.add('fuenteg');
+
+  OS.relojc = o => {
+    const p = new Pix(38, 88), i = '#3f5468', cx = 18, fy = 18;
+    part(p, 5, 66, 28, 22, q => { tubo(q, 13, 13, 15, 12, 4.4, sh(i, -.1)); disco(q, 13, 12.5, 12, 4.6, sh(i, .16)); tubo(q, 13, 7, 11, 8, 3, i); disco(q, 13, 7, 8, 3, sh(i, .24)); });
+    part(p, cx - 7, 30, 15, 46, q => { for (let y = 1; y < 44; y++) { const r = y > 36 ? 3 + (y - 36) * .3 : 3; for (let x = -Math.round(r); x <= r; x++) q.set(7 + x, y, sh(i, luz(x / r))); } for (const y of [6, 24]) { tubo(q, 7, y, y + 2, 5, 1.6, i); disco(q, 7, y, 5, 1.6, sh(i, .34)); } });
+    part(p, 0, 0, 38, 36, q => { q.ell(cx, fy - 3, 15, 13.5, sh(i, .38), 1); q.ell(cx, fy - 1.5, 15.4, 14.4, sh(i, .12), 1); q.ell(cx, fy + 1, 15, 14.6, sh(i, -.12), 1); q.ell(cx, fy + 1, 13, 12.6, '#a87428', 1); q.ell(cx, fy + .4, 12.6, 12.2, '#e8b84a', 1); q.ell(cx, fy + 1, 11, 10.6, o.on ? '#ffe28a' : '#d8ccc4', 1); q.ell(cx, fy + 1.8, 10.8, 9.8, o.on ? '#fff4b8' : '#fffaec', 1); });
+    part(p, cx - 4, 0, 9, 8, q => { q.ell(4, 3.4, 3, 2.6, '#e8b84a'); q.set(3, 2, '#fff6c8'); });
+    const y0 = fy + 1, h = o.hh || 0; for (let k = 0; k < 12; k++) { const x = cx + Math.sin(k / 12 * TAU) * 8.6, y = y0 - Math.cos(k / 12 * TAU) * 8.2; p.set(Math.round(x), Math.round(y), INK); if (k % 3 === 0) p.set(Math.round(x - Math.sin(k / 12 * TAU)), Math.round(y + Math.cos(k / 12 * TAU)), INK); }
+    p.line(cx, y0, cx + Math.sin(h / 12 * TAU) * 5, y0 - Math.cos(h / 12 * TAU) * 5, '#a83a4a', 2); p.line(cx, y0, cx + Math.sin(h * TAU) * 7, y0 - Math.cos(h * TAU) * 7, INK); p.ell(cx, y0, 1, 1, '#e8b84a', 1); return p;
+  };
+
+  // buzón de columna, con la tapa abombada
+  OS.buzonc = () => {
+    const p = new Pix(24, 38), c = '#e0a02e';
+    part(p, 2, 26, 20, 12, q => { tubo(q, 9, 5, 7, 8, 3, '#8a5a2a'); disco(q, 9, 5, 8, 3, '#b87a34'); });
+    part(p, 3, 7, 18, 27, q => { tubo(q, 8, 3, 21, 7, 3, c); for (let x = -7; x <= 7; x++) { const e = Math.sqrt(1 - x * x / 53) * 3; q.set(8 + x, 20 + e, sh(c, -.4)); } q.rect(3, 9, 11, 3, INK); q.rect(3, 12, 11, 1, sh(c, .5)); q.rect(4, 15, 9, 7, '#fff4dc'); q.rect(4, 21, 9, 1, '#d8bc98'); q.line(4, 15, 8, 18, '#c89a6a'); q.line(12, 15, 8, 18, '#c89a6a'); q.rect(8, 18, 1, 1, '#d8484a'); });
+    part(p, 0, 0, 24, 15, q => { tubo(q, 11, 7, 9, 10, 4, sh(c, -.1)); q.ell(11, 7, 10, 4.4, c, 1); q.ell(11, 5.4, 8, 4, sh(c, .22), 1); q.ell(9, 4, 4.6, 1.8, sh(c, .56), 1); });
+    return p;
+  };
+
+  // arbusto por pisos, como las copas; las flores miran hacia arriba
+  OS.bush = o => {
+    const p = new Pix(32, 31), rp = RAMPS.oak[o.sea || 0].map(C); crown(p, 15, 2, [[10, 9], [18, 13], [26, 14]], rp, { lw: 6, amp: 2.4, sd: 2, droop: 5 }); p.outline();
+    if (o.b) for (const [x, y, g] of [[11, 7, 0], [20, 8, 0], [7, 14, 0], [15, 14, 1], [24, 15, 0], [11, 21, 1], [20, 21, 1]]) {
+      if (o.sea === 1) { p.ell(x, y + 1, 2.4, 2.4, rp[0], 1); p.ell(x, y, 2, 2, '#7a48b8'); p.set(x - 1, y - 1, '#d8b8ff'); continue; }
+      const r = g ? 3 : 2.3; p.ell(x, y + 1.4, r + .8, r * .8 + .8, rp[0], 1); p.ell(x, y, r + .4, r * .8, '#ffffff', 1); for (const e of [-1, 1]) p.set(x + e * 2, y + (g ? 2 : 1), '#d4dcec'); p.rect(x - 1, y - (g ? 1 : 0), 2, g ? 2 : 1, '#f09838'); if (g) p.set(x - 1, y - 1, '#ffd070');
+    }
+    return p;
+  };
+
+  // casa del árbol: el roble crece detrás y asoma por encima del tejado de musgo; puerta en medio y una ventana a cada lado
+  OS.tronco = o => {
+    const W = 164, H = 172, p = new Pix(W, H), sea = o.sea || 0, L = rampOf(LEAF.oak[sea]), B = '#94623e', bl = sh(B, .26), bd = sh(B, -.26), bk = sh(B, -.5), cx = 90, base = 162, ale = 126, rf = C(sea === 3 ? '#8aa898' : '#6a8f4a');
+    const corteza = (q, f, y0, y1) => { for (let y = y0; y < y1; y++) { const [a, b] = f(y); for (let x = Math.round(a); x <= b; x++) { const u = (x - a) / (b - a), w = x + Math.sin(y * .1 + x * .06) * 2.6 + 40, k = w % 7, nudo = hash(Math.floor(w / 7), y >> 4, 5) < .25 && (y & 15) < 2; q.set(x, y, k < 1 || nudo ? bk : k < 2.3 ? (u > .72 ? B : bl) : k > 5.4 ? bd : u > .8 ? bd : B); } } };
+    const copa = (x, y, h, r, e) => part(p, 0, 0, W, H, q => canopy(q, x, y, h, f => r * Math.pow(Math.max(.03, Math.sin((f * .9 + .04) * Math.PI)), e) + 3, L));
+    part(p, 0, 0, W, H, q => { corteza(q, y => { const t = Math.max(0, y - 62) * .4; return [75 - t, 105 + t]; }, 40, 84); for (const e of [-1, 1]) { q.line(cx + e * 12, 62, cx + e * 34, 44, e < 0 ? B : bd, 7); q.line(cx + e * 12, 59, cx + e * 33, 41, bl, 2); } });
+    copa(52, 16, 38, 22, .55); copa(128, 18, 36, 21, .55); copa(cx, 5, 53, 38, .55); somb(p, 70, 57, 40, 5);
+    // pared de corteza con raíces
+    part(p, 0, 0, W, H, q => { corteza(q, y => { const t = Math.pow(Math.max(0, (y - 142) / 21), 2); return [42 - t * 8, 138 + t * 8]; }, ale - 6, base + 1); for (const [x, x2] of [[27, 44], [153, 136]]) { q.poly([[x, base + 1], [x2, base - 14], [x2, base + 1]], B); q.line(x, base, x2, base - 13, bl); } });
+    somb(p, 38, ale + 3, 104, 5);
+    part(p, 0, 0, W, H, q => { techoV(q, 31, 149, 74, ale, rf, 4, { paja: 1, p: .16 }); q.rect(31, ale, 119, 3, sh(rf, -.42)); for (let x = 32; x < 149; x += 3) q.rect(x, ale + 3, 2, 1 + (hash(x, 1) * 2 | 0), sh(rf, -.3)); nieveV(q, sea, 14); }); for (let k = 0; k < 7; k++) { const r = Math.round(30 * Math.sqrt(1 - k * k / 49)); somb(p, cx - r, 75 + k, r * 2, 1, -.2); }
+    if (sea !== 3) for (const [x, y, c] of [[62, 92, '#ffffff'], [104, 88, '#ffd45a'], [74, 104, '#ff9ac0'], [116, 101, '#ffffff'], [92, 97, '#ff9ac0']]) { p.rect(x - 1, y, 3, 1, c); p.rect(x, y - 1, 1, 3, c); p.set(x, y, '#e8903a'); p.rect(x - 1, y + 2, 3, 1, sh(rf, -.3)); }
+    chimV(p, 122, 66, 30, '#b4a89c', 'ash'); if (sea === 3) p.rect(122, 62, 15, 2, '#f8fcff');
+    door2(p, cx - 8, base - 29, '#c0503c', 1); steps2(p, cx - 13, H - 14, 26);
+    for (const x of [46, 120]) { win2(p, x, base - 32, o.lit, 0, 0); part(p, x - 4, base - 20, 22, 10, q => { q.rect(1, 3, 19, 5, HW.a); q.rect(1, 3, 19, 1, HW.hi); q.rect(1, 7, 19, 1, HW.c); for (let k = 0; k < 5; k++) { q.rect(2 + k * 3.6, 1, 3, 2, '#4a9a58'); q.set(3 + k * 3.6 | 0, 1, sea === 3 ? '#ffffff' : ['#ff8ab0', '#ffd45a', '#ffffff'][k % 3]); } }); }
+    part(p, 105, base - 34, 11, 19, q => { q.rect(1, 1, 6, 2, IRON.a); q.rect(5, 3, 1, 2, IRON.b); q.poly([[5, 4], [9, 8], [1, 8]], IRON.l); q.rect(2, 8, 7, 7, '#ffd870'); q.rect(4, 9, 3, 5, '#fff6c8'); q.rect(1, 15, 9, 2, IRON.a); });
+    for (const [x, y, r] of [[34, base - 4, 5], [42, base + 2, 4], [146, base, 4]]) part(p, x - 7, y - 6, 15, 13, q => { q.rect(6, 5, 3, 6, '#f8ecd8'); q.ell(7, 5, r, r * .8, '#e0566a'); q.ell(6, 3.4, r * .5, r * .3, '#ff9aa4', 1); q.set(5, 5, '#fff'); q.set(9, 4, '#fff'); });
+    return p;
+  };
+  OVER.tronco = (o, sx, sy, t) => { if (G.sea === 3 || G.night > .1) smoke(sx + 129, sy + 60, t); };
+  // lo que ocupa cada pieza en el suelo [ancho, fondo]: se puede pasar por detrás de lo que es alto, y entonces se transparenta
+  const PIE = { grua: [66, 28], bolardo: [18, 10], carrito: [54, 22], pinom: [24, 14], catal: [18, 10], ancla: [50, 24], nasas: [50, 24], clamp: [20, 11], macizo: [48, 20], estatua: [44, 26], parasol: [46, 16], seat: [36, 16], relojc: [22, 12], buzonc: [16, 10], bush: [20, 12] };
+  const PIES = { fuenteg: [[5, 6, 91, 44], [30, -28, 66, 6]], tronco: [[-12, -34, 92, 24]] }; // los que necesitan medidas propias, desde la esquina de su casilla
+  const cuerpoP = cuerpo; cuerpo = function (o) { if (PIES[o.t]) return PIES[o.t]; const q = PIE[o.t]; if (!q) return cuerpoP(o); const [w, h] = footOf(o); return [[w * 8 - q[0] / 2, h * 16 - q[1], w * 8 + q[0] / 2, h * 16]]; };
+  for (const t of ['carrito', 'ancla', 'parasol', 'pinom']) TALL.add(t);
+  // el catalejo quedaba detrás de un noray: se pone en el hueco de al lado, también en partidas guardadas
+  const hueco = m => { const o = m && m.objs.find(q => q.t === 'catal' && q.x === 160 && q.y === 104 && !q.pl); if (!o || !m.free(162, 104)) return; m.del(o); m.add({ ...o, x: 162 }); };
+  const seta = m => { const o = m && m.objs.find(q => q.t === 'gseta' && q.x === 28 && q.y === 144 && !q.pl), c = m && m.objs.find(q => q.t === 'tronco' && q.x === 22); if (!o || !c) return; m.del(o); if (m.free(29, 144, 2, 1)) m.add({ ...o, x: 29 }); else m.add(o); }; // la seta gigante deja sitio al alero
+  const genP = genValle; genValle = function (s) { const m = genP(s); hueco(m); seta(m); return m; };
+  const loadP = load; load = function () { const r = loadP.apply(this, arguments); if (r && G.maps) { hueco(G.maps.valle); seta(G.maps.valle); } return r; };
+
+  for (const t of ['clamp', 'grua']) wOn(t, () => ({ on: portLit() }));
+  wOn('relojc', () => ({ on: portLit(), hh: Math.floor(G.min / 30) / 2 % 24 })); wOn('tronco', () => ({ sea: G.sea, lit: G.night > .45 }));
+  for (const t of ['macizo', 'pinom']) wOn(t, () => ({ sea: G.sea }));
+}

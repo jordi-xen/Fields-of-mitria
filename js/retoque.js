@@ -74,7 +74,7 @@ Object.assign(OS, {
     part(p, 0, 0, W, H, q => { corteza(q, y => { const t = Math.pow(Math.max(0, (y - 116) / 22), 2); return [18 - t * 9, 100 + t * 9]; }, 90, base + 2); for (const [x, y, x2] of [[6, 137, 20], [111, 137, 99]]) { q.poly([[x, y], [x2, y - 13], [x2, y]], B); q.line(x, y - 1, x2, y - 12, bl); } }); // pared de corteza y raíces
     for (let x = 18; x <= 100; x++) for (let y = 94; y < 100; y++) if (p.get(x, y)) p.set(x, y, sh(p.get(x, y), -.42));
     { const q = new Pix(W, H); thatchRoof(q, 7, 52, 105, 44, rf); if (o.sea === 3) for (let x = 0; x < W; x++) { const lim = 14 + Math.round(Math.sin(x * .5) * 3 + Math.sin(x * .17) * 4); for (let y = 0, n = 0; y < H && n < lim; y++) if (q.get(x, y)) { q.set(x, y, n > lim - 3 ? '#c4d6ec' : '#f8fcff'); n++; } } q.outline(); p.blit(q, 0, 0); }
-    p = extr(p, 20, { y0: 52, m: 14, techo: [0, 95, C(rf)] }); ventL(p, 105, 101, 14, HW.l, lit); tras.blit(p, 0, 0); p = tras;
+    tras.blit(p, 0, 0); p = tras;
     part(p, 0, 0, W, H, q => { corteza(q, y => { const t = Math.max(0, y - 52) * .5; return [44 - t, 70 + t]; }, 30, 63); q.poly([[38, 62], [76, 62], [70, 67], [57, 64], [45, 68]], B); q.line(68, 42, 82, 32, B, 5); q.line(46, 42, 33, 33, B, 5); }); part(p, 0, 0, W, H, q => canopy(q, 57, 1, 46, f => 34 * Math.pow(Math.max(.02, Math.sin((f * .9 + .02) * Math.PI)), .55) + 3, L)); // el tronco atraviesa la cumbrera
     p.obox(88, 38, 15, 26, '#9c9088'); ashlar(p, 89, 44, 13, 19, '#b4a89c'); p.obox(87, 36, 17, 7, '#c4b8ac'); p.rect(91, 37, 9, 2, '#2a2028'); // chimenea
     door2(p, dx - 8, base - 29, '#c0503c', 1); steps2(p, dx - 13, H - 14, 26);

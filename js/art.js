@@ -37,7 +37,7 @@ function crown(p, cx, top, rows, rp, o = {}) {
 }
 const ROWS = {
   round: [[12, 16], [21, 23], [30, 27], [39, 29], [47, 29], [55, 27], [62, 21]],
-  pine: [[11, 8], [23, 14], [34, 19], [44, 23], [53, 26], [62, 27]],
+  pine: [[11, 11], [22, 17], [33, 22], [43, 26], [53, 28], [62, 27]],
 };
 function treeSprite(kind, sea, stage, fruit) {
   return memo(['tree', kind, sea, stage, fruit].join(), () => {
