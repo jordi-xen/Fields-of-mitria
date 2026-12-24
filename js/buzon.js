@@ -6,7 +6,7 @@ const sinLeer = () => G.letters.filter(l => !l.v).length;
 function avisaBuzon() { const o = G.maps.valle.objs.find(q => q.t === 'mailbox'); if (o) o.mail = sinLeer(); }
 // una carta es nueva, y sale en dorado, hasta que se pulsa «Leída»; entonces pasa a la otra pestaña
 W.buzon = function (u) {
-  const w = 306, h = 200, x = VW - w >> 1, y = (VH - h >> 1) - 6, FI = 11; panel(x, y, w, h, 'Buzón', 'd_scroll'); if (!G.ui) return;
+  const w = 306, h = 200, x = VW - w >> 1, y = (VH - h >> 1) - 6, FI = 11; panel(x, y, w, h, u.co ? 'Correos' : 'Buzón', 'd_scroll'); if (!G.ui) return;
   // la misma pulsación que abre el buzón no puede cerrarlo
   if (u.listo && (just.e || just[' '])) return close(); u.listo = 1;
   const lx = x + 8, ly = y + 24, dx = x + 120, dw = w - 128, dh = h - 32, nn = sinLeer(), pon = v => { u.vis = v; u.l = null; u.sc = 0; };

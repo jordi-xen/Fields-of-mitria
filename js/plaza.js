@@ -26,7 +26,7 @@ Object.assign(BLD, {
   clon: cz(8, [3, '#e8f0f4'], '#3f78a8', 'La Lonja', { fl: 0, rh: 72, rf: 'alero', c: '#eef4f4', w: 'plank', g: '#7ab0cc', gw: 'plank', t: '#4a86a8', gab: [.7, 34], dor: [.25], shop: '#4a90c0', sign: 'f_tuna', s: 9 }),
   cobra: cz(7, [3, '#c8603a'], '#d08a30', 'Ladrillo & Hijas, camas y cocinas', { fl: 0, rh: 78, rf: 'pico', c: '#c8785a', w: 'brick', g: '#c8b8a8', gw: 'piedra', t: '#ffe8c0', shop: '#f0b83a', sign: 'i_bar', ap: -8, chim: .86, s: 10 }),
   cluxe: cz(6, [2, '#d8a83a'], '#56407a', 'Maison Octavio, decoración', { fl: 0, rh: 74, rf: 'campana', c: '#f0def4', g: '#d8c0e4', t: '#fff8ff', shop: '#8a4a9a', sign: 'diamond', dor: [.28, .72], s: 11 }),
-  cinmo: cz(6, [2, '#3f8a6a'], '#c85a4a', 'Inmobiliaria Tres Llaves', { fl: 0, rh: 70, rf: 'alero', c: '#fdf0d4', g: '#5aa08a', gw: 'plank', t: '#6a4434', tim: 1, gab: [.3, 28], shop: '#3f9a7a', sign: 'd_key', chim: .85, s: 12 }),
+  cinmo: cz(6, [2, '#2f5f9a'], '#c0504a', 'Correos de Puerto Áurea', { fl: 0, rh: 70, rf: 'alero', c: '#ffdf86', g: '#5a80b4', gw: 'plank', t: '#fff6e0', gab: [.3, 28], shop: '#2f5f9a', sign: 'carta_', chim: .85, s: 12 }),
   vatic: cz(5, [3, '#c8543e'], '#6a4a7a', 'El Ático Torcido', { fl: 0, rh: 88, rf: 'pico', c: '#f8dcb8', g: '#b8a8b4', gw: 'piedra', t: '#7a4a3c', tim: 1, ap: -9, chim: .84, s: 13 }),
   vhied: cz(6, [2, '#d8803a'], '#4f8a5a', 'Casa de la Hiedra', { fl: 0, rh: 82, rf: 'alero', c: '#f4e6cc', g: '#b0a0a8', gw: 'piedra', t: '#7a5238', tim: 1, gab: [.7, 42], dor: [.24], chim: .12, ivy: 2, s: 14 }),
   vcana: cz(6, [3, '#f0c04a'], '#2f7f90', 'Casa del Canal', { fl: 1, rh: 84, rf: 'pico', c: '#a8d8e0', w: 'plank', g: '#e8dcd0', gw: 'piedra', t: '#fffaf0', ap: 5, bal: 1, chim: .2, s: 15 }),
@@ -227,7 +227,7 @@ NPCS.bruno.h[1] = [15, 'valle', 153, 84]; NPCS.zoe.h[1] = [18, 'valle', 179, 93]
 
 /* ---- interiores ---- */
 Object.assign(ROOMS, {
-  cinmo: { f: '#3f7a64', k: 'stripe', w: ['#f0f4e0', '#d4e8d0'], z: '#8a5a3a', tile: ['#d8c8b4', '#e8dcc8', '#b8a48c'], fl: 'diamond' },
+  cinmo: { f: '#2f4f86', k: 'stripe', w: ['#fff0c0', '#ffe198'], z: '#3f68a4', tile: ['#d8c8b4', '#e8dcc8', '#b8a48c'], fl: 'diamond' },
   vc_atico: { f: '#8a5236', k: 'timber', w: ['#f8e4c4', '#ecd0a8'], z: '#8a5a3a' }, vc_hiedra: { f: '#4a7a5a', k: 'lattice', w: ['#e8f4dc', '#c4e0b8'], z: '#7a5a3c' }, vc_canal: { f: '#3f7f94', k: 'board', w: ['#e4f2f6', '#c0dce6'], z: '#5a8ca4' },
   vc_torre: { f: '#4a4478', k: 'stripe', w: ['#c8c0e8', '#b0a4d8'], z: '#5a4a7a', tile: ['#8a80b0', '#9c92c0', '#6a6090'], fl: 'octo' }, vc_mirador: { f: '#a8405a', k: 'column', w: ['#fbe4d8', '#f0ccc0'], z: '#b87a50', tile: ['#f8ece4', '#e8d0c8', '#c8a8a0'], fl: 'diamond' },
 });
@@ -240,7 +240,7 @@ Object.assign(LAY, {
   vc_torre: [['starmap', 2, 1, W1], ['iwin', 5, 1, W1], ['starmap', 8, 1, W1], ['iwin', 11, 1, W1], ['gclock', 1, 3], ['gclock', 4, 3], ['gclock', 7, 3], ['books', 2, 2], ['books', 5, 2], ['stove', 11, 2], ['telescope', 8, 3], ['kitchen', 8, 5], ['bed', 1, 5], ['nightstand', 2, 5], ['rrug', 4, 6, wall({ w: 5, h: 3, c: '#e0d8f4', q: '#6a5aa8' })], ['rtable', 5, 7, { k: 'te' }], ['armch', 4, 7, chs('#6a5aa8')], ['armch', 7, 7, chs('#6a5aa8', 1)], ['globe', 13, 5], ['wbench', 11, 7], ['lectern', 13, 8], ['crystals', 1, 8, { c: '#8a9aff' }], ['chairs', 9, 10], ['dtable', 10, 10], ['chairs', 12, 10, { f: 1 }], ['gclock', 1, 11], ['pstand', 3, 11], ['ptree', 13, 11]],
   vc_mirador: [['banner', 2, 1, wall({ c: '#a8405a' })], ['iwin', 4, 1, W1], ['painting', 7, 1, W1], ['iwin', 10, 1, W1], ['painting', 13, 1, W1], ['iwin', 16, 1, W1], ['banner', 18, 1, wall({ c: '#a8405a' })], ['bed', 1, 3], ['bed', 2, 3], ['nightstand', 3, 3], ['books', 5, 2], ['books', 7, 2], ['gclock', 9, 3], ['espejo', 4, 3], ['kitchen', 12, 2], ['stove', 16, 2], ['piano', 15, 9], ['alf_a', 8, 7, { over: 1 }], ['sofa', 9, 6, chs('#c8505a')], ['rtable', 9, 8, { k: 'te' }], ['armch', 7, 8, chs('#c8505a')], ['armch', 13, 8, chs('#c8505a', 1)], ['alf_r', 14, 5, { over: 1 }], ['chairs', 14, 6], ['dtable', 15, 6], ['chairs', 17, 6, { f: 1 }], ['acuario', 1, 7], ['busto', 6, 5], ['busto', 13, 5], ['armor', 19, 5], ['globe', 4, 7], ['telescope', 1, 9], ['pshelf', 2, 12], ['ptree', 1, 13], ['ptree', 19, 13], ['pstand', 19, 9], ['vase', 7, 12], ['vase', 13, 12], ['flamp', 12, 10], ['gramola', 18, 12], ['cakes', 15, 12], ['cat', 5, 10, { c: '#e89a4c' }]],
 });
-ROOMN.cinmo = 'Inmobiliaria Tres Llaves'; for (const q of CASAS) ROOMN['vc_' + q.id] = q.n;
+ROOMN.cinmo = 'Correos de Puerto Áurea'; for (const q of CASAS) ROOMN['vc_' + q.id] = q.n;
 const citZ = cityRooms; cityRooms = function () {
   const Q = citZ(), R0 = (id, w, h, fl, ex) => { const m = Q[id] = room(id, w, h, fl); m.g[m.i(ex, h + 3)] = GR.SLAB; m.warps.push({ x: ex, y: h + 3, to: 'valle', tx: 0, ty: 0 }); return m; }; R0('cinmo', 12, 8, GR.TILE, 6); for (const q of CASAS) R0('vc_' + q.id, q.w, q.h, ['torre', 'mirador'].includes(q.id) ? GR.TILE : GR.WOOD, q.ex);
   for (const q of CITS) if (q[3] && Q[q[3]]) { const [x, y] = doorOf(q), w = Q[q[3]].warps.find(z => z.to === 'valle'); if (w) { w.tx = x; w.ty = y + 1; } } return Q;
@@ -251,7 +251,7 @@ const interZ = interiors; interiors = function () { const Q = interZ(); for (con
 /* ---- comprar, visitar y vivir ---- */
 const TASA = 'Inmobiliaria Tres Llaves';
 function sinCartel() { const v = G.maps.valle; if (v) for (const o of v.objs.filter(o => o.t === 'vende' && has('casas', o.cid))) { v.del(o); v.ch = {}; } } // casa comprada: fuera el cartel
-function comprar(q) { if (!G.ui || !G.ui.ay) return; const p = P(); payTo(q.p, `${q.n} · ${ayA}`, () => { (p.casas = p.casas || {})[q.id] = {}; suya(G.maps['vc_' + q.id]); sinCartel(); G.banner = { s: q.n, u: '¡Es tuya! Las llaves están en tu bolsillo', t: 5 }; G.ui = null; sfx('level'); stat('casa'); }); if (miCasa(q)) save(); }
+function comprar(q) { if (!G.ui || !G.ui.ay) return; const p = P(); payTo(q.p, `${q.n} · ${ayA}`, () => { (p.casas = p.casas || {})[q.id] = {}; suya(G.maps['vc_' + q.id]); sinCartel(); mudaCorreo(); G.banner = { s: q.n, u: '¡Es tuya! Las llaves están en tu bolsillo', t: 5 }; G.ui = null; sfx('level'); stat('casa'); }); if (miCasa(q)) save(); }
 function suya(m) { for (const o of m.objs) if (o.fix && (ITEMS[o.t] && ITEMS[o.t].place || o.t === 'chest')) { delete o.fix; o.pl = 1; } }
 function visitar(q) { G.ui = null; G.tour = 1; goMap('vc_' + q.id, q.ex, q.h + 2); G.tour = 0; sfx('door'); msg('Estás de visita. Mirar es gratis.'); }
 const goMapZ = goMap; goMap = function (id, x, y) {
