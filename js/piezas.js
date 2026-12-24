@@ -243,16 +243,191 @@
     return p;
   };
   OVER.tronco = (o, sx, sy, t) => { if (G.sea === 3 || G.night > .1) smoke(sx + 129, sy + 60, t); };
+  // Teatro Lucerna: azotea con antepecho, cúpula redonda vista desde arriba y marquesina con vuelo
+  const teatro = (sea, lit) => memo(['teatro', sea, lit].join(), () => {
+    const W = 156, H = 156, p = new Pix(W, H), base = 152, cx = 78, B = BLD.cteat, c = B.city.c, tr = B.city.t, rf = sea === 3 ? mix(B.roof, '#ffffff', .2) : B.roof, nv = sea === 3, su = nv ? '#e4eefa' : '#d2a890';
+    p.rect(5, 104, 146, base - 103, OUT); cwall(p, 6, 104, 144, base - 104, c); p.rect(6, base - 6, 144, 6, '#a89ca4'); p.rect(6, base - 7, 144, 1, OUT);
+    for (const x of [6, 145]) for (let y = 112; y < base - 8; y += 8) { p.rect(x, y, 5, 5, tr); p.rect(x, y + 4, 5, 1, sh(tr, -.25)); }
+    for (const x of [15, 36, 110, 131]) cwin(p, x, base - 26, 11, 14, tr, lit && x !== 36, 2);
+    for (const [x, k] of [[53, '#4a6ab0'], [92, '#3f8a72']]) part(p, x, base - 28, 14, 20, q => { q.rect(1, 1, 11, 17, '#c8902e'); q.rect(1, 1, 11, 1, '#ffe08a'); q.rect(2, 2, 9, 15, k); q.ell(6, 7, 2.6, 2.6, '#ffe8b0', 1); q.rect(4, 12, 5, 1, '#fff4dc'); q.rect(3, 14, 7, 1, '#fff4dc'); });
+    p.rect(68, base - 29, 20, 29, OUT); p.rect(69, base - 28, 18, 28, tr); p.rect(71, base - 26, 14, 26, B.door[1]); p.rect(71, base - 26, 2, 26, sh(B.door[1], .28)); p.rect(78, base - 26, 1, 26, sh(B.door[1], -.4)); for (const x of [73, 80]) p.rect(x, base - 23, 4, 9, lit ? '#ffe49a' : '#6f8cb0'); for (const x of [76, 80]) p.rect(x, base - 11, 1, 3, '#fff0a0');
+    somb(p, 6, 109, 144, 4);
+    part(p, 0, 0, W, 114, q => {
+      q.rect(4, 8, 148, 93, tr); q.rect(4, 8, 148, 1, sh(tr, .5)); q.rect(4, 8, 1, 93, sh(tr, .4)); q.rect(149, 9, 3, 92, sh(tr, -.14)); // antepecho visto desde arriba
+      q.rect(10, 13, 136, 84, sh(tr, -.5)); q.rect(11, 14, 134, 6, sh(tr, -.3)); // cara interior del fondo
+      for (let y = 20; y < 96; y++) for (let x = 11; x < 145; x++) { const r = (y - 20) / 9 | 0, k = (y - 20) % 9 === 8 || (x + (r & 1) * 8) % 16 === 0; q.set(x, y, sh(su, (k ? -.12 : hash((x + (r & 1) * 8) >> 4, r, 4) * .1 - .03) + (x < 15 || y < 23 ? -.2 : 0))); }
+      q.rect(4, 101, 148, 9, sh(tr, -.1)); q.rect(4, 101, 148, 1, sh(tr, .5)); for (let x = 7; x < 150; x += 5) q.rect(x, 105, 3, 3, sh(tr, -.34)); q.rect(4, 109, 148, 1, sh(tr, -.42));
+      if (nv) { q.rect(4, 8, 148, 4, '#f8fcff'); q.rect(4, 97, 148, 4, '#f8fcff'); }
+    });
+    for (const x of [18, 124]) part(p, x, 40, 16, 27, q => { q.rect(1, 1, 13, 19, sh(tr, .1)); q.rect(3, 3, 9, 15, lit ? '#ffe28a' : '#7ab4d0'); q.line(4, 13, 10, 5, lit ? '#fffbe0' : '#d0f0fa', 2); q.rect(3, 10, 9, 1, sh(tr, -.2)); q.rect(1, 20, 13, 4, sh(tr, -.35)); }); // claraboyas
+    for (let y = 0; y < 62; y++) for (let x = 0; x < 100; x++) if (((x - 50) / 47) ** 2 + ((y - 31) / 31) ** 2 <= 1 && x + 37 < 145 && y + 36 < 96) { const v = p.get(x + 37, y + 36); if (v) p.set(x + 37, y + 36, sh(v, -.24)); }
+    part(p, 0, 0, W, 104, q => {
+      const R = 39, cy = 58, co = .67, se = .74;
+      tubo(q, cx, cy, cy + 7, 41, 29, sh(tr, -.06), (u, y, x) => (x + 82) % 9 < 4 && y > cy + 1 && y < cy + 6 ? lit ? '#ffc85a' : '#5a7898' : sh(tr, -.06)); q.ell(cx, cy, 41, 29.4, sh(tr, .4), 1); q.ell(cx, cy + 1, 40, 28.6, sh(tr, -.16), 1);
+      // media esfera: cada punto lleva su longitud y su latitud, así los nervios se juntan en la punta
+      for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) { const u = x / R, v = y / R, z = 1 - u * u - v * v; if (z < 0) continue; const w = Math.sqrt(z), Y = -v * co + w * se, Z = v * se + w * co; if (Y < 0) continue; const lat = Math.asin(Math.min(1, Y)), g = (Math.atan2(u, Z) / TAU + 1) * 12, f = Math.abs(g - Math.round(g)) * Math.cos(lat) * R * TAU / 12, l = -u * .6 + Y * .5 + Z * .35, k = l > .85 ? .3 : l > .62 ? .14 : l > .3 ? 0 : l > .05 ? -.16 : -.32; q.set(cx + x, cy + y, lat < .07 ? sh('#e8b84a', k) : f < .9 && lat < 1.3 ? sh(rf, k + .26) : Math.abs(lat - .62) < .022 ? sh(rf, k - .14) : nv && lat > .8 ? sh('#f4faff', Math.min(0, k)) : sh(rf, k)); }
+    });
+    part(p, cx - 9, 7, 19, 32, q => { tubo(q, 9, 23, 25, 7, 3, '#c8902e'); disco(q, 9, 23, 7, 3, '#e8b84a'); tubo(q, 9, 14, 22, 4, 2, lit ? '#ffe28a' : '#f4dca4'); for (const x of [5, 9, 13]) q.rect(x, 14, 1, 10, '#a86c22'); for (let j = 0; j < 9; j++) { const r = 1 + j * .7; for (let x = -Math.round(r); x <= r; x++) q.set(9 + x, 6 + j, sh('#d8982e', x < -r * .2 ? .42 : x < r * .3 ? .1 : -.3)); } q.rect(8, 1, 2, 6, '#ffe08a'); });
+    for (const [x, y] of [[8, 10], [148, 10], [8, 98], [148, 98]]) part(p, x - 6, y - 9, 13, 15, q => { tubo(q, 6, 9, 11, 4, 2, sh(tr, -.1)); q.ell(6, 5, 3.6, 3.6, '#e8b84a', 1); q.ell(5, 4, 1.6, 1.4, '#fff0b0', 1); });
+    part(p, 38, 101, 80, 26, q => { // marquesina
+      q.poly([[8, 1], [71, 1], [78, 11], [1, 11]], '#8a3a4c'); q.rect(8, 1, 63, 1, '#c86a78'); for (let x = 16; x < 70; x += 12) q.line(x, 2, x + (x - 39) * .1, 10, '#742c3e'); if (nv) q.poly([[9, 2], [70, 2], [74, 7], [5, 7]], '#f4faff');
+      q.rect(1, 11, 78, 13, '#5a2a3a'); q.rect(1, 11, 78, 1, '#e8b84a'); q.rect(1, 23, 78, 1, '#e8b84a'); q.rect(7, 13, 66, 9, lit ? '#fff2c0' : '#fff4dc'); for (let y = 13; y < 22; y += 3) for (const x of [3, 75]) q.rect(x, y, 2, 2, lit ? '#fffbd0' : '#ffd45a');
+      const n = [...'TEATRO'].reduce((a, ch) => a + GLY[ch].w + 1, 0) - 1; ptext(q, 'TEATRO', 40 - (n >> 1), 14, '#a83a4a'); });
+    somb(p, 40, 127, 76, 4); return p.cv();
+  });
+  const cityP = cityB; cityB = function (b, sea, lit) { return b === 'cteat' ? teatro(sea, lit) : cityP(b, sea, lit); };
+
+  // casco con la cubierta a la vista: eje(u) es la línea central, b(u) la manga de 0 a 1 y D su medio fondo en pantalla
+  const casco = (q, x0, x1, eje, D, b, bot, c, seed) => {
+    const trim = '#fbe6bc';
+    for (let x = x0; x <= x1; x++) {
+      const u = (x - x0) / (x1 - x0), m = eje(u), w = b(u), f = Math.round(m - D * w), n = Math.round(m + D * w), z = Math.round(bot(u));
+      for (let y = f; y < n; y++) { const k = Math.round((y - m) / Math.max(.25, w)) + 40, r = k >> 2; q.set(x, y, y === f ? sh(trim, .5) : y === f + 1 ? trim : y < f + 5 ? sh(c, y === f + 2 ? -.5 : -.34) : y > n - 3 ? sh(HW.a, -.3) : k % 4 === 0 || (x + r * 13) % 27 === 0 ? HW.b : sh(HW.l, (hash(r, (x + r * 13) / 27 | 0, 7) - .5) * .16)); }
+      for (let y = n - 1; y <= z; y++) { const d = y - n + 1, t = d / Math.max(1, z - n), i = Math.floor((d - 3) / 5), k = (d - 3) % 5; let v; if (d < 3) v = d === 0 ? sh(trim, .5) : d === 1 ? trim : sh(trim, -.42); else { v = sh(c, (hash(i, seed, 6) - .5) * .12 - t * .22 - (u > .8 ? (u - .8) * .9 : 0) + (u < .3 ? .05 : 0)); if (k === 4) v = sh(v, -.3); else if (k === 0) v = sh(v, .16); if (k !== 4 && (x + i * 11) % 23 === 0) v = sh(v, -.26); if (z - y < 3) v = sh('#e8d4b0', z - y === 2 ? 0 : -.3); } q.set(x, y, v); }
+    }
+  };
+  const manga = (a, e) => u => u < e ? a + (1 - a) * Math.sin(u / e * Math.PI / 2) : Math.pow(Math.max(0, 1 - Math.pow((u - e) / (1 - e), 2.4)), .8);
+  const rollo = (p, x, y) => part(p, x - 7, y - 5, 15, 11, q => { q.ell(7, 6, 5.6, 3.4, '#a87e4c', 1); q.ell(7, 5, 5.6, 3.2, '#e8cc90', 1); q.ell(7, 5, 3.8, 2, '#a87e4c', 1); q.ell(7, 5, 2.8, 1.3, '#e8cc90', 1); q.ell(7, 5, 1.2, .6, '#6a4438', 1); });
+
+  OS.velero = o => {
+    const c = o.c || '#c8485a', p = new Pix(116, 134), mx = 55, em = { '#4a6ab0': 'luna', '#5a9a6a': 'pino' }[c] || 'farol';
+    part(p, 0, 0, 116, 124, q => casco(q, 5, 110, u => 89 - Math.pow(Math.max(0, (u - .42) / .58), 2.2) * 7 - Math.pow(Math.max(0, (.3 - u) / .3), 2) * 2, 12, manga(.74, .4), u => u < .08 ? 121 - Math.pow((.08 - u) / .08, 2) * 8 : u > .6 ? 121 - Math.pow((u - .6) / .4, 1.9) * 31 : 121, c, c.charCodeAt(2)));
+    for (const x of [24, 40, 56, 72]) { p.ell(x, 111, 4, 4, '#e8b84a', 1); p.ell(x, 111, 2.6, 2.6, o.on ? '#ffe28a' : '#5aa8c8', 1); p.set(x - 1, 110, '#e8fbff'); }
+    somb(p, 44, 83, 5, 13); somb(p, 60, 80, 30, 6);
+    // camarote: techo visto desde arriba y pared baja con ventanas
+    part(p, 11, 71, 34, 28, q => { boards(q, 2, 13, 29, 12, '#e8b878', { v: 1, s: 5 }); for (let y = 1; y < 14; y++) for (let x = 1; x < 32; x++) q.set(x, y, shingle(x, y, sh(c, x < 6 ? .06 : x > 26 ? -.24 : -.08), 3)); q.rect(1, 1, 31, 1, sh(c, .45)); q.rect(1, 13, 31, 1, sh(c, -.5)); q.rect(12, 4, 9, 6, HW.d); q.rect(13, 5, 7, 4, o.on ? '#ffe28a' : '#8ad4e8'); q.rect(13, 5, 7, 1, '#e8fbff'); for (const x of [5, 20]) { q.rect(x - 1, 16, 9, 7, HW.d); q.rect(x, 17, 7, 5, o.on ? '#ffe28a' : '#8ad4e8'); q.rect(x, 17, 7, 1, o.on ? '#fff6c0' : '#c8f0f8'); q.rect(x + 3, 17, 1, 5, HW.d); } });
+    part(p, 66, 82, 16, 13, q => { q.rect(1, 1, 13, 8, HW.a); q.rect(1, 1, 13, 1, HW.hi); for (const x of [5, 9]) q.rect(x, 2, 1, 7, HW.c); q.rect(1, 9, 13, 2, HW.c); }); rollo(p, 90, 87);
+    // palo, botavara, vela mayor hinchada y foque
+    part(p, mx - 6, 84, 13, 9, q => { tubo(q, 6, 3, 4, 5, 2.4, HW.b); disco(q, 6, 3, 5, 2.4, HW.l); });
+    part(p, mx - 3, 2, 8, 88, q => { for (let x = 0; x < 5; x++) q.rect(1 + x, 2, 1, 84, x < 1 ? HW.hi : x < 3 ? HW.a : HW.c); q.ell(3, 2, 2.4, 1.6, '#e8b84a', 1); }); p.line(mx + 2, 7, 109, 80, '#7a5a4a'); p.line(mx - 1, 7, 8, 80, '#7a5a4a');
+    part(p, 8, 68, 48, 9, q => { q.line(2, 5, 45, 2, HW.b, 3); q.line(2, 4, 45, 1, HW.hi); });
+    part(p, 0, 0, 116, 84, q => { for (let i = 0; i < 40; i++) { const u = i / 39, a = 11 + Math.pow(u, 1.5) * 51, z = 62 + Math.sin(u * Math.PI) * 7 + u * 3; for (let y = Math.round(a); y <= z; y++) { const d = z - y; let v = sh('#fff2d8', u < .1 ? -.16 : u < .24 ? 0 : u < .55 ? .3 : u < .78 ? -.06 : -.2); if (Math.round(d) % 13 === 12) v = sh(v, -.2); if (d < 4) v = sh(c, d < 1 ? -.3 : 0); else if (y - a < 1.5) v = sh(v, .4); q.set(mx - 3 - i, y, v); } } });
+    part(p, 0, 0, 116, 84, q => { for (let i = 0; i < 46; i++) { const u = i / 45, a = 10 + u * 61, z = 60 + Math.sin(u * Math.PI) * 7 + u * 13; for (let y = Math.round(a); y <= z; y++) { const k = Math.floor((z - y) / 10) & 1 ? '#fff2d8' : c; q.set(mx + 5 + i, y, sh(k, u < .12 ? -.16 : u < .45 ? .16 : u < .7 ? 0 : -.18)); } } });
+    MARK[em].forEach((r, j) => [...r].forEach((h, i) => { if (h === '#') p.rect(mx - 25 + i * 2, 44 + j * 2, 2, 2, sh(c, -.08)); }));
+    part(p, 93, 64, 13, 22, q => farol(q, 1, 1, o.on, '#c8902e'));
+    part(p, 83, 97, 13, 13, q => { q.ell(6, 6, 5, 5, '#fff4e0', 1); q.ell(6, 6, 2, 2, HW.c, 1); for (const [x, y] of [[6, 2], [6, 10], [2, 6], [10, 6]]) q.rect(x - 1, y - 1, 3, 3, '#e8573a'); });
+    return mirror(p, 122, 12);
+  };
+
+  OS.barca = o => {
+    const c = '#2f8f86', p = new Pix(84, 92);
+    part(p, 0, 0, 84, 80, q => casco(q, 2, 81, u => 51 - Math.pow(Math.max(0, (u - .42) / .58), 2.2) * 8, 12, manga(.76, .4), u => u < .07 ? 77 - Math.pow((.07 - u) / .07, 2) * 6 : u > .66 ? 77 - Math.pow((u - .66) / .34, 1.9) * 26 : 77, c, 9));
+    somb(p, 52, 44, 5, 14); rollo(p, 69, 46);
+    part(p, 7, 13, 47, 45, q => { boards(q, 3, 20, 40, 22, '#f4dcae', { v: 1, s: 5, seed: 8 }); q.rect(3, 21, 40, 3, sh('#f4dcae', -.36)); for (let y = 1; y < 21; y++) for (let x = 1; x < 45; x++) q.set(x, y, x < 3 || x > 42 || y < 3 ? sh('#ff9a78', x > 42 ? -.3 : 0) : shingle(x, y, sh('#c8543e', x < 14 ? .1 : x > 34 ? -.16 : 0), 6)); q.rect(1, 1, 44, 1, '#ffc0a0'); q.rect(1, 19, 44, 2, '#8a3430'); for (const x of [6, 19]) { q.rect(x - 1, 25, 12, 11, HW.c); q.rect(x, 26, 10, 9, o.on ? '#ffe28a' : '#7accdc'); q.rect(x, 26, 10, 3, o.on ? '#fff6c0' : '#c0f0f4'); q.rect(x + 5, 26, 1, 9, HW.c); q.line(x + 1, 33, x + 4, 29, '#f0ffff'); } q.rect(33, 25, 9, 17, HW.c); q.rect(34, 26, 7, 16, '#4a7ab0'); q.rect(34, 26, 1, 16, '#8ab4dc'); q.ell(37, 30, 2, 2, o.on ? '#ffe28a' : '#c0f0f4', 1); });
+    somb(p, 25, 24, 7, 5); part(p, 11, 1, 17, 30, q => { tubo(q, 8, 6, 24, 5, 2.4, '#e8573a', (u, y) => y > 11 && y < 16 ? '#fff4e0' : '#e8573a'); tubo(q, 8, 5, 8, 6, 3, IRON.b); disco(q, 8, 5, 6, 3, IRON.l); q.ell(8, 5, 4, 1.8, '#1c1426', 1); });
+    part(p, 57, 4, 24, 50, q => { q.rect(2, 1, 3, 46, HW.a); q.rect(2, 1, 1, 46, HW.hi); q.rect(4, 1, 1, 46, HW.c); q.poly([[5, 3], [20, 7], [5, 13]], '#e8b84a'); q.line(5, 4, 17, 7, '#fff0a8'); q.rect(8, 6, 4, 3, '#a83a3a'); });
+    part(p, 62, 27, 13, 22, q => farol(q, 1, 1, o.on, '#c8902e'));
+    for (const x of [14, 32, 50]) { p.line(x, 61, x, 65, '#e8cc90'); part(p, x - 6, 63, 13, 13, q => { q.ell(6, 6, 5, 5, '#4a4256', 1); q.ell(6, 5.4, 4.4, 4, '#6a6078', 1); q.ell(6, 6, 2.2, 2.2, sh(c, -.4), 1); }); }
+    part(p, 60, 59, 12, 10, q => stamp(q, 2, 1, MARK.ancla, '#ffe8a8'), sh(c, -.5));
+    return mirror(p, 78, 11);
+  };
+  OVER.barca = (o, sx, sy, t, k) => { foamLine(11, 6, 18)(o, sx, sy, t, k); smoke(sx + 19, sy + 4, t); };
+
+  /* ---- salón visto desde arriba: se ven el asiento, los cojines y el lomo de los brazos ---- */
+  const ROLLO = [.3, .52, .4, .24, .08, -.06, -.18, -.3];
+  // rollo de tela tumbado (brazo) y de pie (respaldo de lado), con las puntas redondas
+  const brazo = (q, x, y, w, h, c) => { for (let j = 0; j < h; j++) { const e = j === 0 || j === h - 1 ? 2 : j === 1 ? 1 : 0; q.rect(x + e, y + j, w - e * 2, 1, sh(c, ROLLO[Math.floor(j / h * 8)])); } };
+  const lomo = (q, x, y, w, h, c) => { for (let i = 0; i < w; i++) { const e = i === 0 || i === w - 1 ? 3 : i === 1 || i === w - 2 ? 1 : 0; q.rect(x + i, y + e, 1, h - e, sh(c, ROLLO[Math.floor(i / w * 8)])); } };
+  const voluta = (q, x, y, r, c) => { q.ell(x, y, r, r, sh(c, .2), 1); q.ell(x, y, r - 1.4, r - 1.4, sh(c, -.3), 1); q.ell(x - .3, y - .3, r - 2.4, r - 2.4, sh(c, .34), 1); };
+  const plaza = (q, x, y, w, h, c) => { q.rect(x, y, w, h, sh(c, .24)); q.rect(x + 1, y + 1, w - 2, 1, sh(c, .5)); q.rect(x + 1, y + 1, 1, h - 2, sh(c, .4)); q.rect(x + w - 1, y, 1, h, sh(c, -.12)); q.rect(x, y + h - 1, w, 1, sh(c, -.12)); for (const [a, b] of [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]]) q.set(x + a, y + b, sh(c, -.4)); };
+  const cojinP = (p, x, y, k) => part(p, x, y, 14, 13, q => { q.poly([[2, 3], [10, 1], [12, 9], [4, 11]], k); q.line(3, 3, 10, 1, sh(k, .45)); q.line(4, 10, 11, 9, sh(k, -.25)); q.line(5, 5, 9, 8, '#fff0dc'); q.line(9, 4, 6, 9, '#fff0dc'); });
+  const patas = (p, L, y) => { for (const x of L) part(p, x, y, 6, 6, q => { q.rect(1, 1, 4, 3, HW.c); q.rect(1, 1, 1, 3, HW.a); }); };
+  // asiento de lado, con el respaldo a la izquierda; n plazas
+  const deLado = (H, n, c, k) => {
+    const p = new Pix(32, H), b = H - 5, y1 = b - 13, d = sh(c, -.2); patas(p, [2, 23], b - 2);
+    part(p, 6, 4, 24, 12, q => brazo(q, 1, 1, 21, 9, c));
+    part(p, 8, 11, 21, y1 - 8, q => { const h = y1 - 11, u = h / n; for (let i = 0; i < n; i++) plaza(q, 1, 1 + Math.round(i * u), 16, Math.round((i + 1) * u) - Math.round(i * u), c); q.rect(17, 1, 2, h, d); });
+    if (k) cojinP(p, 11, 13, k);
+    part(p, 0, 0, 13, b + 1, q => { lomo(q, 1, 1, 11, b - 2, c); q.rect(1, b - 11, 11, 10, d); q.rect(1, b - 11, 11, 1, sh(c, .3)); q.rect(1, b - 10, 1, 9, c); voluta(q, 6, b - 6, 3.6, c); for (let y = 9; y < b - 14; y += 8) { q.set(7, y, sh(c, -.55)); q.set(6, y - 1, sh(c, .5)); } });
+    part(p, 9, y1 - 3, 22, 17, q => { brazo(q, 1, 1, 20, 7, c); q.rect(1, 7, 20, 8, d); q.rect(1, 7, 20, 1, sh(c, -.42)); q.rect(2, 9, 12, 1, sh(c, -.06)); q.rect(1, 14, 20, 1, sh(c, -.42)); voluta(q, 17, 6, 3.6, c); });
+    return p;
+  };
+  OS.sofal = o => { const p = deLado(54, 2, o.c || '#e8b84c', o.q || '#e8707a'); return o.f ? p.flip() : p; };
+  OS.armch = o => { const p = deLado(39, 1, o.c || '#3f8a7a'); return o.f ? p.flip() : p; };
+
+  // de espaldas: el respaldo delante y, al otro lado, los cojines del asiento
+  OS.sofab = o => {
+    const c = o.c || '#e8b84c', p = new Pix(54, 40), d = sh(c, -.2); patas(p, [3, 45], 33);
+    part(p, 5, 1, 44, 19, q => { q.rect(1, 1, 42, 2, d); for (const x of [2, 22]) plaza(q, x, 3, 20, 13, c); }); cojinP(p, 32, 3, o.q || '#e8707a');
+    for (const x of [0, 43]) part(p, x, 1, 11, 33, q => { lomo(q, 1, 1, 9, 30, c); });
+    part(p, 1, 13, 52, 24, q => {
+      for (let x = 1; x < 51; x++) { const u = Math.abs(x - 25.5) / 25, a = Math.round(1 + Math.pow(u, 3) * 4); for (let y = a; y < 22; y++) { const k = y - a; q.set(x, y, k < 6 ? sh(c, [.4, .54, .42, .26, .1, -.04][k]) : sh(c, (x < 3 ? -.02 : x > 47 ? -.3 : -.15) - (y > 18 ? .14 : 0))); } }
+      for (const x of [17, 34]) { q.line(x, 8, x, 18, sh(c, -.36)); q.line(x + 1, 8, x + 1, 18, sh(c, .06)); } for (const x of [9, 26, 43]) { q.rect(x - 1, 12, 2, 2, sh(c, -.5)); q.set(x - 1, 11, sh(c, .3)); q.line(x - 3, 15, x - 1, 14, sh(c, -.3)); q.line(x + 2, 15, x, 14, sh(c, -.3)); }
+      q.rect(1, 19, 50, 1, sh(c, -.46)); for (let x = 3; x < 50; x += 3) q.set(x, 21, sh(c, .1));
+    });
+    return p;
+  };
+
+  OS.sofag = o => {
+    const c = o.c || '#e8b84c', p = new Pix(56, 42), d = sh(c, -.22), k = o.q || '#e8707a'; patas(p, [3, 47], 35);
+    part(p, 3, 0, 50, 24, q => { for (let x = 1; x < 49; x++) { const u = Math.abs(x - 24.5) / 24, a = Math.round(1 + Math.pow(u, 3) * 5); for (let y = a; y < 23; y++) { const j = y - a; q.set(x, y, sh(c, j < 5 ? [.34, .54, .44, .3, .14][j] : x > 44 ? -.2 : 0)); } } for (const x of [9, 19, 30, 40]) { q.set(x, 10, INK); q.set(x - 1, 9, sh(c, .5)); q.line(x - 2, 12, x, 11, d); q.line(x + 2, 12, x, 11, d); } });
+    part(p, 6, 17, 44, 20, q => { for (const [x, w] of [[1, 14], [15, 14], [29, 14]]) plaza(q, x, 1, w, 11, c); q.rect(1, 12, 42, 6, d); q.rect(1, 12, 42, 1, sh(c, -.45)); for (let x = 3; x < 42; x += 3) q.set(x, 17, c); });
+    for (const x of [0, 45]) part(p, x, 9, 11, 28, q => { lomo(q, 1, 1, 9, 16, c); q.rect(1, 16, 9, 11, d); q.rect(1, 16, 1, 11, c); q.rect(3, 20, 1, 5, sh(c, .1)); voluta(q, 5, 15.5, 4, c); });
+    cojinP(p, 10, 9, k); cojinP(p, 32, 9, k);
+    if (o.k === 'flor') { const r = GR0(); for (let i = 0; i < 10; i++) { const x = 7 + i * 4.5, u = Math.abs(x - 27.5) / 24; part(p, Math.round(x) - 3, Math.round(Math.pow(u, 3) * 5) - 1, 8, 8, q => { q.ell(3, 4, 2.6, 2.2, r[2], 1); if (i % 2) { q.ell(3, 3, 1.8, 1.6, i % 4 === 1 ? '#ff9ab8' : '#fff4e4', 1); q.set(3, 3, '#ffcf5a'); } }); } }
+    return p;
+  };
+
+  const tazaP = (p, x, y) => part(p, x, y, 13, 11, q => { q.ell(5, 7, 4.6, 2.2, '#e4d8ea', 1); q.rect(2, 3, 6, 4, '#fff8f0'); q.rect(3, 7, 4, 1, '#d8c8dc'); q.ell(4.5, 3, 3, 1.4, '#fff8f0', 1); q.rect(3, 3, 4, 1, '#a8603a'); q.set(8, 4, '#fff8f0'); q.set(9, 5, '#fff8f0'); q.set(8, 6, '#fff8f0'); });
+  // mesa redonda: tapa ancha con tapete, canto torneado y pie central
+  OS.mredo = o => {
+    const M = mdO(o), c = o.c || '#2f7468', l = sh(c, .28), cr = '#f4e2c0', p = new Pix(52, 54), cx = 25, cy = 22;
+    part(p, 8, 38, 35, 16, q => { tubo(q, 17, 9, 11, 13, 3.4, M.b); disco(q, 17, 9, 13, 3.6, M.a); tubo(q, 17, 1, 8, 5, 2, M.b); });
+    part(p, 0, 4, 52, 42, q => { const y = cy - 4; tubo(q, cx, y, y + 5, 24, 16, M.b, (u, v) => v > y + 3.4 ? M.c : M.b); q.ell(cx, y, 24, 16.4, M.hi, 1); q.ell(cx + .3, y + .8, 23.2, 15.6, M.a, 1); for (let a = 0; a < 90; a++) { const t = a / 90 * TAU; q.set(cx + Math.cos(t) * 21.6, y + .5 + Math.sin(t) * 13.6, sh(M.a, -.2)); } });
+    p.ell(cx, cy + 1.4, 18.6, 11.4, M.c, 1); for (let a = 0; a < 120; a++) { const t = a / 120 * TAU, r = 1 + Math.abs(Math.sin(t * 11)) * .06; p.rect(cx + Math.cos(t) * 18 * r, cy + .4 + Math.sin(t) * 11 * r, 1, 1, cr); } p.ell(cx, cy + .4, 17.4, 10.4, cr, 1); p.ell(cx, cy + .4, 16.2, 9.4, c, 1); p.ell(cx - 3, cy - 2, 11, 5, sh(c, .1), 1);
+    for (let a = 0; a < 56; a++) if (a % 4 < 2) { const t = a / 56 * TAU; p.set(cx + Math.cos(t) * 13.4, cy + .4 + Math.sin(t) * 7.4, l); }
+    if (o.k === 'te') { part(p, cx - 10, cy - 13, 22, 19, q => { q.line(14, 11, 18, 6, '#e8788c', 2); q.line(3, 8, 1, 10, '#c85a72'); q.line(1, 10, 4, 13, '#c85a72'); q.ell(9, 11, 6.2, 5.4, '#e8788c'); q.ell(9, 7, 4, 2, '#ffd0d6', 1); q.ell(9, 6.4, 2.6, 1.2, '#f4a0b0', 1); q.rect(8, 3, 2, 3, '#ffcf5a'); }); tazaP(p, cx - 21, cy - 2); tazaP(p, cx + 10, cy - 1); }
+    else if (o.k === 'flor') { const f = o.q || '#ff9ab8', r = GR0(); part(p, cx - 6, cy - 6, 13, 14, q => { tubo(q, 6, 3, 10, 4, 1.8, '#f4e8dc'); q.rect(2, 7, 9, 2, '#6a8fc4'); }); for (const [x, y, k] of [[-7, -9, f], [6, -9, f], [0, -14, '#ffffff'], [0, -7, '#ffcf5a']]) part(p, cx + x - 6, cy + y - 5, 13, 12, q => { q.ell(6, 8, 4.6, 2.6, r[2], 1); q.ell(6, 5, 3.4, 3, k, 1); q.ell(5, 4, 1.6, 1.2, sh(k, .5), 1); q.rect(6, 5, 2, 1, '#e8903a'); }); }
+    else { const b = o.q || '#8ac8f0'; part(p, cx - 9, cy - 16, 19, 25, q => { tubo(q, 9, 19, 21, 6, 2.2, '#c8902e'); disco(q, 9, 19, 6, 2.4, '#f0c050'); q.ell(9, 10, 7.6, 7.8, sh(b, -.12), 1); q.ell(8, 9, 6, 6, b, 1); for (let a = 0; a < 16; a++) { const t = .1 + a / 15 * 1.5; q.set(9 + Math.cos(t) * 5.4, 10 + Math.sin(t) * 5.6, sh(b, .4)); } q.ell(6, 6, 2.4, 1.8, '#f8ffff', 1); q.set(12, 6, '#f8ffff'); }); tazaP(p, cx + 9, cy); }
+    return p;
+  };
+
+  // lámpara de pie: pantalla plisada abierta por arriba y base redonda
+  OS.flamp = o => {
+    const p = new Pix(28, 52), n = G.night > .3 || G.map && G.map.cave, c = o.c || '#d8a04a', s = n ? '#ffdf8a' : '#f8e6bc', cx = 13;
+    part(p, 3, 40, 21, 12, q => { tubo(q, 10, 5, 7, 8, 3, HW.b); disco(q, 10, 5, 8, 3.2, HW.l); q.ell(10, 4, 4, 1.6, HW.a, 1); });
+    part(p, cx - 5, 20, 11, 26, q => { q.rect(4, 0, 3, 24, HW.a); q.rect(4, 0, 1, 24, HW.hi); q.rect(6, 0, 1, 24, HW.c); for (const y of [9, 19]) { tubo(q, 5, y, y + 1, 3, 1.2, HW.a); disco(q, 5, y, 3, 1.2, HW.l); } });
+    p.line(19, 22, 19, 29, INK); p.rect(18, 29, 3, 3, INK); p.rect(19, 30, 1, 1, c);
+    part(p, 0, 0, 28, 28, q => {
+      for (let y = 5; y < 26; y++) for (let x = -12; x <= 12; x++) { let r = 0, v = 0; const e = Math.abs(x) <= 12 ? Math.sqrt(Math.max(0, 1 - x * x / 150)) * 3.4 : 0, z = y - e; if (z > 19 + 3) continue; const t = Math.max(0, Math.min(1, (z - 3) / 15)); r = 5.4 + t * 6.6; if (Math.abs(x) > r) continue; v = x / r; if (z < 2) continue; q.set(cx + x, y, z > 19 ? (x + 30) % 3 === 0 ? 0 : sh(c, -.2) : z > 16.6 ? sh(c, luz(v)) : z < 4 ? sh(c, .1 + luz(v)) : sh(s, luz(v) * .7 + (Math.round((v + 1) * 6) % 2 ? -.1 : .06))); }
+      q.ell(cx, 5, 5.8, 2.6, sh(c, .3), 1); q.ell(cx, 5.2, 4.2, 1.6, n ? '#ffffff' : '#c8a878', 1); q.rect(cx - 1, 4, 2, 2, n ? '#fff6c0' : '#fff4d8');
+    });
+    return p;
+  };
+
+  // estantería de macetas: dos baldas con su tapa y tiestos redondos
+  OS.pshelf = () => {
+    const p = new Pix(36, 54), A = GR0(), B = GR1();
+    const balda = y => part(p, 0, y, 36, 14, q => { q.poly([[3, 1], [32, 1], [34, 8], [1, 8]], HW.l); q.rect(3, 1, 29, 1, HW.hi); q.line(3, 5, 32, 5, HW.a); q.rect(1, 8, 34, 4, HW.b); q.rect(1, 8, 34, 1, HW.hi); q.rect(1, 11, 34, 1, HW.c); });
+    const tiesto = (x, y, c, r, f, k) => {
+      part(p, x - 6, y - 9, 13, 13, q => { for (let j = 0; j < 7; j++) { const w = 4 - j * .22; for (let i = -Math.round(w); i <= w; i++) q.set(6 + i, 4 + j + Math.round(Math.sqrt(Math.max(0, 1 - i * i / 20)) * 1), sh(c, luz(i / 4.4))); } disco(q, 6, 4, 5, 2, c); q.ell(6, 4, 3.4, 1, '#5a3a30', 1); });
+      part(p, x - 9, y - 19, 19, 17, q => { if (k) for (const [a, b] of [[-5, 4], [-3, 1], [0, -1], [3, 1], [5, 4]]) { q.line(9, 14, 9 + a, 6 + b, r[a < 0 ? 2 : 1], 2); q.set(9 + a, 5 + b, r[3]); } else for (const [a, b, z] of [[5, 11, 1], [13, 11, 1], [9, 12, 1], [6, 7, 2], [12, 7, 2], [9, 5, 2]]) { q.ell(a, b, 3.4, 2.8, r[z], 1); q.rect(a - 2, b - 2, 2, 1, r[3]); } }, sh(r[0], -.4));
+      if (f) for (const [a, b] of [[-4, -13], [3, -14], [0, -9]]) { p.ell(x + a, y + b + 1, 2.4, 2, r[0], 1); p.ell(x + a, y + b, 2.2, 1.9, f, 1); p.set(x + a, y + b, f === '#ffcf5a' ? '#d8703a' : '#ffcf5a'); }
+    };
+    for (const x of [1, 30]) part(p, x, 14, 5, 40, q => { q.rect(1, 1, 3, 37, HW.b); q.rect(1, 1, 1, 37, HW.hi); });
+    balda(39); tiesto(11, 44, '#e2a840', B, 0, 1); tiesto(25, 44, '#d8604a', A, '#ffffff');
+    balda(17); tiesto(8, 22, '#d8604a', A, 0, 1); tiesto(18, 22, '#f4e8dc', B, '#ff9ab8'); tiesto(27, 22, '#6a8fc4', A, '#ffcf5a'); return p;
+  };
+  // se arriman o se apartan unos píxeles para no pisar la pared ni al mueble de al lado
+  const arrima = o => { const m = G.map; if (!m || !m.indoor || o.x == null) return 0; const v = (x, y) => (m.at(x, y) || {}).t; if (o.t === 'flamp') return v(o.x - 1, o.y) === 'sofab' ? 5 : 0; if (o.t !== 'sofal' && o.t !== 'armch') return 0; if (o.f) return v(o.x - 1, o.y) === 'mredo' ? 5 : o.x === m.w - 2 ? -6 : 0; return v(o.x + 1, o.y) === 'mredo' ? -5 : o.x === 1 ? 6 : 0; };
+  const objP = objSprite; objSprite = function (o) { const r = objP(o); if (r && (o.t === 'sofal' || o.t === 'armch' || o.t === 'flamp')) r.dx = arrima(o); return r; };
+
+  /* ---- fuera los carteles de madera: ni en mapas nuevos ni en partidas guardadas ---- */
+  let obra = 0; const addP = GMap.prototype.add; GMap.prototype.add = function (o) { return o.t === 'carte' && !obra ? o : addP.call(this, o); };
+  // sin cartel, el secreto «Aquí no hay nada» lo guarda una rana, y los cristales cantores dan la pista al desafinar
+  const limpia = m => { if (!m) return; for (const o of m.objs.filter(q => q.t === 'carte')) m.del(o); if (!m.objs.some(q => q.nada) && m.free(240, 81)) m.add({ t: 'frog', x: 240, y: 81, fix: 1, nada: 1 }); };
+  const ranaP = XACT.frog; XACT.frog = function (o) { if (!o.nada) return ranaP(o); const n = stat('nada'); say('Rana', [n < 3 ? 'Croac. (Aquí no hay nada.)' : n === 3 ? 'Croac. (Bueno, vale. Algo hay. Pero no se lo digas a nadie.)' : 'Croac. (Ya no queda nada. Esta vez de verdad.)'], () => { if (n >= 3 && secret('nada')) giveL('onyx:1,gold:404'); }); };
+  const cantaP = XACT.cantor; XACT.cantor = function (o) { const s = G.map.song || 0; cantaP(o); if (!G.map.song && !(s === 3 && o.q === 3)) msg('Primero canta el cielo, luego la hierba y la flor. El sol, siempre el último.'); };
   // lo que ocupa cada pieza en el suelo [ancho, fondo]: se puede pasar por detrás de lo que es alto, y entonces se transparenta
-  const PIE = { grua: [66, 28], bolardo: [18, 10], carrito: [54, 22], pinom: [24, 14], catal: [18, 10], ancla: [50, 24], nasas: [50, 24], clamp: [20, 11], macizo: [48, 20], estatua: [44, 26], parasol: [46, 16], seat: [36, 16], relojc: [22, 12], buzonc: [16, 10], bush: [20, 12] };
+  const PIE = { grua: [66, 28], bolardo: [18, 10], carrito: [54, 22], pinom: [24, 14], catal: [18, 10], ancla: [50, 24], nasas: [50, 24], clamp: [20, 11], macizo: [48, 20], estatua: [44, 26], parasol: [46, 16], seat: [36, 16], relojc: [22, 12], buzonc: [16, 10], bush: [20, 12], sofal: [28, 32], armch: [28, 14], sofab: [50, 18], sofag: [52, 16], mredo: [46, 28], flamp: [14, 8], pshelf: [34, 12] };
   const PIES = { fuenteg: [[5, 6, 91, 44], [30, -28, 66, 6]], tronco: [[-12, -34, 92, 24]] }; // los que necesitan medidas propias, desde la esquina de su casilla
-  const cuerpoP = cuerpo; cuerpo = function (o) { if (PIES[o.t]) return PIES[o.t]; const q = PIE[o.t]; if (!q) return cuerpoP(o); const [w, h] = footOf(o); return [[w * 8 - q[0] / 2, h * 16 - q[1], w * 8 + q[0] / 2, h * 16]]; };
+  const cuerpoP = cuerpo; cuerpo = function (o) { if (PIES[o.t]) return PIES[o.t]; if (o.b === 'cteat') return [[0, -30, 144, 64]]; const q = PIE[o.t]; if (!q) return cuerpoP(o); const [w, h] = footOf(o); return [[w * 8 - q[0] / 2, h * 16 - q[1], w * 8 + q[0] / 2, h * 16]]; };
   for (const t of ['carrito', 'ancla', 'parasol', 'pinom']) TALL.add(t);
   // el catalejo quedaba detrás de un noray: se pone en el hueco de al lado, también en partidas guardadas
   const hueco = m => { const o = m && m.objs.find(q => q.t === 'catal' && q.x === 160 && q.y === 104 && !q.pl); if (!o || !m.free(162, 104)) return; m.del(o); m.add({ ...o, x: 162 }); };
   const seta = m => { const o = m && m.objs.find(q => q.t === 'gseta' && q.x === 28 && q.y === 144 && !q.pl), c = m && m.objs.find(q => q.t === 'tronco' && q.x === 22); if (!o || !c) return; m.del(o); if (m.free(29, 144, 2, 1)) m.add({ ...o, x: 29 }); else m.add(o); }; // la seta gigante deja sitio al alero
-  const genP = genValle; genValle = function (s) { const m = genP(s); hueco(m); seta(m); return m; };
-  const loadP = load; load = function () { const r = loadP.apply(this, arguments); if (r && G.maps) { hueco(G.maps.valle); seta(G.maps.valle); } return r; };
+  const genP = genValle; genValle = function (s) { let m; obra = 1; try { m = genP(s); } finally { obra = 0; } hueco(m); seta(m); limpia(m); return m; };
+  const loadP = load; load = function () { const r = loadP.apply(this, arguments); if (r && G.maps) { hueco(G.maps.valle); seta(G.maps.valle); limpia(G.maps.valle); } return r; };
 
   for (const t of ['clamp', 'grua']) wOn(t, () => ({ on: portLit() }));
   wOn('relojc', () => ({ on: portLit(), hh: Math.floor(G.min / 30) / 2 % 24 })); wOn('tronco', () => ({ sea: G.sea, lit: G.night > .45 }));
