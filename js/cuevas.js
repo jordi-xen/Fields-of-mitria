@@ -1,0 +1,164 @@
+'use strict';
+/* ===== Cuevas: roca tallada con altura, techo en primer plano, vida, eco que revela lo oculto y salas singulares ===== */
+const natCueva = m => !!m && !!m.cave && !m.maz;
+{
+  /* ---- pintura de la roca ---- */
+  const rampa = L => { const r = new Uint32Array(40); for (let i = 0; i < 40; i++) { const u = i / 39 * (L.length - 1), k = Math.min(L.length - 2, u | 0); r[i] = mix(C(L[k]), C(L[k + 1]), u - k); } return r; };
+  const PARED = [['#120b14', '#2c1b26', '#573842', '#8a5c4c', '#bd8d62', '#f0cf9a'], ['#0b1024', '#1d2a52', '#3c568c', '#6a8fc2', '#a6cbe8', '#f0fbff'], ['#12080f', '#30141f', '#5a2a34', '#8a463f', '#c07850', '#ffc488'], ['#0e0a22', '#241a4a', '#46347a', '#6f58aa', '#a68cdc', '#e6d8ff']].map(rampa);
+  const SUELO = [['#4a3338', '#75544c', '#93705a', '#ac876a', '#c8a582'], ['#3c5684', '#6484b4', '#84a4cc', '#a2c0dc', '#cfe6f4'], ['#421f2a', '#663840', '#80504c', '#99685a', '#ba8a70'], ['#392a66', '#5e4b90', '#7a66ac', '#947fc2', '#bba8e0']].map(rampa);
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], tono = (R, v, x, y) => R[Math.max(0, Math.min(39, v * 39 + (BAYER[(y & 3) * 4 + (x & 3)] / 16 - .5) * 1.5 | 0))];
+  const V = [0, 0, 0, 0, 0]; // celda, borde, dx, dy, azar
+  function vor(x, y, w, h, s) { const u = x / w, v = y / h, a = Math.floor(u), b = Math.floor(v); let d1 = 9, d2 = 9; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const p = a + i + .15 + hash(a + i, b + j, s) * .7 - u, q = b + j + .15 + hash(a + i, b + j, s + 1) * .7 - v, d = p * p + q * q; if (d < d1) { d2 = d1; d1 = d; V[2] = -p; V[3] = -q; V[4] = hash(a + i, b + j, s + 2); } else if (d < d2) d2 = d; } V[1] = Math.sqrt(d2) - Math.sqrt(d1); return V; }
+  const P0 = 52, N0 = 256 + P0 * 2, ALTO = 40;
+  const chunkCu = chunkG; chunkG = function* (m, cx, cy) {
+    const cv = yield* chunkCu(m, cx, cy); if (!natCueva(m)) return cv; yield;
+    const bi = m.biome || 0, RP = PARED[bi], RS = SUELO[bi], X0 = cx * 256 - P0, Y0 = cy * 256 - P0, n = N0 * N0, S = new Uint8Array(n), CWv = (a, b) => { const t = m.gt(a, b); return !m.in(a, b) || t === GR.CW || t === GR.VOID ? 1 : 0; };
+    /* contorno curvo: ocupación de las casillas suavizada y con algo de ruido */
+    const T0 = (X0 >> 4) - 2, U0 = (Y0 >> 4) - 2, TW = (N0 >> 4) + 6, O = new Uint8Array(TW * TW); for (let j = 0; j < TW; j++) for (let i = 0; i < TW; i++) O[j * TW + i] = CWv(T0 + i, U0 + j);
+    for (let y = 0; y < N0; y++) { if (y % 16 === 0) yield; const Y = Y0 + y, v = (Y - 7.5) / 16 - U0, b = Math.floor(v), fv = v - b; for (let x = 0; x < N0; x++) { const X = X0 + x, u = (X - 7.5) / 16 - T0, a = Math.floor(u), k = b * TW + a, s4 = O[k] + O[k + 1] + O[k + TW] + O[k + TW + 1]; if (s4 === 0) continue; if (s4 === 4) { S[y * N0 + x] = 1; continue; } const fu = u - a, w = lerp(lerp(O[k], O[k + 1], fu), lerp(O[k + TW], O[k + TW + 1], fu), fv); if (w + (noise(X / 7, Y / 7, 611) - .5) * .26 > .5) S[y * N0 + x] = 1; } }
+    yield;
+    /* cara de la pared: sube desde su pie */
+    const F = new Uint8Array(n), A = new Uint8Array(n); for (let x = 0; x < N0; x++) { const X = X0 + x, h = ALTO + (noise(X / 15, 3, 612) - .5) * 16 + (hash(X >> 2, 5, 613) - .5) * 3 | 0; let up = 99; for (let y = N0 - 1; y >= 0; y--) { const i = y * N0 + x; if (!S[i]) { up = 0; continue; } if (up < h) { up++; F[i] = up; A[i] = h; } } }
+    yield;
+    /* distancias: de la roca de arriba a su canto, y del suelo a la pared */
+    const dt = function* (es) { const d = new Uint16Array(n); for (let i = 0; i < n; i++) d[i] = es(i) ? 0 : 9999; for (let y = 1; y < N0; y++) for (let x = 1; x < N0 - 1; x++) { const i = y * N0 + x; if (d[i]) d[i] = Math.min(d[i], d[i - 1] + 3, d[i - N0] + 3, d[i - N0 - 1] + 4, d[i - N0 + 1] + 4); } yield; for (let y = N0 - 2; y >= 0; y--) for (let x = N0 - 2; x > 0; x--) { const i = y * N0 + x; if (d[i]) d[i] = Math.min(d[i], d[i + 1] + 3, d[i + N0] + 3, d[i + N0 + 1] + 4, d[i + N0 - 1] + 4); } return d; };
+    const DA = yield* dt(i => !S[i] || F[i]); yield; const DS = yield* dt(i => S[i]); yield;
+    let AG = null, DW = null; for (let j = 0; j < 18 && !AG; j++) for (let i = 0; i < 18; i++) if (m.gt(cx * 16 - 1 + i, cy * 16 - 1 + j) === GR.WATER) { AG = new Uint8Array(n); break; }
+    if (AG) { for (let y = 0; y < N0; y++) { if (y % 16 === 0) yield; const Y = Y0 + y, v = (Y - 7.5) / 16, b = Math.floor(v), fv = v - b; for (let x = 0; x < N0; x++) { const X = X0 + x, u = (X - 7.5) / 16, a = Math.floor(u), fu = u - a, W = (i, j) => m.gt(a + i, b + j) === GR.WATER ? 1 : 0, w = lerp(lerp(W(0, 0), W(1, 0), fu), lerp(W(0, 1), W(1, 1), fu), fv); if (w > 0 && w + (noise(X / 6, Y / 6, 650) - .5) * .4 > .5) AG[y * N0 + x] = 1; } } DW = yield* dt(i => !AG[i]); yield; }
+    const g = cv.getContext('2d'), im = g.getImageData(0, 0, 256, 256), D = new Uint32Array(im.data.buffer), magma = m.id === 'cave' && bi === 2;
+    for (let y = 0; y < 256; y++) { if (y % 6 === 0) yield; const Y = cy * 256 + y; for (let x = 0; x < 256; x++) {
+      const X = cx * 256 + x, i = (y + P0) * N0 + x + P0, k = y * 256 + x;
+      if (S[i]) {
+        const up = F[i]; if (up) { // cara
+          const H = A[i], q = vor(X + noise(Y / 9, X / 30, 614) * 5, Y, 12, 17, 620), alto = up / H; let v = .40 + (q[4] - .5) * .20 - q[2] * .24 - q[3] * .22 + alto * .10; if (q[1] < .10) v -= .24; else if (q[1] < .19) v -= .07;
+          const est = (Y + noise(X / 22, 1, 615) * 14) % 23; if (est < 1) v -= .12; else if (est < 2) v += .10; if (up < 11) v -= (11 - up) * .022; const dl = H - up; if (dl < 2) v = .86; else if (dl < 4) v += .20; if (up === 1) v = .04;
+          let c = tono(RP, v, X, Y); const col = X >> 1, hl = hash(col, 7, 616);
+          if (bi === 1) { const L = 3 + hash(X >> 2, 9, 617) * 15 * (noise(X / 20, 2, 618) > .42 ? 1 : .2), w = (X & 3); if (dl < L - (w === 0 || w === 3 ? L * .45 : 0)) c = C(w === 1 ? '#f4fdff' : dl > L - 4 ? '#8ec8ee' : '#c2e6fa'); }
+          else if (bi === 0 && noise(X / 18, 4, 619) > .5) { const L = 4 + hl * 17; if (dl < L) c = C(dl < 4 ? '#7fb05c' : (X & 1) ? '#4c7a48' : '#64964e'); }
+          else if (bi === 3 && q[4] > .86 && q[1] > .2) c = C(q[2] < 0 ? '#c8fff4' : '#5cc8d8');
+          if (bi === 0 && q[4] > .955 && q[1] > .3) c = C(q[2] < 0 ? '#ffe9a0' : '#d89a3c'); // pepitas
+          if (magma && q[1] < .11 && noise(X / 16, Y / 16, 621) > .5) c = C(up < H * .6 ? '#ffb23e' : '#f0622a');
+          D[k] = c;
+        } else { // techo de roca: canto iluminado que se hunde en la oscuridad
+          const e = DA[i] / 3, q = vor(X, Y, 19, 15, 630); const le = Math.exp(-e / 26); let v = .50 * Math.exp(-e / 7) + .10 * le + .085 + (q[1] < .06 ? -.05 : (q[4] - .5) * .07 - q[3] * .08 - q[2] * .05) * (.45 + le * .8); if (e < 1.4) v = .02; else if (e < 3) v += .20; D[k] = tono(RP, Math.max(0, v), X, Y);
+        } continue;
+      }
+      const t = m.gt(X >> 4, Y >> 4), e = DS[i] / 3; if (t === GR.LAVA) continue; const nat = t === GR.CF || t === GR.CW || t === GR.VOID || t === GR.WATER;
+      if (AG && AG[i] && (t === GR.WATER || nat)) { const w = DW[i] / 3; let up = 0; while (up < 8 && AG[i - (up + 1) * N0]) up++; if (up < 7) { D[k] = tono(RP, up === 0 ? .10 : .42 - up * .045 + (hash(X >> 2, Y >> 1, 651) - .5) * .16, X, Y); continue; } const o = noise(X / 9, Y / 5, 652), z = Math.min(1, w / 26); D[k] = w < 1.6 ? C('#a8ecf4') : mix(C(o > .62 ? '#5cc4e0' : '#3f9fd0'), C(o > .66 ? '#2a62a8' : '#1f4c90'), z); continue; }
+      if (nat) { // suelo de losas partidas, grava y tierra pisada
+        const z = noise(X / 34, Y / 34, 640), q = vor(X + noise(X / 11, Y / 11, 641) * 7, Y, 25, 19, 642), h = hash(X, Y, 643); let v = .50 + (z - .5) * .34 + (q[4] - .5) * .12 - q[3] * .05; const losa = noise(X / 26, Y / 26, 644);
+        if (losa > .44) { if (q[1] < .05) v -= .26; else if (q[1] < .10) v += .09; } else { const p = vor(X, Y, 6, 5, 646); if (p[4] > .70 && p[1] > .28) v += p[3] < 0 ? .16 : -.05; else if (p[4] > .70 && p[1] > .16) v -= .16; } if (h > .985) v += .12; else if (h < .015) v -= .12;
+        if (e < 15) v -= (15 - e) * .017; let c = tono(RS, v, X, Y); if (magma && losa > .44 && q[1] < .045 && noise(X / 30, Y / 30, 645) > .58) c = C(q[1] < .02 ? '#ffc24a' : '#e8552a'); if (bi === 0 && e < 9 && noise(X / 9, Y / 9, 647) > .60) c = tono(rMus, .3 + h * .35 + (9 - e) * .02, X, Y); D[k] = c;
+      } else if (e < 12) D[k] = sh(D[k], -(12 - e) * .028);
+      if (e < 1.5) D[k] = RP[2];
+    } }
+    g.putImageData(im, 0, 0); return cv;
+  };
+  const rMus = rampa(['#2c4438', '#4c7a4c', '#7fb05c', '#a8cc74']);
+
+  /* ---- piezas ---- */
+  const S = (w, h, f) => { const p = new Pix(w, h); part(p, 0, 0, w, h, f); return p; }, TR = [['#4a3038', '#8a5c4c', '#c89a6c', '#f0d0a0'], ['#34508a', '#6a94c8', '#aed4ee', '#f4fdff'], ['#3a1a28', '#74383a', '#b0644a', '#ffb070'], ['#30235c', '#6450a0', '#a088d8', '#e4d4ff']];
+  const pico = (q, cx, by, h, r, T) => { for (let y = 0; y < h; y++) { const w = Math.max(.6, r * Math.pow(1 - y / h, .85) + Math.sin(y * .55 + cx) * .5); for (let x = -Math.ceil(w); x <= w; x++) { if (Math.abs(x) > w) continue; const u = x / (w + .4); q.set(cx + x, by - y + Math.round((1 - u * u) * r * .3), u < -.62 ? T[1] : u < -.12 ? T[3] : u < .28 ? T[2] : u < .66 ? T[1] : T[0]); } } };
+  OS.estalag = o => S(30, 46, q => { const T = TR[o.b || 0], v = (o.v || 0) % 4; q.ell(14.5, 39, 12, 4, T[0], 1); q.ell(14, 38, 11, 3, T[1], 1); const L = [[[14, 34, 7]], [[10, 26, 6], [20, 16, 4]], [[17, 30, 6], [8, 14, 4], [24, 11, 3]], [[13, 20, 7], [21, 27, 5]]][v]; for (const [x, h, r] of L) pico(q, x, 39, h, r, T); });
+  const SETC = [['#38d8c8', '#a8fff0', '#1a8a94'], ['#6aa8ff', '#d4ecff', '#3860c0'], ['#ff9a4a', '#ffe0a0', '#c04a30'], ['#c878ff', '#f4d8ff', '#7438b8']];
+  OS.setag = o => S(38, 46, q => { const [c, l, d] = SETC[(o.c || 0) % 4], f = (o.v || 0) & 1; const una = (x, y, h, r) => { for (let j = 0; j < h; j++) { const w = 2 + (j < 4 ? 1 : 0) + (r > 8 ? 1 : 0); for (let i = -w; i <= w; i++) q.set(x + i, y - j, i < 0 ? '#f4ecff' : i > 1 ? '#8a7cb0' : '#cfc2e4'); } const cy = y - h; for (let j = -r; j <= r * .42; j++) for (let i = -r - 1; i <= r + 1; i++) { const u = i / (r + 1.2), z = j / (j < 0 ? r * .82 : r * .42); if (u * u + z * z > 1) continue; q.set(x + i, cy + j, j > r * .12 ? (i % 3 === 0 ? l : d) : u + z * .7 < -.85 ? l : u + z * .5 > .6 ? d : c); } for (const [a, b] of [[-.45, -.35], [.2, -.55], [.5, -.12], [-.1, -.1]]) q.ell(x + a * r, cy + b * r, r > 8 ? 1.6 : 1, 1, l, 1); }; q.ell(19, 41, 14, 3, '#2a2040', 1); if (f) { una(26, 40, 13, 7); una(13, 42, 24, 11); una(31, 42, 6, 4); } else { una(11, 40, 12, 6); una(23, 42, 21, 12); una(6, 42, 5, 3); } });
+  OS.geoda = o => S(34, 32, q => { const G0 = [['#ff9ad4', '#ffe4f6', '#b0408c'], ['#7ad8ff', '#e8fbff', '#2a70c0'], ['#ffc04a', '#fff4c0', '#c0601a'], ['#a88aff', '#f0e6ff', '#5a38b8']][(o.v || 0) % 4]; q.ell(16.5, 19, 15, 11, '#4a4258', 1); q.ell(15.5, 17.5, 13.5, 9.5, '#7c7290', 1); q.ell(13, 13, 8, 4, '#a49ab8', 1); q.ell(17, 19, 10.5, 7.5, '#2a1c3c', 1); q.ell(17, 19, 9.6, 6.6, G0[2], 1); for (let k = 0; k < 11; k++) { const a = k / 11 * TAU, x = 17 + Math.cos(a) * 7.4, y = 19 + Math.sin(a) * 4.8, e = 17 + Math.cos(a) * 2.6, f = 19 + Math.sin(a) * 1.4; q.line(x, y, e, f, k % 3 ? G0[0] : G0[1], 2); } q.ell(17, 19, 2, 1.4, '#ffffff', 1); if (o.hp < 5) { q.line(6, 12, 12, 17, '#2a2038'); q.line(24, 9, 22, 14, '#2a2038'); } });
+  const pedrusco = (q, cx, by, w, h, T, s) => { const n = 7, pt = []; for (let i = 0; i < n; i++) { const a = Math.PI + i / (n - 1) * Math.PI; pt.push([cx + Math.cos(a) * w * (.86 + hash(i, s, 1) * .2), by - 3 + Math.sin(a) * h * (.82 + hash(i, s, 2) * .22)]); } pt.push([cx + w * .8, by], [cx - w * .8, by]); q.poly(pt, T[1]); const ux = cx - w * .12, uy = by - h * .55; q.poly([pt[1], pt[2], pt[3], [ux, uy], [cx - w * .62, by - h * .38]], T[3]); q.poly([pt[3], pt[4], [cx + w * .5, by - h * .5], [ux, uy]], T[2]); q.poly([[cx - w * .62, by - h * .38], [ux, uy], [cx + w * .1, by], [cx - w * .8, by]], T[2]); q.poly([[cx + w * .5, by - h * .5], pt[5], pt[6], [cx + w * .8, by], [cx + w * .1, by]], T[0]); q.line(ux, uy, cx + w * .1, by - 1, T[1]); q.line(cx + w * .5, by - h * .5, cx + w * .3, by - 1, T[1]); };
+  const MENA = { coal: ['#1c1826', '#4a4460', '#8a84a8'], c: ['#c05a2a', '#f09048', '#ffd098'], i: ['#8a6a62', '#d8b8a4', '#fff0e4'], g: ['#d08a1c', '#ffc83c', '#fff4b0'], m: ['#3aa088', '#6af0c8', '#e0fff4'], gem: ['#b02a78', '#ff6ab0', '#ffe0f4'] };
+  const roca = (o, b) => memo('cu_r' + o.t + b + (o.m || '') + ((o.x * 7 + o.y * 13) & 3), () => { const v = (o.x * 7 + o.y * 13) & 3; return S(24, 24, q => { const T = TR[b]; if (v & 1) { pedrusco(q, 15, 21, 6, 9, T, v + 3); pedrusco(q, 9, 22, 7.5, 13, T, v); } else { pedrusco(q, 11.5, 21, 10, 15, T, v); if (v) pedrusco(q, 18, 22, 4, 6, T, v + 5); } const Q = MENA[o.m]; if (Q) for (const [x, y, z] of [[9, 12, 3], [14, 16, 2], [6, 18, 2], [14, 10, 2]]) { q.poly([[x, y - z], [x + z, y], [x, y + z], [x - z, y]], Q[1]); q.line(x - z, y, x, y - z, Q[2]); q.line(x, y + z, x + z, y, Q[0]); } }).cv(); });
+  const objCu = objSprite; objSprite = function (o) { if ((o.t === 'ore' || o.t === 'crock' || o.t === 'rock') && natCueva(G.map)) return { c: roca(o, G.map.biome || 0) }; return objCu(o); };
+  CAVEB.forEach((b, i) => { const c = PARED[i][3]; b.t = '#' + [c & 255, c >> 8 & 255, c >> 16 & 255].map(v => v.toString(16).padStart(2, '0')).join(''); });
+  /* sobre la cara de la pared */
+  OS.puntal = o => S(56, 52, q => { const a = '#8a5a38', l = '#c48a54', d = '#54341f'; for (const x of [3, 45]) { q.rect(x, 9, 8, 42, a); q.rect(x, 9, 2, 42, l); q.rect(x + 6, 9, 2, 42, d); for (const y of [20, 38]) q.rect(x, y, 8, 1, d); } q.rect(0, 3, 56, 9, a); q.rect(0, 1, 56, 3, l); q.rect(0, 10, 56, 2, d); for (const [x, y, e] of [[11, 22, 9], [45, 22, -9]]) q.line(x, y, x + e, y - 10, a, 3); q.rect(27, 12, 1, 6, '#3a3040'); q.rect(24, 18, 8, 9, '#4a3a30'); q.rect(25, 19, 6, 7, '#ffd070'); q.rect(26, 20, 3, 4, '#fff4c0'); });
+  OS.vetaluz = o => S(30, 34, q => { const [c, l, d] = SETC[(o.c || 0) % 4]; for (const [x, y, h, e] of [[9, 30, 18, -4], [15, 31, 27, 1], [21, 30, 15, 5], [5, 30, 9, -4], [25, 30, 9, 4]]) { const w = h > 20 ? 4 : 3; q.poly([[x - w, y], [x + w, y], [x + w + e, y - h + 5], [x + e, y - h], [x - w + e, y - h + 5]], c); q.poly([[x - w, y], [x - 1, y], [x + e, y - h], [x - w + e, y - h + 5]], l); q.poly([[x + w - 1, y], [x + w, y], [x + w + e, y - h + 5], [x + e + 1, y - h + 1]], d); } q.ell(15, 31, 13, 2.4, '#2c2140', 1); });
+  for (const t of ['estalag', 'setag', 'geoda']) FOOT[t] = [1, 1]; FOOT.puntal = [3, 1]; FOOT.vetaluz = [1, 1];
+  DKEY.estalag = o => (o.b || 0) + '' + (o.v || 0) % 4; DKEY.setag = o => (o.c || 0) % 4 + '' + ((o.v || 0) & 1); DKEY.geoda = o => (o.v || 0) % 4 + (o.hp < 5 ? 'r' : ''); DKEY.puntal = () => ''; DKEY.vetaluz = o => (o.c || 0) % 4;
+  Object.assign(LIGHTS, { setag: [62, '#58e8d8'], geoda: [40, '#d8a0ff'], puntal: [58, '#ffb860'], vetaluz: [56, '#80d8ff'] });
+  const COLU = [['#50e8d4'], ['#80b8ff'], ['#ffa860'], ['#c890ff']], lightCu = lightOf; lightOf = function (o) { const l = lightCu(o); if (l && (o.t === 'setag' || o.t === 'vetaluz')) return [(o.on > G.t ? 1.7 : 1) * l[0], COLU[(o.c || 0) % 4][0]]; return l; };
+  for (const t of ['puntal', 'vetaluz']) NOSH.add(t);
+
+  /* ---- cada cueva se viste al pisarla ---- */
+  const VESTIDA = new WeakSet(), SOLO = new Set([GR.CF, GR.ICE, GR.SNOW]);
+  const anillo = (m, x, y) => { const L = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]].map(([a, b]) => m.in(x + a, y + b) && !m.solid(x + a, y + b) ? 1 : 0); let c = 0; for (let i = 0; i < 8; i++) if (L[i] && !L[(i + 1) % 8]) c++; return c <= 1 && L[0] + L[2] + L[4] + L[6] > 0; }; // tapar esta casilla no corta ningún paso
+  const PIEZAS = new Set(['estalag', 'setag', 'puntal', 'vetaluz']);
+  function viste(m) {
+    if (!natCueva(m) || VESTIDA.has(m)) return; VESTIDA.add(m); m.objs.filter(o => o.gala).forEach(o => m.del(o)); const r = RNG((m.lv || 0) * 911 + m.w * 53 + m.h * 7 + m.id.length * 131 + (m.lv ? (R() * 9999 | 0) : 0)), bi = m.biome || 0, F = [], mina = m.id === 'g_mina' || m.id === 'g_filon' || m.lv && bi === 0, casa = m.id === 'g_gatos';
+    for (let y = 2; y < m.h - 2; y++) for (let x = 2; x < m.w - 2; x++) if (SOLO.has(m.gt(x, y))) F.push([x, y]); const paso = (x, y) => m.warps.some(w => Math.abs(w.x - x) < 3 && Math.abs(w.y - y) < 6) || m.start && dist(x, y, ...m.start) < 3 || m.objs.some(o => ['hole', 'ladder', 'lift', 'boca', 'puertah', 'grieta', 'salida', 'tchest', 'xchest', 'cantor', 'braserh', 'gigante'].includes(o.t) && Math.abs(o.x - x) < 3 && Math.abs(o.y - y) < 3) || m.ents.some(e => dist(e.x / 16, e.y / 16, x, y) < 1.6);
+    const wall = (x, y) => m.gt(x, y) === GR.CW, pon = (t, x, y, o) => m.add({ t, x, y, gala: 1, fix: 1, ...o }); let n = 0; const tope = F.length / (casa ? 90 : 32);
+    for (let k = 0; k < 900 && n < tope; k++) { const [x, y] = F[r() * F.length | 0], borde = wall(x - 1, y) || wall(x + 1, y) || wall(x, y - 1) || wall(x, y + 1); if (!m.free(x, y) || paso(x, y) || !borde && r() < .82 || !anillo(m, x, y) || m.objs.some(o => o.gala && Math.abs(o.x - x) < 2 && Math.abs(o.y - y) < 2)) continue; const brillo = r() < (bi === 2 ? .12 : .26); pon(brillo ? 'setag' : 'estalag', x, y, brillo ? { v: r() * 9 | 0, c: bi === 2 ? 2 : r() < .6 ? bi === 0 ? 0 : bi === 1 ? 1 : 3 : r() * 4 | 0 } : { v: r() * 4 | 0, b: bi }); n++; }
+    /* en la cara de la pared: entibado de mina y vetas que brillan */
+    const C2 = F.filter(([x, y]) => wall(x, y - 1) && wall(x, y - 2) && wall(x, y - 3)), usado = []; for (let k = 0, c = 0; k < 300 && c < C2.length / 9; k++) { const [x, y] = C2[r() * C2.length | 0] || []; if (x === undefined) break; if (usado.some(q => Math.abs(q[0] - x) < 5 && Math.abs(q[1] - y) < 4) || m.objs.some(o => o.y >= y - 2 && o.y <= y && Math.abs(o.x - x) < 3 && !o.gala)) continue; if (mina && wall(x + 1, y - 1) && wall(x - 1, y - 1) && !wall(x - 1, y) && !wall(x + 1, y) && r() < .6) pon('puntal', x - 1, y - 1, { over: 1 }); else if (r() < .75) pon('vetaluz', x, y - 1, { over: 1, c: bi === 2 ? 2 : bi === 1 ? 1 : bi === 3 ? (r() < .5 ? 3 : 0) : r() * 4 | 0 }); usado.push([x, y]); c++; }
+    /* claraboyas: grietas del techo por donde entra luz */
+    m.haces = []; if (!casa) for (let k = 0; k < 200 && m.haces.length < Math.min(4, 1 + F.length / 260); k++) { const [x, y] = F[r() * F.length | 0]; let li = 0; for (let b = -2; b < 3; b++) for (let a = -2; a < 3; a++) if (SOLO.has(m.gt(x + a, y + b))) li++; if (li > 21 && !m.haces.some(q => dist(q.x, q.y, x, y) < 10)) m.haces.push({ x, y, a: 16 + r() * 14 }); }
+    m.bandada = []; if (!casa) for (let k = 0; k < 3 && C2.length; k++) { const [x, y] = C2[r() * C2.length | 0]; for (let i = 0; i < 4 + r() * 4; i++) m.bandada.push({ x: x * 16 + (r() - .5) * 38, y: y * 16 - 30 + r() * 10, f: r() * 9 }); }
+  }
+  const goCu = goMap; goMap = function (...a) { const v = goCu.apply(this, a), m = G.map; G.eco = null; if (natCueva(m)) viste(m); return v; };
+
+  /* ---- niveles de la cueva: una sala singular en la zona más ancha ---- */
+  const TEMAS = { setas: ['Jardín de setas', 'Toca las setas con E: cada una canta una nota'], geodas: ['Cámara de geodas', 'Rómpelas a pico: dentro hay gemas'], campamento: ['Campamento perdido', 'Alguien acampó aquí y no volvió'], nido: ['Nido de la penumbra', 'El cofre no está solo'] };
+  const genCu = genCave; genCave = function (lv) {
+    const m = genCu(lv); if (lv === 24 || !m.start) return m; const D = bfs(m, ...m.start); let best = null, bv = -1; for (let y = 4; y < m.h - 4; y++) for (let x = 4; x < m.w - 4; x++) { if (D[m.i(x, y)] < 8) continue; let li = 0; for (let b = -3; b < 4; b++) for (let a = -3; a < 4; a++) if (m.gt(x + a, y + b) === GR.CF) li++; const v = li + R() * 5 - (m.hole && dist(x, y, ...m.hole) < 4 ? 20 : 0); if (v > bv) { bv = v; best = [x, y]; } }
+    if (!best || bv < 30 || R() < .22) return m; const [x0, y0] = best, tema = pick(Object.keys(TEMAS)); m.tema = tema; for (const o of m.objs.slice()) if (['crock', 'barrel', 'crystal'].includes(o.t) && dist(o.x, o.y, x0, y0) < 3.6) m.del(o);
+    const pon = (t, x, y, o = {}) => { x = Math.round(x); y = Math.round(y); if (m.gt(x, y) !== GR.CF || !m.free(x, y) || !o.over && !anillo(m, x, y)) return 0; m.add({ t, x, y, ...o }); return 1; };
+    if (tema === 'setas') { for (let k = 0; k < 9; k++) { const a = k / 9 * TAU; pon('setag', x0 + Math.cos(a) * 3.2, y0 + Math.sin(a) * 2.5, { v: k, c: k % 4, fix: 1, nota: k }); } for (let k = 0; k < 7; k++) pon('glow', x0 + ri(-3, 3), y0 + ri(-2, 2)); }
+    else if (tema === 'geodas') for (let k = 0, c = 0; k < 40 && c < 5; k++) c += pon('geoda', x0 + ri(-3, 3), y0 + ri(-2, 2), { v: ri(0, 3), hp: 9 + (m.biome || 0) * 3 });
+    else if (tema === 'campamento') { pon('campfire', x0, y0, { fix: 1 }); pon('huesos', x0 + 2, y0, { fix: 1, v: 1 }); pon('crate', x0 - 2, y0 - 1, { fix: 1 }); pon('tchest', x0, y0 - 2, { fix: 1 }); pon('barrel', x0 + 2, y0 + 2, { hp: 1 }); pon('barrel', x0 - 2, y0 + 1, { hp: 1 }); }
+    else { pon('tchest', x0, y0, { fix: 1 }); const T = [['bat', 'slime0'], ['bat', 'slime1'], ['bat', 'wisp'], ['shade', 'bat']][m.biome || 0]; for (let k = 0; k < 5; k++) { const x = x0 + Math.round(Math.cos(k * 1.26) * 2.4), y = y0 + Math.round(Math.sin(k * 1.26) * 2); if (!m.solid(x, y)) m.ents.push(mkMon(T[k & 1], x * 16 + 8, y * 16 + 10, lv)); } }
+    return m;
+  };
+  const enterCu = enterCave; enterCave = function (l) { const v = enterCu(l), m = G.map; if (m && m.id === 'cave' && m.lv === l && m.tema && G.banner) G.banner = { s: `Nivel ${l} · ${TEMAS[m.tema][0]}`, u: TEMAS[m.tema][1], t: 4 }; return v; };
+
+  /* ---- romper geodas y tocar setas ---- */
+  const toolCu = toolHit; toolHit = function (id, tx, ty) {
+    const m = G.map, o = m.at(tx, ty); if (id !== 'pick' || !o || o.t !== 'geoda') return toolCu(id, tx, ty); const x = tx * 16 + 8, y = ty * 16 + 8; o.sk = .2; o.hp -= 1 + P().tl.pick; sfx('mine', 1.3 + R() * .5); burst(x, y - 8, '#f0d8ff', 9); if (o.hp > 0) return; m.del(o); G.shake = .2; sfx('level'); burst(x, y - 8, ['#ff9ad4', '#7ad8ff', '#ffc04a', '#a88aff'][o.v % 4], 34, 110); addXp('mine', 14); const lv = m.lv || 6; for (let k = 0; k < 2; k++) drop(pick(lv < 7 ? ['quartz', 'amethyst', 'topaz'] : lv < 13 ? ['emerald', 'topaz', 'sapphire'] : ['ruby', 'emerald', 'diamond', 'sapphire']), 1, x + k * 8 - 4, y); drop('quartz', ri(1, 3), x, y);
+  };
+  const NOTA = [0, 2, 4, 7, 9, 12, 14, 16, 19], suena = (f, d = .5, t = 'sine', v = .12) => { try { AU.tone(f, AU.c.currentTime, d, t, v, AU.sfxg); } catch (e) { } };
+  XACT.setag = o => { const n = NOTA[(o.nota !== undefined ? o.nota : o.x * 3 + o.y) % 9]; suena(262 * Math.pow(2, n / 12), 1.1, 'triangle', .22); suena(524 * Math.pow(2, n / 12), .7, 'sine', .08); o.sk = .3; o.on = G.t + 1.6; burst(o.x * 16 + 8, o.y * 16 - 14, COLU[(o.c || 0) % 4][0], 16, 45); };
+
+  /* ---- eco: la onda descubre vetas, cofres, salidas y criaturas ---- */
+  const ECOC = { ore: '#ffd060', geoda: '#ff9ae8', crystal: '#9ae8ff', tchest: '#fff08a', xchest: '#fff08a', hole: '#8affb0', ladder: '#8affb0', lift: '#8affb0', salida: '#8affb0', boca: '#8affb0', grieta: '#ff9a6a', x: '#ff9a6a', forage: '#8affb0' }, TINTE = new WeakMap();
+  const tinte = (c, col) => { let q = TINTE.get(c); if (!q) TINTE.set(c, q = {}); if (q[col]) return q[col]; const r = mk(c.width + 2, c.height + 2), g = r.getContext('2d'); for (const [a, b] of [[0, 1], [2, 1], [1, 0], [1, 2]]) g.drawImage(c, a, b); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, r.width, r.height); g.globalCompositeOperation = 'destination-out'; g.drawImage(c, 1, 1); g.globalCompositeOperation = 'source-over'; g.globalAlpha = .28; g.drawImage(c, 1, 1); g.globalAlpha = 1; return q[col] = r; };
+  function grita() { const p = P(); if ((G.ecoT || 0) > G.t) return sfx('no'); G.ecoT = G.t + 7; G.eco = { x: p.x, y: p.y - 8, t: 0 }; p.fl.eco = 1; [0, .28, .62].forEach((d, i) => setTimeout(() => { suena(392, .5, 'sine', .20 / (i * 1.6 + 1)); suena(588, .4, 'triangle', .07 / (i * 1.6 + 1)); }, d * 1000)); espanta(1e3); }
+  const espanta = d => { for (const b of G.map.bandada || []) if (!b.v && dist(b.x, b.y, P().x, P().y) < d) { const a = -Math.PI / 2 + (R() - .5) * 2.6; b.v = [Math.cos(a) * (70 + R() * 50), Math.sin(a) * (50 + R() * 40)]; b.t = 0; } };
+
+  /* ---- ambiente: gotas, polvo, murciélagos ---- */
+  let gotas = [], motas = null, techo = null; const updateCu = update; update = function (dt) {
+    updateCu(dt); if (G.mode !== 'play' || !P() || !G.map || !natCueva(G.map)) return; const m = G.map, p = P(); viste(m); if (just.t && !G.ui && !G.dlg && !G.cs && !p.dead && !G.sl) grita();
+    if (!p.fl.eco && !G.ui && !G.dlg && !G.cs && !G.banner && (G.ecoV = (G.ecoV || 0) + dt) > 5) { p.fl.eco = 1; msg('Pulsa T para gritar: el eco descubre lo que esconde la cueva'); }
+    if (G.eco && (G.eco.t += dt) > 7) G.eco = null; if (!G.ui && !G.dlg) espanta(58);
+    if (gotas.length < 7 && R() < dt * 1.6) { const x = G.cam.x + R() * VW, y = G.cam.y + 30 + R() * (VH - 40); if (!m.solid(x >> 4, y >> 4) || m.gt(x >> 4, y >> 4) === GR.WATER) gotas.push({ x, y, h: 130, t: 0 }); }
+    for (const g of gotas) { if (g.h > 0) { g.h -= dt * (150 + (130 - g.h) * 2.4); if (g.h <= 0) { g.h = 0; if (R() < .6) suena(900 + R() * 900, .12, 'sine', .035); } } else g.t += dt; } gotas = gotas.filter(g => g.t < .6);
+    for (const b of m.bandada || []) if (b.v) { b.t += dt; b.x += (b.v[0] + Math.sin(b.t * 9 + b.f) * 60) * dt; b.y += (b.v[1] + Math.cos(b.t * 11 + b.f) * 45) * dt; } if (m.bandada) m.bandada = m.bandada.filter(b => !b.v || b.t < 4);
+  };
+  const murci = f => memo('cu_mur' + f, () => { const p = new Pix(15, 9), c = '#241630', l = '#5a4470'; if (f === 2) { p.rect(6, 0, 3, 6, c); p.rect(5, 1, 5, 4, c); p.set(6, 6, c); p.set(8, 6, c); p.set(6, 2, l); return p.cv(); } p.rect(6, 2, 3, 5, c); p.set(6, 1, c); p.set(8, 1, c); for (let i = 0; i < 6; i++) { const y = f ? 2 + (i >> 1) : 3 - (i >> 1); p.rect(5 - i, y, 1, 4 - (i >> 1), i < 2 ? l : c); p.rect(9 + i, y, 1, 4 - (i >> 1), c); } return p.cv(); });
+  /* estalactitas en primer plano: se mueven más deprisa que el suelo */
+  const techoS = b => { const w = 640, c = mk(w, 46), g = c.getContext('2d'), im = g.createImageData(w, 46), D = new Uint32Array(im.data.buffer), R5 = PARED[b]; for (let k = 0; k < 40; k++) { const x0 = hash(k, b, 701) * w, h = 8 + hash(k, b, 702) * (k % 5 === 0 ? 36 : 17), r = 5 + hash(k, b, 703) * 9; for (let y = 0; y < h; y++) { const u = r * Math.pow(1 - y / h, .8); for (let x = -u; x <= u; x++) { const X = (Math.round(x0 + x) + w) % w; D[y * w + X] = x < -u + 1.6 ? R5[10] : R5[3]; } } } for (let x = 0; x < w; x++) for (let y = 0; y < 5 + noise(x / 20, b, 704) * 7; y++) D[y * w + x] = R5[2]; g.putImageData(im, 0, 0); return c; };
+  const worldCu = drawWorld; drawWorld = function () {
+    worldCu(); const m = G.map; if (G.mode !== 'play' || !natCueva(m) || !P()) return; const c = G.cam, t = G.t, p = P(), bi = m.biome || 0; X.save();
+    for (const g of gotas) { const x = Math.round(g.x - c.x), y = Math.round(g.y - c.y); if (g.h > 0) { X.globalAlpha = .55; X.fillStyle = '#d4f0ff'; X.fillRect(x, y - Math.round(g.h), 1, 4); } else { X.globalAlpha = .5 * (1 - g.t / .6); X.strokeStyle = '#c4e8ff'; X.beginPath(); X.ellipse(x + .5, y + .5, 2 + g.t * 13, 1 + g.t * 6, 0, 0, TAU); X.stroke(); } }
+    X.fillStyle = bi === 2 ? '#ffb060' : bi === 1 ? '#e8faff' : bi === 3 ? '#d8b8ff' : '#ffe0a8'; for (let i = 0; i < 34; i++) { const sx = (hash(i, 1, 710) * 700 + Math.sin(t * .3 + i) * 14 - c.x * (.8 + (i % 4) * .15) + t * 5) % 520, sy = (hash(i, 2, 710) * 500 - c.y * (.8 + (i % 4) * .15) + (bi === 2 ? -t * 16 : t * (bi === 1 ? 9 : 3))) % 310, x = (sx + 520) % 520 - 20, y = (sy + 310) % 310 - 20; X.globalAlpha = (.12 + .22 * Math.abs(Math.sin(t * .9 + i * 2))) * (.4 + .6 * Math.max(0, 1 - dist(x + c.x, y + c.y, p.x, p.y) / 190)); X.fillRect(x | 0, y | 0, i % 5 ? 1 : 2, i % 5 ? 1 : 2); }
+    X.globalAlpha = .95; for (const b of m.bandada || []) { const s = murci(b.v ? (t * 14 + b.f | 0) & 1 : 2), x = Math.round(b.x - c.x - 7), y = Math.round(b.y - c.y - 4); if (x > -16 && x < VW && y > -12 && y < VH) X.drawImage(s, x, y); }
+    const e = G.eco; if (e) {
+      const r = e.t * 210, x = e.x - c.x, y = e.y - c.y; for (let k = 0; k < 3; k++) { const q = r - k * 16; if (q > 0 && q < 460) { X.globalAlpha = (.55 - k * .15) * (1 - q / 460); X.strokeStyle = '#c8fff4'; X.lineWidth = 2 - k * .5; X.beginPath(); X.ellipse(x, y, q, q * .82, 0, 0, TAU); X.stroke(); } }
+      const vis = (X2, Y2) => { const d = dist(X2, Y2, e.x, e.y); return r > d && d < 460 ? Math.min(1, (r - d) / 60) * clamp((7 - e.t) / 1.8, 0, 1) * (.62 + .25 * Math.sin(t * 5 + d * .04)) : 0; };
+      for (const o of m.objs) { const col = ECOC[o.t]; if (!col || o.x * 16 < c.x - 40 || o.x * 16 > c.x + VW + 40 || o.y * 16 < c.y - 40 || o.y * 16 > c.y + VH + 60) continue; const a = vis(o.x * 16 + 8, o.y * 16 + 8); if (a <= 0) continue; const s = objSprite(o), [w, h] = footOf(o); if (!s) continue; X.globalAlpha = a; X.drawImage(tinte(s.c, col), Math.round(o.x * 16 + w * 8 - (s.c.width >> 1) + (s.dx || 0) - c.x) - 1, Math.round((o.y + h) * 16 - s.c.height + (s.dy || 0) - c.y) - 1); }
+      for (const q of m.ents) if (q.k === 'mon') { const a = vis(q.x, q.y); if (a > 0) { X.globalAlpha = a; X.strokeStyle = '#ff6a7a'; X.lineWidth = 1; X.beginPath(); X.ellipse(q.x - c.x, q.y - c.y - 6, 11, 10, 0, 0, TAU); X.stroke(); X.fillStyle = '#ff6a7a'; X.fillRect(q.x - c.x - 1 | 0, q.y - c.y - 22 | 0, 2, 3); } }
+    }
+    if (!techo || techo.b !== bi) techo = { b: bi, c: techoS(bi) }; X.globalAlpha = .96; const dx = -(((c.x * 1.45 | 0) % 640) + 640) % 640, dy = Math.round(clamp(-c.y * .10, -18, 0)); X.drawImage(techo.c, dx, dy); X.drawImage(techo.c, dx + 640, dy); X.restore();
+  };
+
+  /* la roca que aún no se ve se talla poco a poco, de lo más cercano a lo más lejano */
+  if (typeof LUX !== 'undefined') LUX.cavando = function (m) {
+    const fin = performance.now() + 3.2, p = P(), d = p.mv ? DV[p.dir] : [0, 0], x = (p.x + d[0] * 170) / 256 - .5, y = (p.y + d[1] * 130) / 256 - .5; let q = this.cavQ; if (!q || q.m !== m || q.fin) { if (q && q.m === m && q.fin === 2 && q.n === Object.keys(m.ch).length) return; let bd = 1e9; q = null; for (let b = 0; b <= m.h - 1 >> 4; b++) for (let a = 0; a <= m.w - 1 >> 4; a++) { const c = m.ch[a + ',' + b]; if (c && nmap[0].get(c)) continue; const e = Math.hypot(a - x, (b - y) * 1.4); if (e < bd) { bd = e; q = { m, a, b }; } } if (!q) { this.cavQ = { m, fin: 2, n: Object.keys(m.ch).length }; return; } this.cavQ = q; }
+    if (!preparaChunk(m, q.a, q.b, fin)) return; const c = m.chunk(q.a, q.b); if (performance.now() > fin) return; if (nmap[0].get(c)) { q.fin = 1; return; } const g = c._rs = c._rs || relieveSueloG(c, c._s); let n; do { if (performance.now() > fin) return; n = g.next(); } while (!n.done); c._rs = null; nmap[0].set(c, n.value); q.fin = 1;
+  };
+
+  /* ---- luz: la onda del eco ilumina al pasar y las claraboyas dejan caer un haz ---- */
+  if (typeof LUX !== 'undefined' && LUX.ventanas) {
+    const ventCu = LUX.ventanas; LUX.ventanas = function (c, m) {
+      ventCu.call(this, c, m); if (!natCueva(m)) return; const g = this.cE, H = m.haces || [], e = G.eco; if (!H.length && !(e && e.t < 2.4)) return; this.hayE = 1; g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, VW, VH); g.globalCompositeOperation = 'lighter';
+      const no = G.night, col = no > .5 ? [120, 160, 230] : [255, 232, 180], k = no > .5 ? .34 : .52; for (const h of H) { const x = h.x * 16 + 8 - c.x, y = h.y * 16 + 10 - c.y, w = h.a, v = k * (.9 + .1 * Math.sin(G.t * .7 + h.x)); if (x < -140 || x > VW + 140 || y < -60 || y > VH + 230) continue; for (const [z, f] of [[1, .5], [.6, .5]]) { const q = g.createLinearGradient(0, y - 210, 0, y + w * .5); q.addColorStop(0, `rgba(${col},${v * f * .25})`); q.addColorStop(.8, `rgba(${col},${v * f * .8})`); q.addColorStop(1, `rgba(${col},${v * f})`); g.fillStyle = q; g.beginPath(); g.moveTo(x + 58 - 7 * z, y - 210); g.lineTo(x + 58 + 7 * z, y - 210); g.lineTo(x + w * z, y); g.ellipse(x, y, w * z, w * .5 * z, 0, 0, Math.PI); g.closePath(); g.fill(); } }
+      if (e && e.t < 2.4) { const r = e.t * 210, x = e.x - c.x, y = e.y - c.y, q = g.createRadialGradient(x, y, Math.max(0, r - 90), x, y, r + 14), a = .75 * (1 - e.t / 2.4); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(.8, `rgba(130,255,230,${a})`); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, VW, VH); } g.globalCompositeOperation = 'source-over';
+    };
+  }
+}
