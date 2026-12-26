@@ -116,6 +116,7 @@ const CALLES = [
   [[142, 85.4], [150, 85.4], [159, 85.8]], [[177.5, 85], [184, 85.4], [193, 85.8], [199, 87.4], [204, 87], [209, 85.6], [213.6, 84.6], [213.8, 78]], [[159.6, 85], [159.8, 91], [159.6, 97]], [[177.6, 85.4], [176.6, 88], [175.2, 90.6], [174.5, 93.4], [174.5, 98]], [[159.4, 86], [159.4, 74]], [[178.6, 74], [178.4, 86]], [[201.4, 87], [201.6, 97]],
 ].flatMap(L => L.slice(1).map((b, i) => [...L[i], ...b].map(v => v * 16)));
 const ALC = [[161.5, 77.5, 18], [174.5, 77.5, 18]].map(q => q.map((v, i) => i < 2 ? v * 16 : v)); // alcorques redondos
+let CALV = CALLES; // solo las calles que pasan cerca de la casilla que se pinta
 function pave(X, Y, sea) {
   for (const [cx, cy, r] of ALC) { const d = Math.hypot(X - cx, (Y - cy) * 1.25); if (d < r) { if (d > r - 1.2) return '#6a5e74'; if (d > r - 4) return Math.floor(Math.atan2(Y - cy, X - cx) * 5 + 20) & 1 ? '#e4d8dc' : '#cabcc6'; const g = PALS[sea], n = hash(X >> 1, Y >> 1, 91); return n > .95 ? ['#ff9ac0', '#fff4c8', '#c8a0ff'][X % 3] : n > .7 ? g.tuft : n > .4 ? g.e1 : g.g2; } }
   const dx = X - PLZ.x, dy = Y - PLZ.y, e = Math.hypot(dx / PLZ.rx, dy / PLZ.ry);
@@ -125,12 +126,12 @@ function pave(X, Y, sea) {
     if (e > .62) { const R0 = Math.floor((r - 99) / 11.6), n = 34 + R0 * 6, q = a / TAU * n + (R0 & 1) * .5, f = q - Math.floor(q), k = hash(Math.floor(q) % n, R0, 92); if ((r - 99) % 11.6 < 1.1 || f < .05) return '#a08890'; const c = k > .86 ? '#dba090' : k > .74 ? '#b8a0b8' : '#e6d6c4'; return sh(c, (k * 7 % 1 - .5) * .12 + ((r - 99) % 11.6 < 2.2 ? .14 : 0)); }
     const s = a / TAU * 8, w = Math.abs(s - Math.round(s)) * 2, big = Math.round(s) % 2 === 0, len = big ? .57 : .42, on = w < (1 - e / len) * .95 && e < len; if (on) { const lf = s - Math.round(s) > 0; return w < .03 ? '#8a5a4a' : big ? lf ? '#d8705a' : '#f09a78' : lf ? '#d8a040' : '#f4cc70'; } return Math.abs(e - .47) < .012 ? '#4f938e' : hash(X >> 2, Y >> 2, 93) > .8 ? '#ddccc0' : (X + Y) % 9 === 0 ? '#d4c0b8' : '#ecdecd';
   }
-  if (Y >= 97 * 16) return 0; let d = 1e9; for (const [a, b, c, f] of CALLES) { const ux = c - a, uy = f - b, t = clamp(((X - a) * ux + (Y - b) * uy) / (ux * ux + uy * uy), 0, 1), q = Math.hypot(X - a - ux * t, Y - b - uy * t); if (q < d) d = q; } d += (noise(X / 14, Y / 14, 95) - .5) * 5;
+  if (Y >= 97 * 16) return 0; let d = 1e9; for (const [a, b, c, f] of CALV) { const ux = c - a, uy = f - b, t = clamp(((X - a) * ux + (Y - b) * uy) / (ux * ux + uy * uy), 0, 1), q = Math.hypot(X - a - ux * t, Y - b - uy * t); if (q < d) d = q; } d += (noise(X / 14, Y / 14, 95) - .5) * 5;
   if (d < 25) { if (d > 23.6) return '#746880'; if (d > 20) return hash((X + Y) >> 3, 1, 96) > .5 ? '#e0d4dc' : '#c8bac8'; const yy = Y + Math.round(Math.sin(X / 9) * 2), r = Math.floor(yy / 6), xx = X + (r & 1) * 5, k = hash(Math.floor(xx / 10), r, 97); return yy % 6 === 0 || xx % 10 === 0 ? '#857890' : sh(k > .85 ? '#c8a8b0' : k > .7 ? '#a8a4c0' : '#b8acbc', (k - .4) * .26 + (yy % 6 === 1 ? .16 : 0)); } return 0;
 }
-const chunkZ = drawChunk; drawChunk = function (m, cx, cy) {
-  const cv = chunkZ(m, cx, cy); if (m.id !== 'valle' || cx * 16 > 214 || cx * 16 + 16 < 142 || cy * 16 > 97 || cy * 16 + 16 < 62) return cv; const g = cv.getContext('2d'), im = g.getImageData(0, 0, 256, 256), d = new Uint32Array(im.data.buffer);
-  for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) { const x = cx * 16 + i, y = cy * 16 + j; if (x < 142 || x > 214 || y < 62 || y > 96 || ![GR.COB, GR.SLAB].includes(m.gt(x, y))) continue; for (let b = 0; b < 16; b++) for (let a = 0; a < 16; a++) { const c = pave(x * 16 + a, y * 16 + b, G.sea); if (c) d[(j * 16 + b) * 256 + i * 16 + a] = C(c); } }
+const chunkZ = chunkG; chunkG = function* (m, cx, cy) {
+  const cv = yield* chunkZ(m, cx, cy); if (m.id !== 'valle' || cx * 16 > 214 || cx * 16 + 16 < 142 || cy * 16 > 97 || cy * 16 + 16 < 62) return cv; const g = cv.getContext('2d'), im = g.getImageData(0, 0, 256, 256), d = new Uint32Array(im.data.buffer);
+  for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) { const x = cx * 16 + i, y = cy * 16 + j; if (x < 142 || x > 214 || y < 62 || y > 96 || ![GR.COB, GR.SLAB].includes(m.gt(x, y))) continue; if (i % 3 === 0) yield; const X0 = x * 16, Y0 = y * 16; CALV = CALLES.filter(([a, b, c, f]) => Math.min(a, c) < X0 + 46 && Math.max(a, c) > X0 - 30 && Math.min(b, f) < Y0 + 46 && Math.max(b, f) > Y0 - 30); for (let b = 0; b < 16; b++) for (let a = 0; a < 16; a++) { const c = pave(x * 16 + a, y * 16 + b, G.sea); if (c) d[(j * 16 + b) * 256 + i * 16 + a] = C(c); } }
   g.putImageData(im, 0, 0); return cv;
 };
 

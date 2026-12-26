@@ -99,10 +99,10 @@ function penasco(X, h, z) { // h: altura dentro de la pared, de 0 a 31
   const K = ZKR[z], q = X + (noise(X / 19, h / 13, 81) - .5) * 9 + 4000, a = Math.floor(q / 17), r = hash(a, z, 82), br = 8 + r * 12, b = h < br ? 0 : 1, g = q + (b ? r * 11 : 0), u = (g - Math.floor(g / 17) * 17) / 17;
   if (h > 29) return sh(K[3], -.25); if (Math.abs(h - br) < .8) return K[3]; let i = u < .07 ? 3 : u < .4 ? 0 : u < .74 ? 1 : 2; if (h - br > 0 && h - br < 2.2 && i < 2) return sh(K[0], .3); if (b && i < 3) i++; if (u >= .07 && u < .13 && !b) return sh(K[0], .35); return K[i];
 }
-const chunkR = drawChunk; drawChunk = function (m, cx, cy) {
-  const cv = chunkR(m, cx, cy); if (m.id !== 'valle' && m !== (G.maps || {}).valle) return cv; let n = 0; for (let y = cy * 16; y < cy * 16 + 16; y++) for (let x = cx * 16; x < cx * 16 + 16; x++) if (m.gt(x, y) === GR.CLIFF) n = 1; if (!n) return cv;
+const chunkR = chunkG; chunkG = function* (m, cx, cy) {
+  const cv = yield* chunkR(m, cx, cy); if (m.id !== 'valle' && m !== (G.maps || {}).valle) return cv; let n = 0; for (let y = cy * 16; y < cy * 16 + 16; y++) for (let x = cx * 16; x < cx * 16 + 16; x++) if (m.gt(x, y) === GR.CLIFF) n = 1; if (!n) return cv;
   const g = cv.getContext('2d'), im = g.getImageData(0, 0, 256, 256), D = new Uint32Array(im.data.buffer);
-  for (let ty = cy * 16; ty < cy * 16 + 16; ty++) for (let tx = cx * 16; tx < cx * 16 + 16; tx++) { if (m.gt(tx, ty) !== GR.CLIFF) continue; const up = m.gt(tx, ty - 1) === GR.CLIFF ? 16 : 0; for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const k = ((ty - cy * 16) * 16 + y) * 256 + (tx - cx * 16) * 16 + x, z = ROCAS.get(D[k]); if (z !== undefined) D[k] = penasco(tx * 16 + x, up + y, z); } }
+  for (let ty = cy * 16; ty < cy * 16 + 16; ty++) for (let tx = cx * 16; tx < cx * 16 + 16; tx++) { if (m.gt(tx, ty) !== GR.CLIFF) continue; if (tx % 4 === 0) yield; const up = m.gt(tx, ty - 1) === GR.CLIFF ? 16 : 0; for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const k = ((ty - cy * 16) * 16 + y) * 256 + (tx - cx * 16) * 16 + x, z = ROCAS.get(D[k]); if (z !== undefined) D[k] = penasco(tx * 16 + x, up + y, z); } }
   g.putImageData(im, 0, 0); return cv;
 };
 
@@ -113,7 +113,7 @@ function vestirValle(m) {
   const tala = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const o = m.at(x, y); if (o && o.t === 'tree' && !o.fix && !o.pl) m.del(o); } }; // copas que taparían el paso
   const senda = pts => { for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let k = 0; k <= n; k++) for (let b = -2; b <= 1; b++) for (let a = -2; a <= 1; a++) clearNat(m, Math.round(lerp(x0, x1, k / n)) + a, Math.round(lerp(y0, y1, k / n)) + b); m.path(x0, y0, x1, y1, 2); } };
   quita(12, 53, 19, 60); senda([[16, 52], [21, 52], [21, 62], [16, 62]]); tala(14, 61, 23, 66); tala(18, 52, 24, 62); // cabaña de Olmo: el camino la rodea por el este
-  quita(20, 137, 28, 146); quita(26, 134, 28, 136); senda([[30, 134], [31, 138], [31, 148], [25, 149]]); tala(18, 145, 33, 153); tala(28, 136, 34, 150); // casa del árbol
+  quita(20, 137, 28, 146); quita(26, 134, 28, 136); senda([[30, 134], [30, 149], [25, 149]]); tala(18, 145, 33, 153); tala(28, 136, 34, 150); // casa del árbol
   quita(114, 17, 119, 25); senda([[113, 19], [113, 27], [117, 27]]); // torre de Vera
   let s = 1; const cima = (x, y, v, z) => { s++; m.add({ t: 'pico', x, y, v, s, z, fix: 1 }); };
   for (let x = 129, i = 0; x < 252; x += 5, i++) { const w = m.warps.some(q => q.y < 12 && Math.abs(q.x - x - 2) < 5) || Math.abs(x + 2 - 201) < 5; if (w) continue; cima(x, 1, i & 1 ? 0 : 1, x > 152 ? 2 : 1); cima(x + (i & 1), 3, i & 1 ? 2 : 1, x > 152 ? 2 : 1); }

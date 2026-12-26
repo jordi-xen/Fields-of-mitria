@@ -210,8 +210,8 @@ const loadH = load; load = function () { const r = loadH(); if (r) { dressMitria
 /* lo que brota solo respeta plazas y parcelas */
 const dailyH = dailySpawn; dailySpawn = function (b) { const v = G.maps.valle, S = new Set(v.objs); dailyH(b); for (const o of v.objs.slice()) if (!S.has(o) && !o.pl && (o.x > 120 && o.x < 147 && o.y > 8 && o.y < 33 || [...PARC, ...HUER].some(q => inP(q, o.x, o.y)))) v.del(o); };
 /* lindes pintadas en el suelo */
-const chunkH = drawChunk; drawChunk = function (m, cx, cy) {
-  const cv = chunkH(m, cx, cy); if (m.id !== 'valle') return cv; const g = cv.getContext('2d'); for (const [L, k] of [[PARC, 'terr']]) for (const q of L) {
+const chunkH = chunkG; chunkG = function* (m, cx, cy) {
+  const cv = yield* chunkH(m, cx, cy); if (m.id !== 'valle') return cv; const g = cv.getContext('2d'); for (const [L, k] of [[PARC, 'terr']]) for (const q of L) {
     const x0 = q.x * 16 - cx * 256, y0 = q.y * 16 - cy * 256, w = q.w * 16, h = q.h * 16; if (x0 > 256 || y0 > 256 || x0 + w < 0 || y0 + h < 0) continue; const own = has(k, q.id); if (k === 'terr' && !own) continue; g.fillStyle = own ? '#ffe08a' : '#ffffff'; for (let i = 0; i < w; i += 10) { g.fillRect(x0 + i, y0, 5, 1); g.fillRect(x0 + i, y0 + h - 1, 5, 1); } for (let i = 0; i < h; i += 10) { g.fillRect(x0, y0 + i, 1, 5); g.fillRect(x0 + w - 1, y0 + i, 1, 5); }
     for (const [a, b] of [[0, 0], [w - 4, 0], [0, h - 4], [w - 4, h - 4]]) { g.fillStyle = '#2c1420'; g.fillRect(x0 + a - 1, y0 + b - 1, 6, 6); g.fillStyle = own ? '#ffc84a' : '#ff6a5a'; g.fillRect(x0 + a, y0 + b, 4, 4); }
   } return cv;

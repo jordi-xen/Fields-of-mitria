@@ -45,8 +45,8 @@ function puentes(m) {
 const posteB = (f, x, y, h) => { for (let j = -3; j < h; j++) for (let i = 0; i < 7; i++) { const cap = j < 1; if (cap && j === -3 && (i < 1 || i > 5)) continue; f(x + i, y + j, i === 0 || i === 6 || j === -3 || j === h - 1 || j === 1 ? INK : cap ? (i < 3 ? HW.hi : BAR.l) : i === 1 ? HW.hi : i === 5 ? BAR.d : BAR.a); } };
 const travB = (f, x0, x1, y) => { for (let x = x0; x <= x1; x++) { f(x, y, INK); f(x, y + 1, HW.hi); f(x, y + 2, BAR.l); f(x, y + 3, x % 13 < 2 ? BAR.d : BAR.a); f(x, y + 4, INK); } };
 const pasos = w => { const n = Math.max(1, Math.round((w - 7) / 30)); return Array.from({ length: n + 1 }, (_, i) => Math.round((w - 7) * i / n)); };
-const chunkO = drawChunk; drawChunk = function (m, cx, cy) {
-  const cv = chunkO(m, cx, cy); if (m.indoor || m.cave) return cv; const OX = cx * 256, OY = cy * 256; let p = null;
+const chunkO = chunkG; chunkG = function* (m, cx, cy) {
+  const cv = yield* chunkO(m, cx, cy); if (m.indoor || m.cave) return cv; const OX = cx * 256, OY = cy * 256; let p = null;
   for (const [a, c, b, d] of puentes(m)) {
     const x0 = a * 16 - 3, x1 = b * 16 + 18, y0 = c * 16, y1 = d * 16 + 15; if (x1 < OX || x0 > OX + 255 || y1 + 18 < OY || y0 - 16 > OY + 255) continue; p = p || new Pix(256, 256); const at = (x, y, k) => p.set(x - OX, y - OY, k);
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { // tablones con curva suave de luz: el centro del puente queda más alto
