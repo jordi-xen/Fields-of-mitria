@@ -7,13 +7,13 @@ const XT = {}; // id: { b: casilla que hay debajo, c(X, Y, x, y): color, rim: [b
 const ground = m => m.cave ? GR.CF : GR.GRASS;
 XT[GR.ICE] = { b: ground, rim: ['#f4feff', '#86cbe6'], c(X, Y) { const n = noise(X / 15, Y / 15, 71), q = Math.abs(n - .5); if (q < .012) return '#78bede'; if (q < .022) return '#dff8ff'; const s = (X + Y * 2 + 9000) % 58; if (s < 4 || s > 7 && s < 9) return '#d2f4fe'; if (hash(X >> 1, Y >> 1, 72) > .994) return '#ffffff'; return n > .62 ? '#94d6ee' : '#a8e2f5'; } };
 XT[GR.SNOW] = { b: ground, rim: ['#c4d4ec', '#ffffff'], c(X, Y) { const n = noise(X / 11, Y / 8, 73); return hash(X, Y, 74) > .988 ? '#ffffff' : n > .6 ? '#d8e4f4' : '#e8f0fa'; } };
-const chunkX = drawChunk;
-drawChunk = function (m, cx, cy) {
-  const L = []; for (let y = cy * 16 - 2; y < cy * 16 + 18; y++) for (let x = cx * 16 - 2; x < cx * 16 + 18; x++) if (m.in(x, y)) { const k = m.i(x, y), t = m.g[k]; if (t >= 20 && XT[t]) { L.push([x, y, k, t]); m.g[k] = XT[t].b(m); } }
-  if (!L.length) return chunkX(m, cx, cy); let cv; try { cv = chunkX(m, cx, cy); } finally { for (const q of L) m.g[q[2]] = q[3]; }
+const chunkX = chunkG;
+chunkG = function* (m, cx, cy) {
+  const L = []; for (let y = cy * 16 - 2; y < cy * 16 + 18; y++) for (let x = cx * 16 - 2; x < cx * 16 + 18; x++) if (m.in(x, y)) { const k = m.i(x, y), t = m.g[k]; if (t >= 20 && XT[t]) L.push([x, y, k, t]); }
+  if (!L.length) return yield* chunkX(m, cx, cy); const cv = yield* chunkX(sinCapas(m), cx, cy); let nL = 0;
   const p = new Pix(256, 256);
   for (const [x, y, , t] of L) {
-    if (t === GR.ICE || t === GR.SNOW) continue; const D = XT[t], ox = (x - cx * 16) * 16, oy = (y - cy * 16) * 16; if (ox < 0 || oy < 0 || ox > 255 || oy > 255) continue; const s = (a, b) => m.gt(x + a, y + b) === t, l = s(-1, 0), r = s(1, 0), u = s(0, -1), d = s(0, 1);
+    if (t === GR.ICE || t === GR.SNOW) continue; if (++nL % 8 === 0) yield; const D = XT[t], ox = (x - cx * 16) * 16, oy = (y - cy * 16) * 16; if (ox < 0 || oy < 0 || ox > 255 || oy > 255) continue; const s = (a, b) => m.gt(x + a, y + b) === t, l = s(-1, 0), r = s(1, 0), u = s(0, -1), d = s(0, 1);
     for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) {
       let e = Math.min(l ? 99 : i, r ? 99 : 15 - i, u ? 99 : j, d ? 99 : 15 - j); if (!D.sq) for (const [a, b, f] of [[i, j, !l && !u], [15 - i, j, !r && !u], [i, 15 - j, !l && !d], [15 - i, 15 - j, !r && !d]]) if (f && a < 7 && b < 7) e = Math.min(e, 7 - Math.hypot(7 - a, 7 - b));
       if (e < 0) continue; const X = x * 16 + i, Y = y * 16 + j; p.set(ox + i, oy + j, D.rim && e < 1 ? D.rim[0] : D.rim && e < 2.2 ? D.rim[1] : D.c(X, Y, i, j));

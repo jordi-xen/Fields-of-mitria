@@ -295,12 +295,12 @@ function pierAt(X, Y, x0, x1) { // tablones cruzados, cada uno con su largo
   const r = Math.floor(Y / 6), v = Y - r * 6, h = hash(r, x0, 41), a = x0 + (hash(r, x0, 42) * 3 | 0), b = x1 - (hash(r, x0, 43) * 3 | 0); if (X < a || X > b) return 0; if (v === 5) return C(HW.d);
   let c = C(h > .9 ? '#e8b070' : h > .72 ? '#a86a40' : h > .38 ? '#c88850' : '#bc7c48'); if (v === 0) c = sh(c, .36); else if (v === 4) c = sh(c, -.2); if ((X - a === 3 || b - X === 3) && v === 2) return C(HW.d); if (hash(X >> 2, r * 3 + v, 44) < .09) c = sh(c, -.17); if (X === a || X === b) c = sh(c, -.22); if (h > .5 && h < .58 && v > 2 && Math.abs(X - x0 - 14) < 3) return C(HW.d); return c;
 }
-const chunkPort = drawChunk;
-drawChunk = function (m, cx, cy) {
-  const cv = chunkPort(m, cx, cy); if (m.id !== 'valle' || m.w < AW || cx * 16 + 16 < 58 || cy * 16 + 16 < 62) return cv;
+const chunkPort = chunkG;
+chunkG = function* (m, cx, cy) {
+  const cv = yield* chunkPort(m, cx, cy); if (m.id !== 'valle' || m.w < AW || cx * 16 + 16 < 58 || cy * 16 + 16 < 62) return cv;
   const p = new Pix(256, 256), OX = cx * 256, OY = cy * 256, { WATER, SLAB, COB, SAND, BRIDGE, FALL } = GR, at = (X, Y, c) => p.set(X - OX, Y - OY, c), g = (x, y) => m.gt(x, y), pier = (x, y) => g(x, y) === BRIDGE && saltAt(x, y) && (y >= 106 || x > 85 && x < 88);
   for (let ty = cy * 16 - 1; ty < cy * 16 + 17; ty++) for (let tx = cx * 16 - 1; tx < cx * 16 + 17; tx++) {
-    if (!m.in(tx, ty)) continue; const t = g(tx, ty), X0 = tx * 16, Y0 = ty * 16, city = inCity(tx, ty), up = g(tx, ty - 1);
+    if (tx % 6 === 0) yield; if (!m.in(tx, ty)) continue; const t = g(tx, ty), X0 = tx * 16, Y0 = ty * 16, city = inCity(tx, ty), up = g(tx, ty - 1);
     if (t === SLAB && city) { const L = g(tx - 1, ty) === SAND, Rr = g(tx + 1, ty) === SAND, e = g(tx, ty + 1) === WATER; for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const X = X0 + x, Y = Y0 + y, d = 3 + noise(Y / 9, 2, 9) * 9; if ((L && x < d) || (Rr && 15 - x < d)) { at(X, Y, (L ? x : 15 - x) > d - 1.5 ? '#d8bc84' : '#f6e0ac'); continue; } at(X, Y, e && y > 5 ? (y === 6 ? MORT : (X + 5) % 30 === 0 ? MORT : y === 7 ? '#f0e2d8' : y > 13 ? '#c4b2b4' : '#d8c8c2') : flagAt(X, Y)); } }
     if (t === WATER && saltAt(tx, ty)) for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { // mar: claros y rizos en media luna
       const X = X0 + x, Y = Y0 + y, n = noise(X / 52 + 9, Y / 30, 51); if (n > .66 && noise(X / 40, Y / 26, 6) <= .6) at(X, Y, '#5cc4f8'); const a = Math.floor(X / 38), b = Math.floor(Y / 21), h = hash(a, b, 52); if (h < .42) { const u = X - a * 38 - 5 - h * 40, w = 5 + h * 12, v = Y - b * 21 - 9 - hash(a, b, 53) * 6, k = Math.abs(u) / w; if (k < 1 && Math.abs(v - k * k * 3) < .75) at(X, Y, '#8adcfc'); else if (k < .8 && Math.abs(v - 2 - k * k * 3) < .6) at(X, Y, '#2f8cd8'); }

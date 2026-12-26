@@ -69,8 +69,8 @@ const cavadaH = (v, w, b) => memo(['cavadaH', v, w, b].join(), () => {
     const s = y % 8, n = hash(x + v * 16, y, 73); p.set(x, y, m < 2 ? k : s === 7 || s === 0 ? k : s === 6 ? d : s === 2 ? l : n > .92 ? l : n < .08 ? d : a);
   } return p.cv();
 });
-const chunkUer = drawChunk; drawChunk = function (m, cx, cy) {
-  const cv = chunkUer(m, cx, cy); if (m.id !== 'valle') return cv; const x0 = cx * 16, y0 = cy * 16; if (x0 > 246 || x0 + 16 < 215 || y0 > 78 || y0 + 16 < 57) return cv; const g = cv.getContext('2d'), Z = zonasH();
+const chunkUer = chunkG; chunkG = function* (m, cx, cy) {
+  const cv = yield* chunkUer(m, cx, cy); if (m.id !== 'valle') return cv; const x0 = cx * 16, y0 = cy * 16; if (x0 > 246 || x0 + 16 < 215 || y0 > 78 || y0 + 16 < 57) return cv; const g = cv.getContext('2d'), Z = zonasH();
   for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) {
     const x = x0 + i, y = y0 + j, c = m.in(x, y) && m.gt(x, y), v = x * 3 + y * 5 & 3; if (c !== GR.DIRT && c !== GR.TILL || !Z.some(r => enR(r, x, y))) continue;
     const no = (a, b) => m.gt(a, b) !== GR.TILL; g.drawImage(c === GR.DIRT ? tierraH(v) : cavadaH(v, m.wet[m.i(x, y)] ? 1 : 0, (no(x, y - 1) ? 1 : 0) | (no(x + 1, y) ? 2 : 0) | (no(x, y + 1) ? 4 : 0) | (no(x - 1, y) ? 8 : 0)), i * 16, j * 16);

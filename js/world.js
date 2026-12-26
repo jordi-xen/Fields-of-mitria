@@ -16,9 +16,9 @@ class GMap {
   add(o) { const [w, h] = footOf(o); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (!(o.t === 'rug' || o.over) && this.in(o.x + i, o.y + j)) this.occ.set(this.i(o.x + i, o.y + j), o); this.objs.push(o); return o; }
   del(o) { const k = this.objs.indexOf(o); if (k >= 0) this.objs.splice(k, 1); const [w, h] = footOf(o); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (this.at(o.x + i, o.y + j) === o) this.occ.delete(this.i(o.x + i, o.y + j)); }
   free(x, y, w = 1, h = 1) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (!this.in(x + i, y + j) || this.at(x + i, y + j) || SOLIDG.has(this.gt(x + i, y + j)) || this.hi[this.i(x + i, y + j)] || this.warps.some(q => q.x === x + i && q.y === y + j)) return false; return true; }
-  solid(x, y) { if (!this.in(x, y)) return true; const k = this.i(x, y); if (this.warps.some(q => q.x === x && q.y === y)) return false; if (SOLIDG.has(this.g[k]) || this.hi[k]) return true; const o = this.occ.get(k); return !!o && !(WALKO.has(o.t) || (o.t === 'tree' && o.age < 2)); }
+  solid(x, y) { if (!this.in(x, y)) return true; const k = this.i(x, y); if (!(SOLIDG.has(this.g[k]) || this.hi[k])) { const o = this.occ.get(k); if (!o || WALKO.has(o.t) || o.t === 'tree' && o.age < 2) return false; } return !this.warps.some(q => q.x === x && q.y === y); }
   set(x, y, v) { if (this.in(x, y)) { delete this.ch.room; this.g[this.i(x, y)] = v; this.dirty(x, y); } }
-  dirty(x, y) { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) delete this.ch[((x + i) >> 4) + ',' + ((y + j) >> 4)]; }
+  dirty(x, y) { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const k = ((x + i) >> 4) + ',' + ((y + j) >> 4); delete this.ch[k]; PREP.delete(k); } }
   path(x0, y0, x1, y1, w, t = GR.DIRT) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) { const x = Math.round(lerp(x0, x1, i / n)), y = Math.round(lerp(y0, y1, i / n)); for (let b = 0; b < w; b++) for (let a = 0; a < w; a++) { const X = x + a - (w >> 1), Y = y + b - (w >> 1); if (this.in(X, Y) && [0, 4].includes(this.gt(X, Y)) && !this.hi[this.i(X, Y)]) this.g[this.i(X, Y)] = t; } } }
   area(x, y, w, h, t) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (this.in(x + i, y + j)) this.g[this.i(x + i, y + j)] = t; }
   chunk(cx, cy) { const k = cx + ',' + cy; return this.ch[k] || (this.ch[k] = drawChunk(this, cx, cy)); }
@@ -36,7 +36,21 @@ function grassPatch(cx, cy) {
   return a;
 }
 const TUFTS = [['#...#...#', '.#..#..#.', '.#..#..#.'], ['#...#', '.#.#.', '..#..'], ['#..#.....', '.#.#.#..#', '...#..#.#']].map(q => q.map(s => [...s].map(c => c === '#')));
+/* el suelo se puede pintar por tandas: preparaChunk avanza hasta la hora límite y drawChunk recoge lo que ya esté hecho */
+const PREP = new Map();
+function preparaChunk(m, a, b, hasta) {
+  const k = a + ',' + b; if (m.ch[k]) return true; let q = PREP.get(k); if (!q || q.m !== m || q.sea !== G.sea) { if (PREP.size > 7) PREP.delete(PREP.keys().next().value); PREP.set(k, q = { m, sea: G.sea, g: chunkG(m, a, b), cv: null }); }
+  while (!q.cv) { const r = q.g.next(); if (r.done) q.cv = r.value; else if (performance.now() > hasta) return false; } return true;
+}
+// nieve, hielo y demás capas se pintan después: aquí debajo se ve su suelo base
+const sinCapas = m => { const o = Object.create(m); o.gt = (x, y) => { const t = m.gt(x, y); return t >= 20 && XT[t] ? XT[t].b(m) : t; }; return o; };
 function drawChunk(m, cx, cy) {
+  const k = cx + ',' + cy, q = PREP.get(k); let g = null; if (q) { PREP.delete(k); if (q.m === m && q.sea === G.sea) { if (q.cv) return q.cv; g = q.g; } }
+  g = g || chunkG(m, cx, cy); for (; ;) { const r = g.next(); if (r.done) return r.value; }
+}
+// cada archivo añade su capa envolviendo chunkG; los yield son los puntos donde se puede parar
+let chunkG = pintaSuelo;
+function* pintaSuelo(m, cx, cy) {
   const patch = m.cave ? null : grassPatch(cx, cy);
   const p = new Pix(256, 256), P = PALS[G.sea], { GRASS, DIRT, TILL, WATER, SAND, COB, CLIFF, WOOD, TILE, WALL, CF, CW, LAVA, VOID, BRIDGE, SLAB, DIG, FALL, TOP, STAIR } = GR;
   const c0 = {}; for (const k in P) c0[k] = C(P[k]); const zs = m.zone ? new Set() : null; if (zs) for (let j = -1; j < 17; j++) for (let i = -1; i < 17; i++) if (m.in(cx * 16 + i, cy * 16 + j)) zs.add(m.zone[m.i(cx * 16 + i, cy * 16 + j)]); const zOne = zs ? (zs.size > 1 ? -1 : [...zs][0] || 0) : 0; const B = CAVEB[m.biome], out = OUT, dt = C('#e8ba82'), dt2 = C('#dcaa72'), dsh = C('#c8965e'), till = C('#bc8450'), tillD = C('#a87044'), wet = C('#92603e'), wetD = C('#7a4c34');
@@ -47,8 +61,9 @@ function drawChunk(m, cx, cy) {
     if (!(L || Rr || U || D || a || b || e || f)) return null;
     return (x, y) => { const h = Math.min(L ? x : 99, Rr ? 15 - x : 99), v = Math.min(U ? y : 99, D ? 15 - y : 99); let d = h < r && v < r ? r - Math.hypot(r - h, r - v) : Math.min(h, v); if (a && !L && !U) d = Math.min(d, Math.hypot(x, y)); if (b && !Rr && !U) d = Math.min(d, Math.hypot(15 - x, y)); if (e && !L && !D) d = Math.min(d, Math.hypot(x, 15 - y)); if (f && !Rr && !D) d = Math.min(d, Math.hypot(15 - x, 15 - y)); return d; };
   };
-  const isG = (x, y) => m.gt(x, y) === GRASS && !(m.in(x, y) && m.hi[m.i(x, y)]), isGA = (x, y) => m.gt(x, y) === GRASS;
+  yield; let nT = 0; const isG = (x, y) => m.gt(x, y) === GRASS && !(m.in(x, y) && m.hi[m.i(x, y)]), isGA = (x, y) => m.gt(x, y) === GRASS;
   for (let ty = cy * 16; ty < cy * 16 + 16; ty++) for (let tx = cx * 16; tx < cx * 16 + 16; tx++) {
+    if (++nT % 8 === 0) yield; let zT = zOne; if (zT < 0) { zT = m.zone[m.i(clamp(tx, 0, m.w - 1), clamp(ty, 0, m.h - 1))]; for (let j = -1; j < 2 && zT >= 0; j++) for (let i = -1; i < 2; i++) if (m.zone[m.i(clamp(tx + i, 0, m.w - 1), clamp(ty + j, 0, m.h - 1))] !== zT) { zT = -1; break; } } // lejos de una frontera no hace falta calcularla píxel a píxel
     const t = m.gt(tx, ty), hi = m.in(tx, ty) && m.hi[m.i(tx, ty)], ox = (tx - cx * 16) * 16, oy = (ty - cy * 16) * 16, h1 = hash(tx, ty, 11), h2 = hash(tx, ty, 12);
     const wt = (a, b) => { const q = m.gt(a, b); return q === WATER || q === FALL || q === BRIDGE; };
     let gd = null, od = null, sdst = null;
@@ -62,7 +77,7 @@ function drawChunk(m, cx, cy) {
     const cliffR = t === CLIFF || t === FALL ? (m.gt(tx, ty - 1) === CLIFF || m.gt(tx, ty - 1) === FALL ? 1 : 0) : 0, cwF = t === CW && ![CW, VOID].includes(m.gt(tx, ty + 1));
     const topN = t === CLIFF && !cliffR, isW = m.in(tx, ty) && m.wet[m.i(tx, ty)];
     for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-      const X = tx * 16 + x, Y = ty * 16 + y; let v, z = zOne; if (z < 0) { const j = (noise(X / 9, Y / 9, 77) - .5) * 26, zx = clamp(X + j >> 4, 0, m.w - 1), zy = clamp(Y + j >> 4, 0, m.h - 1); z = m.zone[m.i(zx, zy)]; } const c = z ? zPal(z) : c0, ck = z ? ZCK[z] : ck0, cl = z && ZCL[z] || cl0;
+      const X = tx * 16 + x, Y = ty * 16 + y; let v, z = zT; if (z < 0) { const j = (noise(X / 9, Y / 9, 77) - .5) * 26, zx = clamp(X + j >> 4, 0, m.w - 1), zy = clamp(Y + j >> 4, 0, m.h - 1); z = m.zone[m.i(zx, zy)]; } const c = z ? zPal(z) : c0, ck = z ? ZCK[z] : ck0, cl = z && ZCL[z] || cl0;
       switch (t) {
         case GRASS: {
           v = hi ? c.hi : patch && patch[(oy + y) * 256 + ox + x] ? c.g2 : c.g;
@@ -200,5 +215,5 @@ function genCave(lv) {
   } else { for (const [x, y] of [[6, 8], [24, 8], [6, 16], [24, 16]]) m.add({ t: 'crystallamp', x, y, fix: 1 }); if (!P().st.boss) m.ents.push(mkMon('boss', 15 * 16, 9 * 16, lv)); }
   return m;
 }
-function bfs(m, sx, sy, npc) { const d = new Int16Array(m.w * m.h).fill(-1), q = [m.i(sx, sy)]; d[q[0]] = 0; for (let k = 0; k < q.length; k++) { const c = q[k], x = c % m.w, y = c / m.w | 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + a, Y = y + b; if (!m.in(X, Y)) continue; const n = m.i(X, Y); if (d[n] >= 0 || m.solid(X, Y)) { if (!(npc && d[n] < 0 && softNpc(m, X, Y))) continue; } d[n] = d[c] + 1; q.push(n); } } return d; }
+function bfs(m, sx, sy, npc, fin = -1) { const d = new Int16Array(m.w * m.h).fill(-1), q = [m.i(sx, sy)]; d[q[0]] = 0; for (let k = 0; k < q.length; k++) { const c = q[k]; if (c === fin) break; const x = c % m.w, y = c / m.w | 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + a, Y = y + b; if (!m.in(X, Y)) continue; const n = m.i(X, Y); if (d[n] >= 0 || m.solid(X, Y)) { if (!(npc && d[n] < 0 && softNpc(m, X, Y))) continue; } d[n] = d[c] + 1; q.push(n); } } return d; }
 const softNpc = (m, x, y) => { const o = m.at(x, y); return !!o && ['fence', 'wfence', 'bush', 'rock', 'chest', 'pot'].includes(o.t) && !SOLIDG.has(m.gt(x, y)); };

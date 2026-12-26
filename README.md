@@ -25,8 +25,19 @@ Llegas al valle sin nada, siguiendo una carta de tu abuela Elia, la última faro
 | Q | Comer o beber lo que llevas en la mano (también con otro clic en su casilla de la barra) |
 | 1-0 / rueda · Tab | Elegir ranura · cambiar de fila A/B/C |
 | F | Farol |
+| X | Voltereta: 0,3 s sin recibir daño. Si esquivas un golpe, el tiempo se frena y tu siguiente espadazo pega el doble |
+| V | Levantar la vista: la cámara se inclina hasta el horizonte y WASD sobrevuela el mapa (al aire libre) |
+| E (en la vista) | Subir al globo-farol; otra vez E para aterrizar en un sitio ya explorado y accesible (20 minutos de juego). V regresa |
+| P | Modo foto: encuadre, cinco filtros y guardar la imagen en PNG |
+| Z | Soltar un farolillo (solo en la Noche de los Farolillos) |
 | C · M · G · J · L · N · I / Esc | Fabricar · mapa · magia · misiones · vecinos · bloc de notas · mochila |
 | F2 | Creador de objetos (modo creativo) |
+
+Con la espada, el tercer golpe seguido gira en redondo. Un aro rojo en el suelo avisa de la embestida o el disparo de algunas criaturas.
+
+**Noche de los Farolillos:** la segunda noche en el valle y cada siete días (7, 14, 21 y 28), desde las 19:30.
+
+**Gráficos** (Ajustes): Completo, Ligero (sin sombras de lámparas, rayos de sol ni desenfoque) o Clásico (el dibujo original). Sin WebGL2 el juego usa Clásico.
 
 En los menús: Shift+clic mueve la pila entera o compra ×10; clic derecho parte una pila.
 La partida se guarda al dormir y desde Ajustes, en el almacenamiento local del navegador (clave `mitria_save_v2`). No se guarda durante el prólogo ni dentro de las cuevas. Las partidas anteriores a la historia (`mitria_save_v1`) no se cargan, pero tampoco se borran.
@@ -76,7 +87,14 @@ La partida se guarda al dormir y desde Ajustes, en el almacenamiento local del n
 | `js/suelos.js` | Lava que se funde con la ceniza, escalones de piedra con pretil y puentes de piedra sobre lava. |
 | `js/ajustes.js` | Puentes en ángulo recto, arco, monolito, fuente, banco, cajón e invernadero con la cámara alta, y recogida automática de lo que cae. |
 | `js/relieve.js` | Tapa y grosor de muebles altos, lápidas, columnas, trono y cuadra. |
-| `js/repaso.js` | Decoración solo dentro de casa, encargos de la reina en el libro de misiones y puesta al día del terreno en partidas guardadas. Se carga el último. |
+| `js/repaso.js` | Decoración solo dentro de casa, encargos de la reina en el libro de misiones y puesta al día del terreno en partidas guardadas. Se carga el último de los módulos de mundo. |
+| `js/luz.js` | Motor de luz (WebGL2): captura lo que se pinta con `X` en un lienzo de color y otro de relieve, y calcula volumen, sombras del sol y de las lámparas, agua con reflejos, charcos, viento, niebla, aurora y resplandor. También limita los recorridos a los objetos cercanos y prepara el terreno por adelantado |
+| `js/portada.js` | Portada por capas y rótulo con grosor |
+| `js/vida.js` | Huellas, bandadas, peces, luciérnagas y Noche de los Farolillos |
+| `js/combate.js` | Voltereta, esquiva perfecta, remolino, estela y avisos de ataque |
+| `js/foto.js` | Modo foto y calidad de gráficos |
+| `js/sonido.js` | Eco, acordes de fondo, tema de fiesta y sonido ambiente |
+| `js/vista.js` | Vista en perspectiva del valle (V): suelo proyectado fila a fila y objetos plantados de pie, con el mismo motor de luz. También el globo-farol y la preparación del terreno en los ratos libres |
 | `js/orden.js` | Distribución ordenada de plaza, puerto, Mitria y huertos, mercadillo de los jueves, puentes con barandilla y limpieza de lo que tapa |
 | `js/muebles.js` | Muebles, paredes y suelos de los interiores |
 | `js/estancias.js` | Reparto de las salas, segundos pisos, escaleras y paso de partidas antiguas |

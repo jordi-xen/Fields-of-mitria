@@ -6,7 +6,7 @@ const enMundo = (x, y) => x >= 256 || y >= 160;
 const puenMu = m => { const S = m.pmu; if (S && S.g === m.g && S.v === m.pmv) return S; const R = new Set(), c = puentes(m), v = m.pmv; for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (m.gt(x, y) === GR.BRIDGE && enMundo(x, y) && !c.some(q => x >= q[0] && x <= q[2] && y >= q[1] && y <= q[3])) R.add(m.i(x, y)); R.g = m.g; R.v = v; return m.pmu = R; };
 const moja = (m, x, y) => { const g = m.gt(x, y); return g === GR.WATER || g === GR.LAVA; };
 const largoB = (m, S, x, y, a, b) => { let n = 1; for (const s of [-1, 1]) for (let k = 1; k < 12 && m.in(x + a * k * s, y + b * k * s) && S.has(m.i(x + a * k * s, y + b * k * s)); k++) n++; return n; };
-const chunkAj = drawChunk; drawChunk = function (m, cx, cy) { const cv = chunkAj(m, cx, cy); return cx * 16 > 380 && cy * 16 > 220 ? conPiedra(() => puentesAj(m, cx, cy, cv, 1)) : puentesAj(m, cx, cy, cv, 0); };
+const chunkAj = chunkG; chunkG = function* (m, cx, cy) { const cv = yield* chunkAj(m, cx, cy); yield; return cx * 16 > 380 && cy * 16 > 220 ? conPiedra(() => puentesAj(m, cx, cy, cv, 1)) : puentesAj(m, cx, cy, cv, 0); };
 const puentesAj = function (m, cx, cy, cv, pie) {
   if (m.id !== 'valle' || m.w <= 256 || !enMundo(cx * 16 + 16, cy * 16 + 16)) return cv; const S = puenMu(m); if (!S.size) return cv;
   const OX = cx * 256, OY = cy * 256, p = new Pix(256, 256), at = (x, y, k) => p.set(x - OX, y - OY, k), L = []; let hay = 0;

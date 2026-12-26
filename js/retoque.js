@@ -99,10 +99,10 @@ function penasco(X, h, z) { // h: altura dentro de la pared, de 0 a 31
   const K = ZKR[z], q = X + (noise(X / 19, h / 13, 81) - .5) * 9 + 4000, a = Math.floor(q / 17), r = hash(a, z, 82), br = 8 + r * 12, b = h < br ? 0 : 1, g = q + (b ? r * 11 : 0), u = (g - Math.floor(g / 17) * 17) / 17;
   if (h > 29) return sh(K[3], -.25); if (Math.abs(h - br) < .8) return K[3]; let i = u < .07 ? 3 : u < .4 ? 0 : u < .74 ? 1 : 2; if (h - br > 0 && h - br < 2.2 && i < 2) return sh(K[0], .3); if (b && i < 3) i++; if (u >= .07 && u < .13 && !b) return sh(K[0], .35); return K[i];
 }
-const chunkR = drawChunk; drawChunk = function (m, cx, cy) {
-  const cv = chunkR(m, cx, cy); if (m.id !== 'valle' && m !== (G.maps || {}).valle) return cv; let n = 0; for (let y = cy * 16; y < cy * 16 + 16; y++) for (let x = cx * 16; x < cx * 16 + 16; x++) if (m.gt(x, y) === GR.CLIFF) n = 1; if (!n) return cv;
+const chunkR = chunkG; chunkG = function* (m, cx, cy) {
+  const cv = yield* chunkR(m, cx, cy); if (m.id !== 'valle' && m !== (G.maps || {}).valle) return cv; let n = 0; for (let y = cy * 16; y < cy * 16 + 16; y++) for (let x = cx * 16; x < cx * 16 + 16; x++) if (m.gt(x, y) === GR.CLIFF) n = 1; if (!n) return cv;
   const g = cv.getContext('2d'), im = g.getImageData(0, 0, 256, 256), D = new Uint32Array(im.data.buffer);
-  for (let ty = cy * 16; ty < cy * 16 + 16; ty++) for (let tx = cx * 16; tx < cx * 16 + 16; tx++) { if (m.gt(tx, ty) !== GR.CLIFF) continue; const up = m.gt(tx, ty - 1) === GR.CLIFF ? 16 : 0; for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const k = ((ty - cy * 16) * 16 + y) * 256 + (tx - cx * 16) * 16 + x, z = ROCAS.get(D[k]); if (z !== undefined) D[k] = penasco(tx * 16 + x, up + y, z); } }
+  for (let ty = cy * 16; ty < cy * 16 + 16; ty++) for (let tx = cx * 16; tx < cx * 16 + 16; tx++) { if (m.gt(tx, ty) !== GR.CLIFF) continue; if (tx % 4 === 0) yield; const up = m.gt(tx, ty - 1) === GR.CLIFF ? 16 : 0; for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const k = ((ty - cy * 16) * 16 + y) * 256 + (tx - cx * 16) * 16 + x, z = ROCAS.get(D[k]); if (z !== undefined) D[k] = penasco(tx * 16 + x, up + y, z); } }
   g.putImageData(im, 0, 0); return cv;
 };
 

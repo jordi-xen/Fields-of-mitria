@@ -71,8 +71,8 @@ const beastMz = beastSprite, FMZ = {
 }; beastSprite = function (t, fr, fl) { const F0 = FMZ[t]; return F0 ? memo('mz' + [t, fr & 1, fl ? 1 : 0].join(), () => { const p = new Pix(F0[0], F0[1]); F0[2](p, fr & 1); p.outline(); return (fl ? p.flip() : p).cv(); }) : beastMz(t, fr, fl); };
 
 /* ---- muros con cara de ladrillo, remate por arriba y losas gastadas ---- */
-const chunkMz = drawChunk; drawChunk = function (m, cx, cy) {
-  if (!m.maz) return chunkMz(m, cx, cy); const p = new Pix(256, 256), W1 = (x, y) => m.gt(x, y) === GR.CW || m.gt(x, y) === GR.VOID, cr = m.id === 'mz_cripta', LO = (cr ? ['#5a5478', '#635d82', '#4e4869', '#3c3754'] : ['#6e6880', '#787289', '#625c74', '#4a455c']).map(C), LA = (cr ? '#6e66a0' : '#8a82a0'), TO = C('#2c2540'), TO2 = C('#352d4c'), CA = C('#a8a0bc'), CB = C('#7a7290');
+const chunkMz = chunkG; chunkG = function* (m, cx, cy) {
+  if (!m.maz) return yield* chunkMz(m, cx, cy); const p = new Pix(256, 256), W1 = (x, y) => m.gt(x, y) === GR.CW || m.gt(x, y) === GR.VOID, cr = m.id === 'mz_cripta', LO = (cr ? ['#5a5478', '#635d82', '#4e4869', '#3c3754'] : ['#6e6880', '#787289', '#625c74', '#4a455c']).map(C), LA = (cr ? '#6e66a0' : '#8a82a0'), TO = C('#2c2540'), TO2 = C('#352d4c'), CA = C('#a8a0bc'), CB = C('#7a7290');
   for (let ty = cy * 16; ty < cy * 16 + 16; ty++) for (let tx = cx * 16; tx < cx * 16 + 16; tx++) {
     const w = W1(tx, ty), f = !w ? -1 : !W1(tx, ty + 1) ? 1 : !W1(tx, ty + 2) ? 0 : -1, cara = (x, y) => W1(x, y) && (!W1(x, y + 1) || !W1(x, y + 2)), l = !w && W1(tx - 1, ty), r = !w && W1(tx + 1, ty), u = !w && W1(tx, ty - 1), abi = (x, y) => !W1(x, y) || cara(x, y);
     for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {

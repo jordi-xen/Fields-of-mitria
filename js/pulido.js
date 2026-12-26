@@ -244,12 +244,12 @@ function rocaFrente(B, X, y, ty) { // pared vista de frente: columnas de roca
   const q = X + 4000, cell = Math.floor(q / 20), z = q - cell * 20, cut = 8 + (hash(cell, ty, 65) * 5 | 0), b = z < cut ? 0 : 1, u = b ? z - cut : z, w = b ? 20 - cut : cut, h = hash(cell * 2 + b, ty, 66), top = 1 + (h * 3 | 0), led = 7 + (h * 5 | 0);
   if (y > 14) return sh(B.t, -.35); if (y < top) return sh(B.w, .5); let c = sh(B.w, (h - .5) * .2); if (u === 0) return sh(B.w, -.5); if (u < 3) c = sh(c, .3); else if (u > w - 3) c = sh(c, -.25); if (y === led) c = sh(c, .35); else if (y === led + 1) c = sh(c, -.35); if (y > 11) c = sh(c, -.22); return c;
 }
-const chunkU = drawChunk; drawChunk = function (m, cx, cy) {
-  const cv = chunkU(m, cx, cy), CF = GR.CF, CW = GR.CW, IC = GR.ICE, SN = GR.SNOW, cave = !!m.cave, B = CAVEB[m.biome || 0]; let ice = 0, sno = 0, cob = 0, agu = 0;
+const chunkU = chunkG; chunkG = function* (m, cx, cy) {
+  const cv = yield* chunkU(m, cx, cy), CF = GR.CF, CW = GR.CW, IC = GR.ICE, SN = GR.SNOW, cave = !!m.cave, B = CAVEB[m.biome || 0]; let ice = 0, sno = 0, cob = 0, agu = 0;
   for (let y = cy * 16 - 1; y < cy * 16 + 17; y++) for (let x = cx * 16 - 1; x < cx * 16 + 17; x++) { const t = m.gt(x, y); if (t === IC) ice = 1; else if (t === SN) sno = 1; else if (cave && t === GR.WATER) agu = 1; else if (t === GR.COB && m.id === 'valle' && !inCity(x, y)) cob = 1; } if (!cave && !ice && !sno && !cob) return cv;
   const g = cv.getContext('2d'), im = g.getImageData(0, 0, 256, 256), D = new Uint32Array(im.data.buffer), soil = t => t === CF || t === IC || t === SN, wall = (a, b) => m.gt(a, b) === CW || m.gt(a, b) === GR.VOID;
   for (let ty = cy * 16; ty < cy * 16 + 16; ty++) for (let tx = cx * 16; tx < cx * 16 + 16; tx++) {
-    const t = m.gt(tx, ty), ox = (tx - cx * 16) * 16, oy = (ty - cy * 16) * 16, isF = soil(t), front = t === CW && !wall(tx, ty + 1), wl = wall(tx - 1, ty), wr = wall(tx + 1, ty), wu = wall(tx, ty - 1), wd = wall(tx, ty + 1), ag = agu && (isF || t === GR.WATER), near = (ice || sno) && (cave ? isF || ag : isF || t === GR.GRASS), fw = m.gt(tx, ty + 1) === CW && !wall(tx, ty + 2);
+    if (tx % 4 === 0) yield; const t = m.gt(tx, ty), ox = (tx - cx * 16) * 16, oy = (ty - cy * 16) * 16, isF = soil(t), front = t === CW && !wall(tx, ty + 1), wl = wall(tx - 1, ty), wr = wall(tx + 1, ty), wu = wall(tx, ty - 1), wd = wall(tx, ty + 1), ag = agu && (isF || t === GR.WATER), near = (ice || sno) && (cave ? isF || ag : isF || t === GR.GRASS), fw = m.gt(tx, ty + 1) === CW && !wall(tx, ty + 2);
     const E = cave && t === CW && !front ? [!wl, !wr, !wu, !wall(tx - 1, ty - 1), !wall(tx + 1, ty - 1), !wall(tx - 1, ty + 1), !wall(tx + 1, ty + 1)] : null;
     let lleno = ice && t === IC; for (let j = -1; j < 2 && lleno; j++) for (let i = -1; i < 2; i++) if (m.gt(tx + i, ty + j) !== IC) { lleno = false; break; } // hielo por los cuatro costados: sin orilla que calcular
     for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {

@@ -90,8 +90,18 @@ function TB(s, x, y, o = {}) {
   }
   if (o.al === 'r') x -= q.w; else if (o.al === 'c') x -= q.w >> 1; X.drawImage(q.cv, Math.floor(x) - 6, Math.floor(y) - 6, q.cv.width / 3, q.cv.height / 3); return q.w;
 }
+const _tt = new Map(); // frases ya compuestas: una frase, un dibujo
 function T(s, x, y, col = '#4a2c3a', o = {}) {
-  s = String(s); const sc = o.sc || 1; if (o.al === 'c') x -= Math.floor(textW(s, sc) / 2); else if (o.al === 'r') x -= textW(s, sc); x = Math.floor(x); y = Math.floor(y);
+  s = String(s); const sc = o.sc || 1; if (o.al === 'c') x -= Math.floor(textW(s, sc) / 2); else if (o.al === 'r') x -= textW(s, sc); x = Math.floor(x); y = Math.floor(y); if (!s) return;
+  if (Number.isInteger(sc)) {
+    const k = s + '|' + sc + '|' + col + '|' + (o.out || '') + '|' + (o.sh || ''); let q = _tt.get(k);
+    if (!q) {
+      let w = 0; for (const ch of s) w += ((GLY[ch] || GLY['?']).w + 1) * sc; const p = new Pix(w + 3, 11 * sc + 3), run = (dx, dy, c) => { let cx = 1 + dx; for (const ch of s) { const g = GLY[ch] || GLY['?']; for (const [a, b] of g.p) p.rect(cx + a * sc, 1 + dy + (b + 2) * sc, sc, sc, c); cx += (g.w + 1) * sc; } };
+      if (o.out) for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) run(a, b, o.out); if (o.sh) run(0, 1, o.sh); run(0, 0, col);
+      if (_tt.size > 700) { let n = 350; for (const z of _tt.keys()) { _tt.delete(z); if (!--n) break; } } _tt.set(k, q = p.cv());
+    }
+    X.drawImage(q, x - 1, y - 2 * sc - 1); return;
+  }
   const run = (dx, dy, c) => { let cx = x + dx; for (const ch of s) { const g = glyph(ch, c); X.drawImage(g, cx, y + dy - 2 * sc, g.width * sc, 10 * sc); cx += (g.gw + 1) * sc; } };
   if (o.out) for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) run(a, b, o.out);
   if (o.sh) run(0, 1, o.sh);

@@ -162,7 +162,7 @@ const GUIAS = [['granja', 'Granja', 34, 19], ['aurea', 'Puerto Áurea', 173, 94]
   };
 }
 /* el suelo ya pintado ocupa memoria: se sueltan los trozos más viejos */
-const chunkMu = GMap.prototype.chunk; GMap.prototype.chunk = function (cx, cy) { if (this.id === 'valle') { const k = Object.keys(this.ch); if (k.length > 90) for (const q of k.slice(0, 30)) delete this.ch[q]; } return chunkMu.call(this, cx, cy); };
+const chunkMu = GMap.prototype.chunk; GMap.prototype.chunk = function (cx, cy) { if (this.id === 'valle') { const k = Object.keys(this.ch); if (k.length > 130 && !this.ch[cx + ',' + cy]) { const u = (G.cam.x + VW / 2) / 256, v = (G.cam.y + VH / 2) / 256, D = q => { const [a, b] = q.split(','); return Math.hypot(a - u, b - v); }; for (const [, q] of k.map(q => [D(q), q]).sort((a, b) => b[0] - a[0]).slice(0, 30)) delete this.ch[q]; } } return chunkMu.call(this, cx, cy); };
 
 /* ---- agua, bichos, animales y lo que brota cada día ---- */
 Object.assign(FISHES, { espejo: ['f_carp', 'f_perch', 'f_carp', 'f_trout', 'f_axo'], blancas: ['f_char', 'f_ice', 'f_ice', 'f_trout'], ambar: ['f_catfish', 'f_perch', 'f_ambar'], panta: ['f_catfish', 'f_axo', 'f_angui', 'f_angui'] });
