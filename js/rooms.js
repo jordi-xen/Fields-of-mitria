@@ -25,11 +25,11 @@ function floorKind(m, x, y) {
   return g === GR.TILE ? (S.fl || 'diamond') : g === GR.WALL || g === GR.TOP || g === GR.VOID ? '' : 'planks';
 }
 const PADR = 32;
-function roomCanvas(m) {
-  if (m.ch.room) return m.ch.room;
+function roomCanvas(m) { if (m.ch.room) return m.ch.room; const g = roomCanvasG(m); for (; ;) { const r = g.next(); if (r.done) return r.value; } }
+function* roomCanvasG(m) { // por partes, para poder pintarla antes de entrar
   const S = ROOMS[m.id] || ROOMS.house, W = m.w * 16 + PADR * 2, H = m.h * 16 + PADR * 2, p = new Pix(W, H), x0 = 16, x1 = (m.w - 1) * 16, y0 = 0, y1 = (m.h - 2) * 16, T0 = 26;
   const f = S.f, hi = sh(f, .28), lo = sh(f, -.25), deep = sh(f, -.62), put = (x, y, v) => { p.d[(y + PADR) * W + x + PADR] = C(v); };
-  for (let y = -PADR; y < H - PADR; y++) for (let x = -PADR; x < W - PADR; x++) {
+  for (let y = -PADR; y < H - PADR; y++) { if (y % 4 === 0) yield; for (let x = -PADR; x < W - PADR; x++) {
     const dx = Math.max(x0 - x, x - x1 + 1, 0), dy = Math.max(y0 - y, y - y1 + 1, 0), d = Math.max(dx, dy);
     if (d) {
       const q = Math.max(0, dx - T0 + 7), r = Math.max(0, dy - T0 + 7), e = Math.max(d, q && r ? T0 - 7 + Math.hypot(q, r) : 0); if (e > T0 + .4) continue;
@@ -47,7 +47,7 @@ function roomCanvas(m) {
       const s = Math.max(y < 54 ? .26 : 0, x < x0 + 6 ? .2 : 0); if (s) v = sh(v, -s);
     }
     put(x, y, v);
-  }
+  } }
   const knob = (x, y, w, h) => { p.rect(x + PADR - 1, y + PADR - 1, w + 2, h + 2, OUT); p.rect(x + PADR, y + PADR, w, h, f); p.rect(x + PADR, y + PADR, w, 2, hi); p.rect(x + PADR, y + PADR + h - 2, w, 2, lo); };
   for (const q of [.27, .73]) { knob(Math.round(lerp(x0, x1, q)) - 5, y0 - 12, 10, 12); knob(Math.round(lerp(x0, x1, q)) - 5, y1, 10, 12); }
   for (const q of [.36, .8]) { knob(x0 - 12, Math.round(lerp(y0, y1, q)) - 5, 12, 10); knob(x1, Math.round(lerp(y0, y1, q)) - 5, 12, 10); }

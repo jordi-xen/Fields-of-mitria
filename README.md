@@ -27,6 +27,8 @@ Llegas al valle sin nada, siguiendo una carta de tu abuela Elia, la última faro
 | F | Farol |
 | X | Voltereta: 0,3 s sin recibir daño. Si esquivas un golpe, el tiempo se frena y tu siguiente espadazo pega el doble |
 | V | Levantar la vista: la cámara se inclina hasta el horizonte y WASD sobrevuela el mapa (al aire libre) |
+| E (en un asiento, lámpara o chimenea) | Sentarse a descansar (se recupera vida y energía, más deprisa junto al fuego), encender o apagar, echar un tronco |
+| T (en una cueva) | Gritar: el eco descubre minerales, cofres, salidas y criaturas (se repite cada 7 segundos) |
 | E (en la vista) | Subir al globo-farol; otra vez E para aterrizar en un sitio ya explorado y accesible (20 minutos de juego). V regresa |
 | P | Modo foto: encuadre, cinco filtros y guardar la imagen en PNG |
 | Z | Soltar un farolillo (solo en la Noche de los Farolillos) |
@@ -88,12 +90,15 @@ La partida se guarda al dormir y desde Ajustes, en el almacenamiento local del n
 | `js/ajustes.js` | Puentes en ángulo recto, arco, monolito, fuente, banco, cajón e invernadero con la cámara alta, y recogida automática de lo que cae. |
 | `js/relieve.js` | Tapa y grosor de muebles altos, lápidas, columnas, trono y cuadra. |
 | `js/repaso.js` | Decoración solo dentro de casa, encargos de la reina en el libro de misiones y puesta al día del terreno en partidas guardadas. Se carga el último de los módulos de mundo. |
+| `js/volumenes.js` | Grosor y cara superior de carteles, arcos, lápidas, setos, almenas, sarcófago e invernadero. También ordena el mundo una sola vez por partida: despeja caminos, puertas y adornos tapados, tiende puentes a los islotes sin paso y recoloca muebles amontonados. No toca lo que ha colocado el jugador |
 | `js/luz.js` | Motor de luz (WebGL2): captura lo que se pinta con `X` en un lienzo de color y otro de relieve, y calcula volumen, sombras del sol y de las lámparas, agua con reflejos, charcos, viento, niebla, aurora y resplandor. También limita los recorridos a los objetos cercanos y prepara el terreno por adelantado |
 | `js/portada.js` | Portada por capas y rótulo con grosor |
 | `js/vida.js` | Huellas, bandadas, peces, luciérnagas y Noche de los Farolillos |
 | `js/combate.js` | Voltereta, esquiva perfecta, remolino, estela y avisos de ataque |
 | `js/foto.js` | Modo foto y calidad de gráficos |
 | `js/sonido.js` | Eco, acordes de fondo, tema de fiesta y sonido ambiente |
+| `js/cuevas.js` | Cuevas naturales: roca con altura y contornos curvos, suelo, techo en primer plano, claraboyas, gotas y murciélagos; setas que suenan, geodas, eco (T) y salas singulares en los niveles. El castillo y la cripta llevan su propia pintura en `mazmorra.js` |
+| `js/hogares.js` | Interiores: el barrio real alrededor de la casa, sombras y reflejos de los muebles, lluvia en los cristales, casas de los seis vecinos según su oficio, sentarse, lámparas que se apagan y chimenea que se aviva |
 | `js/vista.js` | Vista en perspectiva del valle (V): suelo proyectado fila a fila y objetos plantados de pie, con el mismo motor de luz. También el globo-farol y la preparación del terreno en los ratos libres |
 | `js/orden.js` | Distribución ordenada de plaza, puerto, Mitria y huertos, mercadillo de los jueves, puentes con barandilla y limpieza de lo que tapa |
 | `js/muebles.js` | Muebles, paredes y suelos de los interiores |
