@@ -60,7 +60,24 @@
     this.pinta({ x: Math.round(t * 2), y: 0 }, { id: 'portada', cave: 0, indoor: 0 }, { nie: .20, nieC: [.44, .36, .60], ray: 0, bok: .35, umbral: .72, refl: .78 }); this.extra.length = 0; Object.assign(G, g0);
   };
   const PN = new WeakMap(), memo2P = c => { let q = PN.get(c); if (!q) PN.set(c, q = planoDe(c)); return q; };
-  const worldPo = drawWorld; drawWorld = function () { if (G.mode === 'title' && LUX.on) return LUX.portada(); worldPo(); };
+  const worldPo = drawWorld; drawWorld = function () { if (G.mode === 'title') return LUX.on ? LUX.portada() : LUX.portada2D(); worldPo(); };
+
+  /* la misma portada sin la gráfica: en modo Clásico o si el navegador no tiene WebGL2, las luces se suman aquí píxel a píxel */
+  const halo = c => memo('po_h' + c, () => { const q = mk(64, 64), g = q.getContext('2d'), d = g.createRadialGradient(32, 32, 1, 32, 32, 32), v = C(c), f = a => `rgba(${v & 255},${v >> 8 & 255},${v >> 16 & 255},${a})`; d.addColorStop(0, f(.62)); d.addColorStop(.35, f(.32)); d.addColorStop(.7, f(.09)); d.addColorStop(1, f(0)); g.fillStyle = d; g.fillRect(0, 0, 64, 64); return q; });
+  const compone = function () {
+    const W = VW, H = VH, l = this.cL, t = G.t; l.globalCompositeOperation = 'source-over'; l.fillStyle = 'rgb(50,56,92)'; l.fillRect(0, 0, W, H); l.globalCompositeOperation = 'lighter'; for (const q of this.extra) { const r = q.r * 1.15; l.globalAlpha = Math.min(1, (q.k || 1) * .5); l.drawImage(halo(q.c), q.x - r, q.y + 6 - r, r * 2, r * 2); } l.globalAlpha = 1;
+    const im = this.cA.getImageData(0, 0, W, H), a = im.data, n = this.cN.getImageData(0, 0, W, H).data, z = l.getImageData(0, 0, W, H).data, R = this.cR.getImageData(0, 0, W, H).data, e = this.cE.getImageData(0, 0, W, H).data;
+    for (let y = 0, i = 0; y < H; y++) { const on = Math.round(Math.sin(y * .9 + t * 2.1) * 1.4 + Math.sin(y * .31 - t * 1.3) * 1.6), ch = Math.sin(y * 1.7 + t * 1.1); for (let x = 0; x < W; x++, i += 4) {
+      const B = n[i + 2]; let r = a[i], g = a[i + 1], b = a[i + 2]; if (B === 255) { const k = (y * W + clamp(x + on, 0, W - 1)) * 4, m = .7 + ch * .06; r = r * .16 + R[k] * m * .8; g = g * .2 + R[k + 1] * m * .84; b = b * .36 + R[k + 2] * m * .9; r += z[i] * .1; g += z[i + 1] * .08; } else if (B < 128) { r *= z[i] / 172; g *= z[i + 1] / 190; b *= z[i + 2] / 180; }
+      a[i] = r + e[i] * .8; a[i + 1] = g + e[i + 1] * .8; a[i + 2] = b + e[i + 2] * .8; a[i + 3] = 255;
+    } } this.hud.putImageData(im, 0, 0);
+    const h = this.hud; h.save(); h.globalCompositeOperation = 'lighter'; for (const q of this.extra) { const r = q.r * .42; h.globalAlpha = .3 * Math.min(1, q.k || 1); h.drawImage(halo(q.c), q.x - r, q.y + 4 - r, r * 2, r * 2); } h.restore();
+  };
+  LUX.portada2D = function () {
+    if (!this.cL || this.cL.canvas.width !== VW || this.cL.canvas.height !== VH || this.cA !== this.cA2) { const c = () => { const q = mk(VW, VH).getContext('2d', { willReadFrequently: true }); q.imageSmoothingEnabled = false; return q; }; this.cA = this.cA2 = c(); this.cN = c(); this.cR = c(); this.cE = c(); this.cL = c(); this.X2 = new Doble(this.cA, this.cN); }
+    this.hud = X; const p = this.pinta; this.pinta = compone; try { this.portada(); } finally { this.pinta = p; }
+  };
+  const refl2D = LUX.modo; LUX.modo = function (q, g) { if (!q) this.cA2 = null; return refl2D.call(this, q, g); };
 
   /* rótulo con grosor: letras de tres caras, no un texto plano */
   logo = function (s, cx, y, sc) {

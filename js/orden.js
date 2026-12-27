@@ -106,7 +106,7 @@ function ordenar(m) {
     A('fuenteg', 165, 81); arb(A, 161, 77, 'sakura'); arb(A, 174, 77, 'sakura'); A('relojc', 161, 83); A('estatua', 174, 83); A('seat', 164, 79); A('seat', 170, 79); A('seat', 165, 85); A('seat', 169, 85); A('macizo', 161, 85, { v: 1 }); A('macizo', 172, 85, { v: 1 });
     for (const [x, y, n] of [[164, 84, 0], [171, 84, 1], [163, 81, 2], [172, 81, 0]]) A('paloma', x, y, { n });
     // plaza del mercadillo
-    A('carte', 161, 95, { s: 'MERCADILLO DE ÁUREA. Todos los JUEVES: fruta, pan, queso, pescado, verdura y un puesto sorpresa. El resto de la semana, palomas.' });
+    A('carte', 161, 95, { s: 'MERCADILLO DE ÁUREA. CUATRO VECES CADA ESTACIÓN: fruta, pan, queso, pescado, verdura y un puesto sorpresa. El resto de los días, palomas.' });
     // farolas: dos en la entrada de la plaza y las demás en los huecos entre fachadas, fuera de la calzada
     for (const [x, y] of [[164, 76], [171, 76], [159, 72], [176, 72], [198, 72], [148, 83], [188, 83], [198, 83], [212, 83]]) A('clamp', x, y);
     // cada cartel de venta, pegado a su casa y a la altura de la fachada
@@ -154,7 +154,7 @@ function mercadillo(m) {
   [['m_fruta', 162, 90], ['m_pan', 166, 90], ['m_queso', 170, 90], ['m_verd', 178, 90], ['m_pez', 170, 95], [sor, 178, 95]].forEach(([k, x, y]) => A('mstall', x, y, { v: id(k) }));
   A('globero', 177, 84); tenderos(m);
 }
-const nextO = nextDay; nextDay = function (f) { nextO(f); mercadillo(G.maps.valle); const d = (G.day - 1) % 7; if (d === 3) msg('Hoy es jueves: hay mercadillo en Puerto Áurea'); else if (d === 2) msg('Mañana, jueves, hay mercadillo en Puerto Áurea'); };
+const nextO = nextDay; nextDay = function (f) { nextO(f); mercadillo(G.maps.valle); const d = (G.day - 1) % 7; if (d === 3) msg('Hoy hay mercadillo en Puerto Áurea'); else if (d === 2) msg('Mañana hay mercadillo en Puerto Áurea'); };
 
 /* ---- Villa Mirador: salón despejado ---- */
 const VMV = LAY.vc_mirador; LAY.vc_mirador = [['iwin', 4, 1, W1], ['painting', 7, 1, W1], ['iwin', 10, 1, W1], ['painting', 13, 1, W1], ['iwin', 16, 1, W1],

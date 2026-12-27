@@ -76,7 +76,7 @@ const GLY = {};
 let X; // contexto activo
 const _gc = {};
 function glyph(ch, col) { const k = ch + col; if (_gc[k]) return _gc[k]; const g = GLY[ch] || GLY['?'], p = new Pix(Math.max(1, g.w), 10); for (const q of g.p) p.set(q[0], q[1] + 2, col); const c = p.cv(); c.gw = g.w; return _gc[k] = c; }
-const textW = (s, sc = 1) => { let w = 0; for (const ch of String(s)) w += ((GLY[ch] || GLY['?']).w + 1) * sc; return w - sc; };
+let textW = (s, sc = 1) => { let w = 0; for (const ch of String(s)) w += ((GLY[ch] || GLY['?']).w + 1) * sc; return w - sc; };
 // cifras gruesas blancas con contorno negro
 GLY['\u0001'] = { p: [[0, 1], [0, 2], [0, 5], [0, 6]], w: 1 };
 const _tb = new Map(); // cifras ya compuestas, a resolución de pantalla (×3)

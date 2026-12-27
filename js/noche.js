@@ -14,7 +14,7 @@ function hayMision(to) {
 const cerrado = to => !!NEGOCIO[to] && !!P() && deNoche() && !hayMision(to);
 const avisoC = to => `${NEGOCIO[to]}: cerrado. Abre a las ${ABRE}:00`;
 const mostrN = XACT.mostr; XACT.mostr = function (o) { const id = G.map.id.startsWith('gm_') ? 'gmuseum' : G.map.id; if (cerrado(id)) { sfx('no'); return msg(avisoC(id)); } return mostrN(o); };
-const puestoN = XACT.mstall; XACT.mstall = function (o) { if (G.min >= CIERRA * 60 || G.min < 360) { sfx('no'); return msg('El puesto ya ha recogido. Vuelve el próximo jueves'); } return puestoN(o); };
+const puestoN = XACT.mstall; XACT.mstall = function (o) { if (G.min >= CIERRA * 60 || G.min < 360) { sfx('no'); return msg('El puesto ya ha recogido. Vuelve el próximo día de mercado'); } return puestoN(o); };
 
 for (const t of ['puesto', 'carrito']) { const f = XACT[t]; XACT[t] = function (o) { if (deNoche()) { sfx('no'); return msg('Ya han recogido. Abren a las 8:00'); } return f(o); }; }
 wOn('caseta', () => ({ on: portLit() && !deNoche() })); DKEY.caseta = () => portLit() && !deNoche() ? 1 : 0;

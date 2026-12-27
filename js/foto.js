@@ -25,4 +25,4 @@ let fpsU = 0, fpsL = 0; const cuadroFo = cuadro; cuadro = function (ts) { const 
 
 /* ---- Ajustes: calidad ---- */
 const NIVELG = ['Clásico', 'Ligero', 'Completo'];
-const optsFo = M.opts; M.opts = function (x, y, w) { optsFo.call(this, x, y, w); const b = y + 136; if (btn(x + 50, b, 142, 17, 'Gráficos: ' + NIVELG[LUX.q])) { LUX.lento = 0; fpsL = 0; const n = (LUX.q + 1) % 3, r = LUX.modo(n, 1); if (n && !r) msg('Este navegador no tiene WebGL2: sigue el modo clásico'); sfx('click'); } };
+const optsFo = M.opts; M.opts = function (x, y, w) { optsFo.call(this, x, y, w); const b = y + 137; if (btn(x + 50, b, 142, 17, 'Gráficos: ' + NIVELG[LUX.q])) { LUX.lento = 0; fpsL = 0; const n = (LUX.q + 1) % 3, r = LUX.modo(n, 1); if (n && !r) msg('Este navegador no tiene WebGL2: sigue el modo clásico'); sfx('click'); } };

@@ -53,14 +53,14 @@ M.notas = function (x, y, w, h, u) {
   for (let i = 0; i < N; i++) {
     const yy = y + 25 + i * 13, e = V[pg * N + i]; F(x + 14, yy + 11, w - 18, 1, '#cfe0ee'); if (!e) continue; const pos = e.n > 0, nw = V[pg * N + i - 1], same = nw && nw.d === e.d && nw.s === e.s && nw.y === e.y;
     if (!same) T(stamps(e), x + 17, yy + 2, UI.soft); F(x + 49, yy + 3, 5, 5, pos ? '#4fae5a' : '#e0584a'); F(x + 50, yy + 5, 3, 1, '#fff'); if (pos) F(x + 51, yy + 4, 1, 3, '#fff');
-    const st = e.l + (e.c > 1 ? ` ×${e.c}` : ''); T(cutS(st, w - 106), x + 58, yy + 2, UI.ink); T(money(e.n), x + w - 6, yy + 2, pos ? '#2f8a4a' : '#c83a3a', { al: 'r' }); if (inR(x + 14, yy, w - 18, 12)) tip = [e.l, `Día ${e.d} de ${SEASONS[e.s].toLowerCase()}, año ${e.y || 1}`, e.c > 1 ? `${e.c} movimientos` : '', '', ''];
+    const st = e.l + (e.c > 1 ? ` ×${e.c}` : ''); T(cutS(st, w - 106), x + 58, yy + 2, UI.ink); T(money(e.n), x + w - 6, yy + 2, pos ? '#2f8a4a' : '#c83a3a', { al: 'r' }); if (inR(x + 14, yy, w - 18, 12)) tip = [e.l, `${e.d} de ${SEASONS[e.s].toLowerCase()} · Noche ${PAR.noches({ d: e.d, s: e.s, a: e.y || 1 })}`, e.c > 1 ? `${e.c} movimientos` : '', '', ''];
   }
   if (!V.length) T('Aún no hay nada apuntado.', x + w / 2 + 6, y + 70, UI.soft, { al: 'c' });
-  F(x + 14, y + h - 18, w - 18, 1, '#d8b890'); T('Hoy', x + 17, y + h - 13, UI.ink); T('+' + a, x + 40, y + h - 13, '#2f8a4a'); T(b ? money(b) : '-0', x + 78, y + h - 13, '#c83a3a'); T(`= ${a + b >= 0 ? '+' : '-'}${Math.abs(a + b)}`, x + 114, y + h - 13, UI.ink);
+  F(x + 14, y + h - 18, w - 18, 1, '#d8b890'); T('Hoy', x + 17, y + h - 13, UI.ink, { max: 21 }); T('+' + a, x + 40, y + h - 13, '#2f8a4a'); T(b ? money(b) : '-0', x + 78, y + h - 13, '#c83a3a'); T(`= ${a + b >= 0 ? '+' : '-'}${Math.abs(a + b)}`, x + 114, y + h - 13, UI.ink);
   if (btn(x + w - 66, y + h - 16, 15, 13, '<', { off: !pg })) u.np = pg - 1; T(`${pg + 1}/${pn}`, x + w - 34, y + h - 13, UI.soft, { al: 'c' }); if (btn(x + w - 18, y + h - 16, 15, 13, '>', { off: pg + 1 >= pn })) u.np = pg + 1;
 };
 /* avisos junto al contador de monedas */
 const hudL = hud; hud = function () {
-  hudL(); LG.pops.forEach((q, i) => { X.globalAlpha = Math.min(1, q.t); const s = money(q.n), w = textW(s) + 10, x = VW - 62 - w, y = 37 + i * 13 - Math.max(0, q.t - 2) * 20; rr(x, y, w, 12, q.n > 0 ? '#d8f8c8' : '#ffd8d0', '#0d0912'); T(s, x + w / 2, y + 3, q.n > 0 ? '#2f7a3a' : '#c0303a', { al: 'c' }); X.globalAlpha = 1; });
+  hudL(); LG.pops.forEach((q, i) => { X.globalAlpha = Math.min(1, q.t); const s = money(q.n), w = textW(s) + 10, x = VW - 118 - w, y = 44 + i * 13 - Math.max(0, q.t - 2) * 20; rr(x, y, w, 12, q.n > 0 ? '#d8f8c8' : '#ffd8d0', '#0d0912'); T(s, x + w / 2, y + 3, q.n > 0 ? '#2f7a3a' : '#c0303a', { al: 'c' }); X.globalAlpha = 1; });
 };
 const updateL = update; update = function (dt) { for (const q of LG.pops) q.t -= dt; LG.pops = LG.pops.filter(q => q.t > 0); return updateL(dt); };
