@@ -2,7 +2,7 @@
 /* ===== Relieve: la cara de arriba de los muebles altos y piezas de piedra con grosor, a juego con la cámara ===== */
 {
   /* ---- muebles de caja: se ve la tapa, más estrecha hacia el fondo ---- */
-  const TAPA = { books: 6, libr: 6, shelf: 6, casill: 6, nevera: 7, gclock: 5, vitri: 5, veg: 6, arcad: 7, crate: 5, pecera: 6, acuario: 6 }, HECHO = new WeakMap();
+  const TAPA = { books: 6, libr: 6, shelf: 6, casill: 6, nevera: 7, gclock: 5, vitri: 5, veg: 6, arcad: 7, crate: 5, pecera: 6, acuario: 6, display: 4, prep: 5, piano: 5 }, HECHO = new WeakMap();
   const conTapa = (c, d) => {
     let r = HECHO.get(c); if (r) return r; const w = c.width, h = c.height, src = c.getContext('2d').getImageData(0, 0, w, h).data, at = (x, y) => { const i = (y * w + x) * 4; return src[i + 3] > 200 ? [src[i], src[i + 1], src[i + 2]] : null; };
     let y0 = 0; while (y0 < h - 4 && !at(w >> 1, y0)) y0++; let a = 0, b = w - 1; while (a < b && !at(a, y0 + 1)) a++; while (b > a && !at(b, y0 + 1)) b--; const m = at(w >> 1, y0 + 2) || [150, 110, 80], tono = k => 'rgb(' + m.map(v => Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k))).join() + ')';

@@ -213,7 +213,7 @@ slideWin = function () {
   const s = G.sl, L = SLIDES[s.k], l = L[s.i]; s.t += 1 / 60; const next = () => { s.i++; s.t = 0; if (s.i >= L.length) { G.sl = null; G.fade = 1.4; L.after && L.after(); } }; if (!l) return next(); art(l[0], G.t);
   const by = VH - SLB, a = 1 - s.t * 2, same = s.i && L[s.i - 1][0] === l[0]; if (a > 0 && !same) F(0, SLT, VW, by - SLT, `rgba(13,8,20,${Math.ceil(a * 6) / 6})`);
   for (const [y, q] of [[0, SLT], [by, SLB]]) F(0, y, VW, q, '#140c22'); for (const [y, d] of [[SLT - 1, -1], [by, 1]]) { F(0, y, VW, 1, '#e0a878'); F(0, y + d, VW, 1, '#7a4860'); F(0, y + d * 2, VW, 1, '#2c1a38'); }
-  const txt = l[1].replace(/\{n\}/g, P().name).replace(/\{t\}/g, playTime()), n = Math.floor(s.t * 42), W2 = wrap(txt, Math.min(400, VW - 40)), y0 = by + 10 + Math.max(0, 3 - W2.length) * 5; let k = n; W2.forEach((q, i) => { T(q.slice(0, Math.max(0, k)), VW / 2 - textW(q) / 2, y0 + i * 12, '#fdf0dc', { sh: '#4a2c4c' }); k -= q.length + 1; });
+  const txt = LENG.frase(l[1]), n = Math.floor(s.t * 42), W2 = wrap(txt, Math.min(400, VW - 40)), y0 = by + 10 + Math.max(0, 3 - W2.length) * 5; let k = n; W2.forEach((q, i) => { TC(q.slice(0, Math.max(0, k)), VW / 2 - textW(q) / 2, y0 + i * 12, '#fdf0dc', { sh: '#4a2c4c' }); k -= q.length + 1; });
   L.forEach((_, i) => { const x = Math.round(VW / 2 - L.length * 4 + i * 8); F(x, VH - 9, 4, 4, i === s.i ? '#ffd070' : i < s.i ? '#a87068' : '#3c2848'); }); if (n >= txt.length && G.t * 2 % 2 < 1.3) { const x = VW - 22, y = VH - 16; for (let i = 0; i < 4; i++) F(x - 4 + i, y + i, 8 - i * 2, 1, '#ffd070'); }
   if (btn(VW - 50, 2, 46, 14, 'Saltar')) { s.i = L.length; next(); return; } if ((mouse.click && !clicked) || just.e || just[' '] || just.Enter) { if (n < txt.length) s.t = 99; else next(); }
 };

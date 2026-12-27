@@ -1,6 +1,6 @@
 'use strict';
 /* ===== Datos: objetos, cultivos, recetas, vecinos, misiones ===== */
-const SEASONS = ['Primavera', 'Verano', 'Otoño', 'Invierno'], DAYS = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
+const SEASONS = ['Primavera', 'Verano', 'Otoño', 'Invierno'];
 
 /* ---- plantillas de iconos ---- */
 const TM = {
@@ -223,7 +223,7 @@ mistbloom|Flor de bruma|0.1.2.3|9|0|520|250|tulip|#c87cff|#7a5ac8`.trim().split(
   CROPS[id] = { id, name, seasons: s.split('.').map(Number), days: +d, regrow: +rg, form, c, l };
   const ic = { root: `root:${c}`, leafroot: `e 6 9 4 4 ${c};e 11 10 3 3 ${c};d #a73 5 8 8 11 11 9`, head: `e 8 8 6 6 ${c};l 8 3 8 13 1 ${l};l 8 9 4 5 1 ${l};l 8 9 12 5 1 ${l}`, berry: `berry:${c}`, tulip: `l 8 8 8 14 1 ${l};e 5 12 2 1 ${l};e 8 6 4 4 ${c};p ${c} 4 5 4 1 8 4 12 1 12 5`, vine: id === 'chilli' ? `l 4 13 8 9 2 ${c};l 8 9 11 5 3 ${c};l 11 4 13 2 1 #3a8` : id === 'eggplant' ? `e 6 10 4 4 ${c};l 8 8 11 5 4 ${c};e 12 3 2 1 #3a8` : `fruit:${c}`, stalk: `e 8 7 3 6 ${c};p #6b4 3 6 7 14 3 14;p #6b4 13 6 9 14 13 14`, stalkroot: `r 6 6 4 8 ${c};l 7 6 3 1 2 ${l};l 9 6 13 1 2 ${l};l 8 6 8 1 2 ${l}`, melon: `e 8 9 6 5 ${c};l 5 5 5 13 1 #0003;l 11 5 11 13 1 #0003;l 8 4 9 1 1 #4a3`, sun: `flower:${c}:#743`, wheat: `l 8 14 8 6 1 ${c};e 8 4 1 3 ${c};l 6 14 4 6 1 ${c};e 4 4 1 2 ${c};l 10 14 12 6 1 ${c};e 12 4 1 2 ${c}` }[form];
   ITEMS[id] = { id, name, cat: 'crop', price: +pr, icon: ic, food: ['tulip', 'sun', 'wheat'].includes(form) ? 0 : 14, water: ['vine', 'melon', 'berry'].includes(form) ? 12 : 3 };
-  ITEMS['s_' + id] = { id: 's_' + id, name: 'Semillas de ' + name.toLowerCase(), cat: 'seed', price: +co, icon: `bag:${c}`, crop: id, desc: `Se siembra en ${s.split('.').map(x => SEASONS[x]).join(' y ')}. Tarda ${d} días${+rg ? ' y vuelve a dar cada ' + rg : ''}.` };
+  ITEMS['s_' + id] = { id: 's_' + id, name: 'Semillas de ' + name.toLowerCase(), cat: 'seed', price: +co, icon: `bag:${c}`, crop: id, desc: `Se siembra en ${s.split('.').map(x => SEASONS[x].toLowerCase()).join(' y ')}. Tarda ${d} días${+rg ? ' y vuelve a dar cada ' + rg : ''}.` };
 }
 /* ---- árboles plantables ---- */
 const TREES = { oak: ['Roble', 'wood'], pine: ['Pino', 'pinecone'], teal: ['Abeto azul', 'wood'], sakura: ['Cerezo en flor', 'wood'], appletree: ['Manzano', 'apple'], cherrytree: ['Cerezo', 'cherry'], orangetree: ['Naranjo', 'orange'] };

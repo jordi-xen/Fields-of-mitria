@@ -3,7 +3,7 @@
 {
   const S = (w, h, f) => { const p = new Pix(w, h); part(p, 0, 0, w, h, f); return p; };
   /* ---- tablas, losas y arcos: canto visible hacia el fondo (sube) y hacia la derecha (en sombra) ---- */
-  const CANTO = { parc: 3, vende: 3, arch: 5, estela: 5, tumba: 3, gramola: 6, columpio: 3, signpost: 2 }, HECHO = new WeakMap();
+  const CANTO = { parc: 3, vende: 3, arch: 5, estela: 5, tumba: 3, gramola: 6, columpio: 3, signpost: 2, gwindow: 4, biomb: 3, telar: 4, mailbox: 3, birdhouse: 3, espejo: 3, cantor: 4, carte: 3, lectern: 2 }, HECHO = new WeakMap();
   const conCanto = (c, d) => {
     let r = HECHO.get(c); if (r) return r; const w = c.width, h = c.height, src = c.getContext('2d').getImageData(0, 0, w, h).data, W = w + d * 2, H = h + d;
     r = document.createElement('canvas'); r.width = W; r.height = H; const g = r.getContext('2d'), im = g.createImageData(W, H), D = im.data;
@@ -14,6 +14,9 @@
     g.putImageData(im, 0, 0); HECHO.set(c, r); return r;
   };
   const objV = objSprite; objSprite = function (o) { const r = objV(o), d = CANTO[o.t]; return r && d && r.c && r.c.getContext ? { ...r, c: conCanto(r.c, d) } : r; };
+
+  // peana del dinosaurio: se ve el tablero por detrás de las patas
+  const dinoV = OS.dinos; OS.dinos = o => { const p = dinoV(o), m = '#c08a5c'; for (let j = 0; j < 7; j++) for (let x = 3 + (6 - j); x < 113 - (6 - j); x++) if (!p.get(x, 67 + j)) p.set(x, 67 + j, j === 0 ? OUT : sh(m, j === 1 ? .3 : (x % 18 === 0 ? -.2 : .08))); return p; };
 
   /* ---- seto recortado: copa plana vista desde arriba y cara delantera solo donde no sigue otro seto ---- */
   const vec = (o, a, b) => { const m = G.map, z = m && m.at && m.at(o.x + a, o.y + b); return z && z.t === 'seto' ? 1 : 0; }, veci = o => [vec(o, -1, 0), vec(o, 1, 0), vec(o, 0, -1), vec(o, 0, 1)];

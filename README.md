@@ -39,10 +39,12 @@ Con la espada, el tercer golpe seguido gira en redondo. Un aro rojo en el suelo 
 
 **Noche de los Farolillos:** la segunda noche en el valle y cada siete días (7, 14, 21 y 28), desde las 19:30.
 
+**Idioma** (Ajustes): Español, English, Français, Deutsch o Português. Cambia al momento y se recuerda.
+
 **Gráficos** (Ajustes): Completo, Ligero (sin sombras de lámparas, rayos de sol ni desenfoque) o Clásico (el dibujo original). Sin WebGL2 el juego usa Clásico.
 
 En los menús: Shift+clic mueve la pila entera o compra ×10; clic derecho parte una pila.
-La partida se guarda al dormir y desde Ajustes, en el almacenamiento local del navegador (clave `mitria_save_v2`). No se guarda durante el prólogo ni dentro de las cuevas. Las partidas anteriores a la historia (`mitria_save_v1`) no se cargan, pero tampoco se borran.
+Hay cinco partidas independientes: se crean, cargan y borran desde la pantalla de inicio. Cada una se guarda al dormir y desde Ajustes, en el almacenamiento local del navegador (la primera en `mitria_save_v2`; las demás en `mitria_save_v2_2` a `_5`, comprimidas con una `z` al final mientras no se juegan). No se guarda durante el prólogo ni dentro de las cuevas. Las partidas anteriores a la historia (`mitria_save_v1`) no se cargan, pero tampoco se borran.
 
 ## Código
 
@@ -98,7 +100,17 @@ La partida se guarda al dormir y desde Ajustes, en el almacenamiento local del n
 | `js/foto.js` | Modo foto y calidad de gráficos |
 | `js/sonido.js` | Eco, acordes de fondo, tema de fiesta y sonido ambiente |
 | `js/cuevas.js` | Cuevas naturales: roca con altura y contornos curvos, suelo, techo en primer plano, claraboyas, gotas y murciélagos; setas que suenan, geodas, eco (T) y salas singulares en los niveles. El castillo y la cripta llevan su propia pintura en `mazmorra.js` |
-| `js/hogares.js` | Interiores: el barrio real alrededor de la casa, sombras y reflejos de los muebles, lluvia en los cristales, casas de los seis vecinos según su oficio, sentarse, lámparas que se apagan y chimenea que se aviva |
+| `js/hogares.js` | Interiores: sala enmarcada sobre negro, sombras recortadas de los muebles, lluvia en los cristales, casas de los seis vecinos según su oficio, sentarse, lámparas que se apagan y chimenea que se aviva |
+| `js/estilo.js` | Dirección de arte: paletas de las cuatro estaciones, árboles por racimos de hojas, praderas y hierba alta con flores, copas sobre los riscos y propiedades en venta amuebladas |
+| `js/gente.js` | Personajes: proporciones, pelo, ropa según el oficio (`look.fit`) y retratos de los diálogos |
+| `js/fachadas.js` | Fachadas: puertas, ventanas hundidas, revoco, tejas gastadas, hiedra y matas al pie |
+| `js/interfaz.js` | Aspecto de menús, marcador, diálogos y barra de objetos: madera, latón y pergamino (las ventanas siguen en `ui.js` y sus módulos) |
+| `js/inicio.js` | Pantalla de inicio: escena del muelle y el Faro, logotipo y menú. No necesita gráfica |
+| `js/iconos.js` | Iconos de los objetos: un dibujo de 14×14 por objeto, contorno a color y miniaturas nítidas de los muebles |
+| `js/lunas.js` | El tiempo del valle: las cuatro estaciones de 28 noches con las fases de la luna, el farol que hace de reloj y el almanaque (tecla K o clic en el reloj) |
+| `js/idiomas.js` | Los cinco idiomas: traduce cada frase al dibujarla, letras acentuadas y selector de Ajustes |
+| `js/textos.js` | Los textos: [español, inglés, francés, alemán, portugués]. Una frase nueva sin su fila aquí sale en español |
+| `js/partidas.js` | Las cinco partidas guardadas, su ventana y los ajustes del título |
 | `js/vista.js` | Vista en perspectiva del valle (V): suelo proyectado fila a fila y objetos plantados de pie, con el mismo motor de luz. También el globo-farol y la preparación del terreno en los ratos libres |
 | `js/orden.js` | Distribución ordenada de plaza, puerto, Mitria y huertos, mercadillo de los jueves, puentes con barandilla y limpieza de lo que tapa |
 | `js/muebles.js` | Muebles, paredes y suelos de los interiores |

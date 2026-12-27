@@ -4,7 +4,7 @@
 /* ---- lechuga: cultivo nuevo, también para ti ---- */
 CROPS.lettuce = { id: 'lettuce', name: 'Lechuga', seasons: [0, 2], days: 5, regrow: 0, form: 'head', c: '#a4e04c', l: '#62bc40' };
 ITEMS.lettuce = { id: 'lettuce', name: 'Lechuga', cat: 'crop', price: 65, icon: 'e 8 9 7 5 #4ea03a;e 8 8 6 5 #7ccc44;e 8 7 4 3 #b4ec60;l 8 4 8 12 1 #dcf8a0', food: 14, water: 10 };
-ITEMS.s_lettuce = { id: 's_lettuce', name: 'Semillas de lechuga', cat: 'seed', price: 28, icon: 'bag:#a4e04c', crop: 'lettuce', desc: 'Se siembra en Primavera y Otoño. Tarda 5 días.' };
+ITEMS.s_lettuce = { id: 's_lettuce', name: 'Semillas de lechuga', cat: 'seed', price: 28, icon: 'bag:#a4e04c', crop: 'lettuce', desc: 'Se siembra en primavera y otoño. Tarda 5 días.' };
 const cropV = cropSprite; cropSprite = function (id, st, ripe) {
   if (id !== 'lettuce' || st < 2) return cropV(id, st, ripe);
   return memo(['lechuga', st, ripe].join(), () => { const p = new Pix(18, 34), k = ripe ? 1 : st > 2 ? .82 : .62, cy = 26; for (const [r, c] of [[7.4, '#3f9438'], [6.2, '#66bc40'], [4.6, '#94dc4c'], [2.8, '#c4f27a']]) for (let y = -8; y <= 8; y++) for (let x = -8; x <= 8; x++) { const a = Math.atan2(y, x), q = r * k * (1 + .14 * Math.sin(a * 7 + r)); if (Math.hypot(x, y * 1.35) <= q) p.set(9 + x, cy + y - Math.round((7.4 - r) * .35), c); } p.set(9, cy - 3, '#f0ffc8'); p.set(8, cy - 2, '#f0ffc8'); return p.outline().cv(); });

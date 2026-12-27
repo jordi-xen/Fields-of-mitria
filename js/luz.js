@@ -110,25 +110,19 @@ void main(){
   ivec2 ip=ivec2(gl_FragCoord.xy); vec2 px=vec2(ip)+.5, w=px+uCam; vec4 a=texelFetch(uA,ip,0), nn=texelFetch(uN,ip,0); vec3 c=a.rgb; float B=floor(nn.b*255.+.5), by=bay(vec2(ip));
   bool agua=B>254.5, lava=B>253.5&&!agua, plano=B>252.5&&B<253.5, brilla=!agua&&!lava&&!plano&&B>127.5, hierba=B>.5&&B<1.5, suelo=B<1.5; float h=agua||lava||suelo||plano?0.:(brilla?B-128.:B)*2.;
   vec2 g=vec2(px.x,px.y+h), gw=g+uCam; float esc=1.,lej=0.; if(uVis.x>0.){ w=mundo(px).xy; g.y=px.y+h*mundo(px).z; vec4 q=mundo(g); g.y=px.y+h*q.z; q=mundo(g); gw=q.xy; esc=min(1.,q.z); lej=(q.w-uVis.z)/uVisW.w; } vec3 n=vec3(nn.rg*2.-1.,0.); n.z=sqrt(max(.04,1.-dot(n.xy,n.xy))); vec3 em=vec3(0.);
-  if(uFuera>.5&&suelo){ // el prado y los caminos ondulan
-    vec2 q=w*.0125; float e=.35, r0=fb(q); vec2 gr=vec2(fb(q+vec2(e,0.))-r0,fb(q+vec2(0.,e))-r0); n.xy-=gr*(hierba?1.5:.8); n=normalize(n);
-    if(hierba){ float tono=fb(w*.021+9.), t2=floor((tono+(by-.5)*.10)*7.)/7.; c=mix(c*vec3(.80,.90,.80),c*vec3(1.05,1.03,.93),smoothstep(.28,.68,t2)); float ho=h1(floor(w/vec2(1.,2.))); c*=1.+(ho-.5)*.055*esc*esc;
-      float ola=vn(vec2(w.x*.011-uT*.55*uViento,w.y*.02+w.x*.004)); ola=smoothstep(.62,.86,ola+(by-.5)*.08); c*=1.+ola*.16*min(uViento,1.6); }
-  }
   float charco=0.;
   if(uMoj>.01&&suelo&&uFuera>.5){ float z=fb(w*.034+3.); charco=hierba?0.:smoothstep(.56,.60,z)*uMoj; c*=1.-.22*uMoj*(hierba?.5:1.); }
   if(agua||charco>.01){ // superficie: ondas, reflejo de lo que hay encima, cielo y brillos
     float on=sin(w.y*.55+uT*2.1+sin(w.x*.05+uT)*2.)*1.3+sin(w.y*.23-uT*1.3)*.9; vec2 q=px+vec2(floor(on*(agua?1.:.35)+.5),0.); vec4 rf=texture(uR,q/uRes); float k=agua?1.:charco;
-    vec3 sup=agua?c:mix(c,uCielo*.62,.5); if(agua){ float f1=fb(w*vec2(.018,.03)+vec2(uT*.03,0.)); sup=mix(sup*vec3(.66,.80,.94),sup*vec3(1.04,1.07,1.04),smoothstep(.3,.68,floor(f1*9.+by*.8)/9.)); sup=mix(sup,uCielo,.20*(1.-smoothstep(.75,.95,c.r))); }
-    sup=mix(sup,rf.rgb*vec3(.72,.84,.96),rf.a*(agua?uRefl:.6)); if(agua){ float ca=abs(vn(w*vec2(.07,.13)+vec2(uT*.35,uT*.12))-vn(w*vec2(.08,.12)-vec2(uT*.28,-uT*.1)+7.)); sup+=uCielo*.17*(1.-smoothstep(.0,.045,ca)); }
+    vec3 sup=agua?c:mix(c,uCielo*.62,.5); if(agua){ float f1=fb(w*vec2(.018,.03)+vec2(uT*.03,0.)); sup=mix(sup*vec3(.66,.80,.94),sup*vec3(1.04,1.07,1.04),smoothstep(.3,.68,floor(f1*5.)/5.)); sup=mix(sup,uCielo,.20*(1.-smoothstep(.75,.95,c.r))); }
+    sup=mix(sup,rf.rgb*vec3(.72,.84,.96),rf.a*(agua?uRefl:.6)); if(agua){ float ca=abs(vn(w*vec2(.07,.13)+vec2(uT*.35,uT*.12))-vn(w*vec2(.08,.12)-vec2(uT*.28,-uT*.1)+7.)); sup+=uCielo*.17*(1.-step(.03,ca)); }
     float ch=h1(floor(w/vec2(3.,1.))+floor(uT*2.5)*.37); float cam=vn(vec2(w.x*.02+3.,w.y*.05-uT*.2)); em+=uSalF*uSol*step(.9935-.004*cam,ch)*k*(agua?1.5:.5);
     if(uMoj>.3&&!(uFuera<.5)){ vec2 cel=floor(w/14.); float fa=fract(uT*1.4+h1(cel)*7.), d=length((w-(cel+.3+.4*vec2(h1(cel+3.),h1(cel+8.)))*14.)*vec2(1.,1.7)); sup+=vec3(.20)*smoothstep(1.1,.0,abs(d-fa*6.5))*(1.-fa); }
     c=mix(c,sup,k); if(agua) n=normalize(vec3(cos(w.x*.3+uT*1.7)*.16,sin(w.y*.5+uT*2.)*.2,1.));
   }
-  float nub=1.; if(uFuera>.5&&uNub>0.){ float q=fb(gw*vec2(.0042,.006)-vec2(uT*.014,uT*.004)); nub=1.-uNub*smoothstep(.50,.60,q+(by-.5)*.02); }
+  float nub=1.; if(uFuera>.5&&uNub>0.){ float q=fb(gw*vec2(.0042,.006)-vec2(uT*.014,uT*.004)); nub=1.-uNub*step(.545,q); }
   float ao=1.; if(suelo){ for(int i=1;i<4;i++){ float z=floor(texelFetch(uN,clamp(ip-ivec2(0,i),ivec2(0),ivec2(uRes)-1),0).b*255.+.5); if(z>=128.) z-=128.; if(z>1.5&&z<126.&&z*2.<9.) ao=min(ao,.72+float(i)*.07); } }
-  float dif=max(dot(n,uSolD),0.); vec3 l=uAmb*ao+uSol*floor(dif*12.+by)/12.*nub; float rim=pow(1.-n.z,2.)*step(h,900.); if(!suelo&&!agua) l+=uSol*rim*max(dot(n.xy,uSolD.xy),0.)*.7*nub;
-  if(h<18.&&c.g>max(c.r,c.b)*1.03){ float gg=dot(c,vec3(.3,.59,.11)); c=mix(c,vec3(c.r*.92+c.g*.10,c.g*.93,c.b*.60+gg*.10),.75); }
+  float dif=max(dot(normalize(vec3(n.xy*(suelo?.0:.38),n.z)),uSolD),0.); vec3 l=uAmb*ao+uSol*floor(dif*10.+.5)/10.*nub; float rim=pow(1.-n.z,2.)*step(h,900.); if(!suelo&&!agua) l+=uSol*rim*max(dot(n.xy,uSolD.xy),0.)*.22*nub;
   vec3 lp=vec3(0.); for(int i=0;i<uNL;i++){ vec4 L=uL[i]; vec2 dd=(g-L.xy)*vec2(1.,1.18); float r=L.z, d=length(dd); if(d>r) continue; float k=1.-d/r; k=pow(k,1.45); k=floor(k*18.+by)/18.; vec3 ld=normalize(vec3(L.xy-g+vec2(0.,6.),20.-min(h*.35,14.))); float df=.34+.95*max(dot(n,ld),0.); if(i<uNS&&L.w>.5) k*=sombra(g,L.xy,by); lp+=uLC[i]*uLC[i]*k*df*1.5;
     if(agua){ float dx=abs(px.x-L.x+sin(px.y*.7+uT*3.)*2.), dy=px.y-L.y; if(dy>0.&&dy<r) em+=uLC[i]*.55*uNoche*smoothstep(r*.10,0.,dx)*(1.-dy/r)*step(.35,vn(vec2(px.x*.2,px.y*.8-uT*2.))); } }
   lp/=1.+max(lp.r,max(lp.g,lp.b))*.42; if(c.g>max(c.r,c.b)*1.02&&h<18.) c=mix(c,vec3(dot(c,vec3(.36,.52,.12)))*vec3(1.12,1.,.62),.5*min(1.,lp.r)); em+=lp*.035; l=l*(1.-.25*min(1.,lp.r))+lp;
@@ -151,7 +145,7 @@ void main(){
   c+=texture(uB1,u).rgb*.62+texture(uB2,u).rgb*.75; float lz=dot(texture(uB2,u).rgb,vec3(.4));
   if(uRay>.01){ float q=w.x*.86+w.y*.52, b=vn(vec2(q*.013,uT*.05))*vn(vec2(q*.041+5.,uT*.08)); b=smoothstep(.22,.62,b); c+=uRayC*b*uRay*(1.15-u.y)*(.8+.2*vn(w*.05-uT*.4)); }
   if(uNie>.01){ float f=fb(w*vec2(.0065,.013)+vec2(uT*.035,uT*.008)), f2=fb(w*vec2(.013,.022)-vec2(uT*.05,0.)+30.); float k=smoothstep(.30,.80,f*.62+f2*.42)*uNie; k=clamp(k-lz*1.1,0.,.92); c=mix(c,uNieC+lz*vec3(.5,.35,.15),k); }
-  float g=dot(c,vec3(.3,.59,.11)); c=mix(vec3(g),c,uSat); c=mix(c,c*c*(3.-2.*c),.16*step(max(c.r,max(c.g,c.b)),1.)); vec2 q=u-.5; c*=1.-dot(q,q)*uVin;
+  float g=dot(c,vec3(.3,.59,.11)); c=mix(vec3(g),c,uSat); c=mix(c,c*c*(3.-2.*c),.12*step(max(c.r,max(c.g,c.b)),1.)); vec2 q=u-.5; c*=1.-dot(q,q)*uVin;
   if(uFil>.5){ if(uFil<1.5) c=vec3(g*1.08,g*.92,g*.70)*1.05; else if(uFil<2.5) c=vec3(smoothstep(.02,.95,g)); else if(uFil<3.5) c=mix(c,vec3(g)*vec3(.55,.8,1.35),.45); else c=pow(max(c,0.),vec3(.88,1.,1.12))*vec3(1.1,1.,.86); }
   o=vec4(c,1.);
 }`;
@@ -196,10 +190,10 @@ LUX.sol = function () {
 LUX.ambiente = function (m) {
   const n = G.night, S = this.sol(), o = Math.max(S.oro, S.alba * .8); let amb, sol, d = [-S.sx * .42, .34, .82], cie = [.62, .86, 1];
   if (m.cave) { amb = rgbC((m.frost ? ['#4c4a68', '#4f66a0', '#4e2830', '#5a4a8c'] : ['#352b42', '#2c3a5e', '#4e2830', '#3a2c5a'])[m.biome] || '#352b42').map(v => v * (m.biome === 1 ? 1.12 : 1.45)); sol = [.06, .06, .09]; d = [-.3, .5, .8]; cie = [.2, .35, .55]; }
-  else if (m.indoor) { amb = rgb([.60, .58, .66], [.31, .28, .43], n * .92); sol = rgb([.50, .44, .34], [.09, .10, .17], n); d = [-.35, .5, .8]; }
+  else if (m.indoor) { amb = rgb([.60, .58, .62], [.60, .52, .66], n * .92); sol = rgb([.48, .45, .40], [.18, .16, .20], n); d = [-.35, .5, .8]; }
   else {
-    amb = rgb(rgb([.50, .55, .64], [.50, .44, .62], o), [.165, .21, .41], n); sol = rgb(rgb([.68, .61, .49], [.92, .58, .37], o), [.10, .14, .25], n);
-    if (S.nubl) { amb = rgb(amb, amb.map((v, i) => v * [1.03, 1.12, 1.2][i]), S.nubl); sol = sol.map((v, i) => v * lerp(1, [.30, .34, .42][i], S.nubl)); }
+    amb = rgb(rgb([.45, .50, .58], [.52, .44, .60], o), [.17, .21, .46], n); sol = rgb(rgb([.64, .58, .49], [.80, .60, .44], o), [.09, .13, .27], n);
+    if (S.nubl) { amb = rgb(amb, amb.map((v, i) => v * [1.22, 1.24, 1.24][i]), S.nubl); sol = sol.map((v, i) => v * lerp(1, G.weather === 'snow' ? [.70, .74, .84][i] : [.46, .50, .60][i], S.nubl)); }
     cie = rgb(rgb([.62, .88, 1], [1, .66, .48], o), [.14, .2, .42], n); if (S.nubl) cie = rgb(cie, [.62 * (1 - n * .7), .7 * (1 - n * .7), .78 * (1 - n * .6)], .6 * S.nubl);
   }
   const k = Math.hypot(...d); return { amb, sol, d: d.map(v => v / k), cie, S };
@@ -215,8 +209,8 @@ const MS = 72; LUX.fijas = function (c, S, m) {
   if (!this.cB || this.cB.canvas.width !== W || this.cB.canvas.height !== H) this.cB = mk(W, H).getContext('2d'); if (this.cS.canvas.width !== W || this.cS.canvas.height !== H) { this.cS = mk(W, H).getContext('2d'); this.cS.imageSmoothingEnabled = false; }
   const g = this.cS, e = this.cB; for (const q of [g, e]) { q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, W, H); } e.globalAlpha = .26;
   for (const o of m.objs) { const X0 = o.x * 16 - x0, Y0 = o.y * 16 - y0; if (X0 < -150 || X0 > W + 150 || Y0 < -110 || Y0 > H + 130 || NOSH.has(o.t) || SINSOL.has(o.t) || FLAT.has(o.t) || o.t === 'hole' || o.t === 'cavemouth') continue; const [w, h] = footOf(o);
-    if (!['forage', 'crop', 'bld', 'wall', 'counter'].includes(o.t)) { const big = o.t === 'tree' && o.age > 1, a = big ? 30 : w * 16 + 2; e.drawImage(SH(a, big ? 12 : 7), X0 + w * 8 - a / 2 + 1, Y0 + h * 16 - (big ? 11 : 6)); }
-    if (o.over) continue; const s = objSprite(o); if (!s) continue; tumba(g, s.c, X0 + w * 8 - Math.floor(s.c.width / 2) + (s.dx || 0), Y0 + h * 16 - s.c.height + (s.dy || 0), S.sx, o.t === 'bld' ? S.sy * 1.15 : S.sy); }
+    if (!['forage', 'crop', 'bld', 'wall', 'counter'].includes(o.t)) { const big = o.t === 'tree' && o.age > 1, a = big ? 30 : w * 16 + 2; const A = big ? 50 : a + 2, B = big ? 20 : 9; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(siluX(SH(A, B)), Math.round(X0 + w * 8 - A / 2 + 2), Y0 + h * 16 - (big ? 14 : 7)); }
+    if (o.over || o.t === 'tree' && o.age > 1 && Math.abs(S.sx) < .55) continue; const s = objSprite(o); if (!s) continue; tumba(g, s.c, X0 + w * 8 - Math.floor(s.c.width / 2) + (s.dx || 0), Y0 + h * 16 - s.c.height + (s.dy || 0), S.sx, o.t === 'bld' ? S.sy * 1.15 : S.sy); }
 };
 LUX.sombras = function (L, c) {
   const S = this.S = this.sol(), m = G.map, plano = m.cave || m.indoor;
@@ -239,9 +233,10 @@ const BRZ = [[[0, 5], [2, 7], [4, 4], [6, 6]], [[1, 6], [3, 4], [5, 7]], [[0, 4]
 const briznaS = (v, d, k, P0) => memo('brz' + [v, d, k].join(), () => { const p = new Pix(16, 9), c = [P0.e2, P0.e1, P0.tuft, P0.g2]; for (const [x, h] of BRZ[v]) for (let j = 0; j < h; j++) p.set(4 + x + Math.round(d * Math.pow(j / 6, 1.6)), 8 - j, c[j < 1 ? 0 : j < h * .45 ? 1 : j < h - 1 ? 2 : 3]); return p.cv(); });
 LUX.brizna = function (c) {
   if (this.lento) return; const m = G.map, t = G.t, p = P(), vi = this.viento(), kb = [G.visit, G.sea, CER.v, VW, VH].join(), a0 = c.x >> 4, b0 = c.y >> 4; let Q = this.brz; if (!Q || Q.k !== kb || Q.m !== m || Math.abs(Q.a - a0) > 5 || Math.abs(Q.b - b0) > 5) { Q = this.brz = { k: kb, m, a: a0, b: b0, L: [] }; for (let y = b0 - 6; y <= (c.y + VH + 8 >> 4) + 6; y++) for (let x = a0 - 6; x <= (c.x + VW >> 4) + 6; x++) {
-    if (m.gt(x, y) !== GR.GRASS || !m.in(x, y) || m.hi[m.i(x, y)]) continue; const h = hash(x, y, 201); if (h > .46 || m.at(x, y)) continue; const z = m.zone ? m.zone[m.i(x, y)] : 0, P0 = z ? zPal(z) : PALS[G.sea]; if (G.sea === 3 && h > .2) continue; Q.L.push([x * 16 + (hash(x, y, 202) * 7 | 0) + 4, y * 16 + 6 + (hash(x, y, 203) * 9 | 0), h * 40 & 3, G.sea + ',' + z, P0]); } }
-  for (const [X0, Y0, v, k, P0] of Q.L) {
+    if (m.gt(x, y) !== GR.GRASS || !m.in(x, y) || m.hi[m.i(x, y)]) continue; const h = hash(x, y, 201); if (m.at(x, y)) continue; const z = m.zone ? m.zone[m.i(x, y)] : 0, P0 = z ? zPal(z) : PALS[G.sea]; if (z !== 5 && z !== 8 && G.sea !== 3 && z !== 2 && noise(x / 5, y / 4, 211) > .60 && [[0, 1], [0, -1], [1, 0], [-1, 0]].every(([a, b]) => m.gt(x + a, y + b) === GR.GRASS && (m.at(x + a, y + b) || {}).t !== 'bld') && !m.warps.some(q => Math.abs(q.x - x) < 3 && Math.abs(q.y - y) < 3)) { for (const b of [0, 1]) Q.L.push([x * 16 + 8 + (hash(x, y + b * 99, 212) * 5 | 0) - 2, y * 16 + 8 + b * 8, hash(x >> 1, y, 213) * 8 | 0, G.sea + ',' + z, P0, 1]); continue; } if (h > .22) continue; if (G.sea === 3 && h > .2) continue; Q.L.push([x * 16 + (hash(x, y, 202) * 7 | 0) + 4, y * 16 + 6 + (hash(x, y, 203) * 9 | 0), h * 40 & 3, G.sea + ',' + z, P0]); } }
+  for (const [X0, Y0, v, k, P0, alta] of Q.L) {
     if (X0 < c.x - 8 || X0 > c.x + VW + 8 || Y0 < c.y - 2 || Y0 > c.y + VH + 10) continue; const dx = X0 - p.x, dy = Y0 - p.y, e = Math.hypot(dx, dy * 1.4); let b = Math.sin(t * 1.9 - X0 * .035 + Y0 * .012) * vi + Math.sin(t * 4.3 + X0) * .35 * vi; if (e < 17) b = (dx < 0 ? -1 : 1) * (1 - e / 17) * 5 + b * .3;
+    if (alta) { X.a.drawImage(this.mata(v, clamp(Math.round(b * 1.1), -4, 4), k, P0), X0 - 12 - c.x, Y0 - 16 - c.y); continue; }
     X.a.drawImage(briznaS(v, clamp(Math.round(b * 1.2), -4, 4), k, P0), X0 - 8 - c.x, Y0 - 8 - c.y);
   }
 };
@@ -262,7 +257,7 @@ LUX.tapan = function (L, c) {
 
 /* ---- lo alto se inclina hacia fuera del centro: al andar, copas y tejados se mueven más que el suelo ---- */
 LUX.inclina = function (o, s, x, y) {
-  this.cur = { o, s, luz: LIGHTS[o.t] ? lightOf(o) : null }; const h = s.height, arb = o.t === 'tree' && o.age > 1; if (h < 34 || G.map.indoor || o.over || FLAT.has(o.t)) return 0; let k = clamp((x + s.width / 2 - VW / 2) / (VW / 2), -1.3, 1.3) * .062; if (arb) k += Math.sin(G.t * 1.5 - o.x * .55 + o.y * .2) * .011 * this.viento() + (o.sk > 0 ? Math.sin(o.sk * 50) * .05 : 0); if (Math.abs(k) < .002) return 0;
+  this.cur = { o, s, luz: LIGHTS[o.t] ? lightOf(o) : null }; const h = s.height, arb = o.t === 'tree' && o.age > 1; if (h < 34 || G.map.indoor || o.over || FLAT.has(o.t)) return 0; let k = 0; if (arb) k = Math.sin(G.t * 1.5 - o.x * .55 + o.y * .2) * .011 * this.viento() + (o.sk > 0 ? Math.sin(o.sk * 50) * .05 : 0); if (Math.abs(k) < .002) return 0;
   const b = y + baseX(s) - 2; X.transform(1, 0, -k, 1, k * b, 0); return 1;
 };
 LUX.endereza = function (i) { this.cur = null; if (i) X.setTransform(1, 0, 0, 1, 0, 0); };
@@ -292,15 +287,15 @@ LUX.pinta = function (c, m, o) {
   const LU = this.LU = this.LU || new Float32Array(160), LC2 = this.LC2 = this.LC2 || new Float32Array(120); V.forEach(([l, a], i) => { const q = rgbC(l.c), fl = l.h || l.p ? 1 + Math.sin(G.t * 11 + l.x) * .02 + Math.sin(G.t * 7.3) * .025 : 1; LU.set([l.x - c.x, l.y - c.y + (l.m ? 4 : 8), l.r * (l.p ? m.cave ? 1.75 : 1.4 : 1.15) * fl, l.m || l.r < 30 ? 0 : 1], i * 4); LC2.set([q[0] * a, q[1] * a, q[2] * a], i * 3); });
   gl.disable(gl.BLEND); let u = this.pL.u; gl.useProgram(this.pL.p); gl.bindFramebuffer(gl.FRAMEBUFFER, f.l.f); gl.viewport(0, 0, W, H); for (const [k, i] of [['uA', 0], ['uN', 1], ['uR', 2], ['uO', 3], ['uE', 4]]) gl.uniform1i(u[k], i);
   const v = o && o.vis; gl.uniform4f(u.uVis, v ? v.k : 0, v ? v.hy : 0, 300, 1.15); if (v) { gl.uniform4f(u.uVisW, v.cx, v.wf, v.cy, v.far); gl.uniform3fv(u.uHaz, v.hz); }
-  gl.uniform2f(u.uRes, W, H); gl.uniform2f(u.uCam, c.x, c.y); gl.uniform1f(u.uRefl, o && o.refl || .46); gl.uniform1f(u.uT, G.t % 3600); gl.uniform1f(u.uNoche, m.cave ? 1 : G.night); gl.uniform1f(u.uFuera, fuera ? 1 : 0); gl.uniform1f(u.uMoj, this.mojado); gl.uniform1f(u.uAur, this.aurora * .55); gl.uniform1f(u.uNub, fuera && E.S.dia > .1 ? (E.S.nubl ? .12 : .40) * E.S.dia : 0); gl.uniform1f(u.uViento, this.viento()); gl.uniform1f(u.uSalF, m.cave ? .4 : E.S.nubl ? .15 : 1);
+  gl.uniform2f(u.uRes, W, H); gl.uniform2f(u.uCam, c.x, c.y); gl.uniform1f(u.uRefl, o && o.refl || .46); gl.uniform1f(u.uT, G.t % 3600); gl.uniform1f(u.uNoche, m.cave ? 1 : G.night); gl.uniform1f(u.uFuera, fuera ? 1 : 0); gl.uniform1f(u.uMoj, this.mojado); gl.uniform1f(u.uAur, this.aurora * .55); gl.uniform1f(u.uNub, fuera && E.S.dia > .1 ? (E.S.nubl ? .06 : .17) * E.S.dia : 0); gl.uniform1f(u.uViento, this.viento()); gl.uniform1f(u.uSalF, m.cave ? .4 : E.S.nubl ? .15 : 1);
   gl.uniform3fv(u.uAmb, E.amb); gl.uniform3fv(u.uSol, E.sol); gl.uniform3fv(u.uSolD, E.d); gl.uniform3fv(u.uCielo, E.cie); gl.uniform1i(u.uNL, V.length); gl.uniform1i(u.uNS, this.hayO ? 7 : 0); gl.uniform4fv(u.uL, LU); gl.uniform3fv(u.uLC, LC2); gl.drawArrays(gl.TRIANGLES, 0, 3); this.resto(c, m, E, fuera, o);
 };
 /* resplandor y pase final, que también usa la portada */
 LUX.resto = function (c, m, E, fuera, o = {}) {
   const gl = this.gl, f = this.fb, W = VW, H = VH, liga = (u, t) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); }; const pasa = (pr, de, a, fn) => { gl.useProgram(pr.p); gl.bindFramebuffer(gl.FRAMEBUFFER, a.f); gl.viewport(0, 0, a.w, a.h); liga(0, de.t); gl.uniform1i(pr.u.uT0, 0); fn(pr.u); gl.drawArrays(gl.TRIANGLES, 0, 3); }, des = (k, n) => { const a = f[k], b = f[k + 'x']; for (let i = 0; i < n; i++) { pasa(this.pD, a, b, u => gl.uniform2f(u.uD, 1 / a.w, 0)); pasa(this.pD, b, a, u => gl.uniform2f(u.uD, 0, 1 / a.h)); } };
-  pasa(this.pB, f.l, f.b1, u => gl.uniform1f(u.uU, o.umbral || lerp(1.0, .62, m && m.cave ? 1 : G.night))); des('b1', 1); pasa(this.pD, f.b1, f.b2, u => gl.uniform2f(u.uD, 1 / W, 1 / H)); des('b2', 2); const bok = o.bok !== undefined ? o.bok : this.q > 1 && fuera && !this.lento ? .75 : 0; if (bok) { pasa(this.pD, f.l, f.b3, u => gl.uniform2f(u.uD, .5 / W, .5 / H)); des('b3', 1); }
+  pasa(this.pB, f.l, f.b1, u => gl.uniform1f(u.uU, o.umbral || lerp(1.0, .62, m && m.cave ? 1 : G.night))); des('b1', 1); pasa(this.pD, f.b1, f.b2, u => gl.uniform2f(u.uD, 1 / W, 1 / H)); des('b2', 2); const bok = o.bok !== undefined ? o.bok : this.foto ? .75 : 0; if (bok) { pasa(this.pD, f.l, f.b3, u => gl.uniform2f(u.uD, .5 / W, .5 / H)); des('b3', 1); }
   gl.useProgram(this.pF.p); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.gc.width, this.gc.height); liga(0, f.l.t); liga(1, f.b1.t); liga(2, f.b2.t); liga(3, f.b3.t); const u = this.pF.u; for (const [k, i] of [['uT0', 0], ['uB1', 1], ['uB2', 2], ['uB3', 3]]) gl.uniform1i(u[k], i); const S = E.S, n = G.night, reg = m && m.id === 'valle' ? regK(P().x >> 4, P().y >> 4) : '';
-  gl.uniform2f(u.uRes, W, H); gl.uniform2f(u.uCam, c.x, c.y); gl.uniform1f(u.uT, G.t % 3600); gl.uniform1f(u.uNie, o.nie !== undefined ? o.nie : this.niebla); gl.uniform1f(u.uRay, o.ray !== undefined ? o.ray : fuera && !S.nubl && this.q > 1 ? Math.max(S.alba, S.oro) * .42 * (1 - n * .8) + .05 * S.dia : 0); gl.uniform1f(u.uVin, m && m.cave ? .75 : .42); gl.uniform1f(u.uBok, this.foto ? 1 : bok); gl.uniform1f(u.uSat, reg === 'ambar' ? .82 : 1.07); gl.uniform1f(u.uCal, reg === 'ceniza' || m && m.cave && m.biome === 2 ? .5 : 0); gl.uniform1f(u.uFil, this.foto ? this.foto.f : 0);
+  gl.uniform2f(u.uRes, W, H); gl.uniform2f(u.uCam, c.x, c.y); gl.uniform1f(u.uT, G.t % 3600); gl.uniform1f(u.uNie, o.nie !== undefined ? o.nie : this.niebla); gl.uniform1f(u.uRay, o.ray !== undefined ? o.ray : fuera && !S.nubl && this.q > 1 ? Math.max(S.alba, S.oro) * .26 * (1 - n * .8) : 0); gl.uniform1f(u.uVin, m && m.cave ? .6 : .10); gl.uniform1f(u.uBok, this.foto ? 1 : bok); gl.uniform1f(u.uSat, reg === 'ambar' ? .86 : 1.03); gl.uniform1f(u.uCal, reg === 'ceniza' || m && m.cave && m.biome === 2 ? .5 : 0); gl.uniform1f(u.uFil, this.foto ? this.foto.f : 0);
   gl.uniform3fv(u.uNieC, o.nieC || (m && m.cave ? [.12, .10, .18] : rgb(rgb([.86, .87, .92], [.98, .74, .64], Math.max(S.oro, S.alba) * .6), m && m.id === 'linde' || G.weather === 'mist' ? [.40, .34, .60] : [.22, .26, .44], n))); gl.uniform3fv(u.uRayC, rgb([1, .92, .72], [1, .66, .36], S.oro)); gl.drawArrays(gl.TRIANGLES, 0, 3);
 };
 

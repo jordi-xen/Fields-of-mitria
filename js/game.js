@@ -1,6 +1,6 @@
 'use strict';
 /* ===== Estado, simulación y dibujo del mundo ===== */
-const SAVEK = 'mitria_save_v2';
+let SAVEK = 'mitria_save_v2'; // partidas.js la cambia según la partida elegida
 var G = { mode: 'title', t: 0, sea: 0, night: 0, map: null, fx: [], msgs: [], npcs: [], animals: [], ui: null, dlg: null, shake: 0, cam: { x: 0, y: 0 }, lights: [] };
 const P = () => G.p, TOOLS = ['axe', 'pick', 'hoe', 'can', 'sword', 'shovel', 'rod', 'net'];
 const lvl = k => Math.min(10, Math.floor(Math.sqrt((G.p.sk[k] || 0) / 30)));
@@ -59,7 +59,7 @@ const isMist = () => G.day % 7 === 0;
 /* ---- cambio de día ---- */
 function nextDay(faint) {
   const v = G.maps.valle, p = P(), rep = []; let gain = 0; for (const s of G.ship) gain += sellP(s.id) * s.n; if (gain) { p.gold += gain; rep.push(`Caja de envíos: +${gain} de oro`); stat('sold', gain); } G.ship = [];
-  const rained = ['rain', 'storm', 'snow'].includes(G.weather); G.day++; let changed = false; if (G.day > 28) { G.day = 1; G.sea = (G.sea + 1) % 4; if (!G.sea) G.year++; changed = true; v.ch = {}; rep.push(`Empieza ${SEASONS[G.sea].toLowerCase()}`); }
+  const rained = ['rain', 'storm', 'snow'].includes(G.weather); G.day++; let changed = false; if (G.day > 28) { G.day = 1; G.sea = (G.sea + 1) % 4; if (!G.sea) G.year++; changed = true; v.ch = {}; rep.push(`Empieza ${LAEST[G.sea]}`); }
   const scare = v.objs.filter(o => o.t === 'scarecrow'); let dead = 0, crow = 0;
   for (const o of v.objs.slice()) {
     if (o.t === 'crop') { const c = CROPS[o.c]; if (!c.seasons.includes(G.sea)) { v.del(o); dead++; continue; } if (v.wet[v.i(o.x, o.y)] || rained) growCrop(o); if (o.age > 1 && R() < .04 && !scare.some(s => dist(s.x, s.y, o.x, o.y) < 9)) { v.del(o); crow++; } }

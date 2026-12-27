@@ -36,8 +36,8 @@
   function* pesoG(m) {
     const W = m.w * 16, H = m.h * 16, c = mk(W, H), g = c.getContext('2d'), x1 = W - 16, y1 = H - 32, teja = m.gt(m.w >> 1, 6) === GR.TILE; const L = []; for (const o of m.objs) { if (FLAT.has(o.t) || o.t === 'rug' || o.t === 'escsu' || o.t === 'escba') continue; const q = objSprite(o); if (!q || !q.c) continue; const [w, h] = footOf(o); L.push([o, q.c, Math.round(o.x * 16 + w * 8) - (q.c.width >> 1) + (q.dx || 0), (o.y + h) * 16 - q.c.height + (q.dy || 0), w, h]); if (L.length % 6 === 0) yield; }
     g.save(); g.beginPath(); g.rect(16, 7, W - 32, 40); g.clip(); for (const [o, k, x, y] of L) if (o.over || o.y <= 4) { const d = o.over ? 2 : 5; g.globalAlpha = o.over ? .30 : .26; g.drawImage(silueta(k), x + d, y + 3); if (!o.over) { g.globalAlpha = .14; g.drawImage(silueta(k), x + d + 2, y + 2); } yield; } g.restore();
-    g.save(); g.beginPath(); g.rect(16, 48, W - 32, y1 - 48); g.clip(); for (const [o, k, x, y, w, h] of L) if (!o.over) { const b = (o.y + h) * 16 - 2, n = Math.min(22, k.height); for (let i = 0; i < n; i++) { g.globalAlpha = (teja ? .30 : .17) * (1 - i / n); g.drawImage(k, 0, k.height - 1 - i, k.width, 1, x, b + i, k.width, 1); } yield; }
-    const deg = (x, y, w, h, a, b, d, e, v) => { const q = g.createLinearGradient(a, b, d, e); q.addColorStop(0, `rgba(30,12,36,${v})`); q.addColorStop(1, 'rgba(30,12,36,0)'); g.globalAlpha = 1; g.fillStyle = q; g.fillRect(x, y, w, h); }; deg(16, 48, W - 32, 20, 0, 48, 0, 68, .34); deg(16, 48, 22, H, 16, 0, 38, 0, .26); deg(x1 - 22, 48, 22, H, x1, 0, x1 - 22, 0, .30); deg(16, y1 - 14, W - 32, 14, 0, y1, 0, y1 - 14, .22); g.restore(); return c;
+    g.save(); g.beginPath(); g.rect(16, 48, W - 32, y1 - 48); g.clip(); const T = mk(W, H), t = T.getContext('2d'); for (const [o, k, x, y] of L) if (!o.over) { const s = silueta(k), n = Math.min(k.height, 30), a = k.height - n; for (let d = 2; d < 9; d += 2) t.drawImage(s, 0, a, k.width, n, x + d, y + a, k.width, n); yield; } t.fillStyle = '#1c0c24'; t.fillRect(16, 48, 9, H); t.fillRect(16, 48, W, 4); g.globalAlpha = .27; g.drawImage(T, 0, 0); // una sola mancha recortada, hacia la derecha
+    const deg = (x, y, w, h, a, b, d, e, v) => { const q = g.createLinearGradient(a, b, d, e); q.addColorStop(0, `rgba(30,12,36,${v})`); q.addColorStop(1, 'rgba(30,12,36,0)'); g.globalAlpha = 1; g.fillStyle = q; g.fillRect(x, y, w, h); }; g.restore(); return c;
   }
 
   /* ---- el barrio: lo que de verdad rodea la casa, a media luz ---- */
@@ -57,7 +57,7 @@
     if (!q.r) { const fin = performance.now() + 4.5; do { const r = q.g.next(); if (r.done) { q.r = r.value; q.t = G.t; } } while (!q.r && performance.now() < fin); } if (q.r) { if (bAct && bAct.m === m && bAct.q !== q && !bAct.a) return bAct = { m, q, a: bAct.q }; if (!bAct || bAct.m !== m) bAct = { m, q }; } return bAct && bAct.m === m ? bAct : null;
   }
   const backHo = roomBack; roomBack = function (c) {
-    const m = G.map, g = X.a || X, b = pideBarrio(m); if (b) { g.save(); const f = clamp((G.t - b.q.t) / .7, 0, 1); if (b.a && f < 1) g.drawImage(b.a.r.c, b.a.r.x - c.x, b.a.r.y - c.y); else b.a = null; g.globalAlpha = f; g.drawImage(b.q.r.c, b.q.r.x - c.x, b.q.r.y - c.y); tiempo(g, c, m); g.restore(); }
+    const m = G.map, g = X.a || X, b = null; if (b) { g.save(); const f = clamp((G.t - b.q.t) / .7, 0, 1); if (b.a && f < 1) g.drawImage(b.a.r.c, b.a.r.x - c.x, b.a.r.y - c.y); else b.a = null; g.globalAlpha = f; g.drawImage(b.q.r.c, b.q.r.x - c.x, b.q.r.y - c.y); tiempo(g, c, m); g.restore(); }
     backHo(c); const q = peso(m); if (q.c) { const a = g.globalAlpha; g.globalAlpha = clamp((G.t - q.t) / .3, 0, 1); g.drawImage(q.c, -c.x, -c.y); g.globalAlpha = a; }
   };
   function tiempo(g, c, m) { // llueve o nieva fuera, nunca sobre la casa
